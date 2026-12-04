@@ -257,9 +257,7 @@ secret scanning and push protection before relying on them.
 - **Foundry's remote build and hashes.** Verify that the build honors
   `--require-hashes` and `--only-binary :all:` before changing hosted-agent
   requirements to use them.
-- **Allowed actions.** Review the repository's effective GitHub Actions policy
-  and restrict it to the actions the project needs where supported.
 - **Release readiness.** Confirm the root `LICENSE` covers the project and its
-  assets; add a `SECURITY.md` file, any required third-party notices, and a
+  assets. Add any required third-party notices and a
   release tag for each delivery. Verify provenance and usage rights for
   generated illustrations, category images, screenshots, and other assets.
