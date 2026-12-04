@@ -1,0 +1,49 @@
+name: Azure template scan
+
+# Checks the Bicep templates against PSRule for Azure's security rules and sends the
+# results to code scanning, under the psrule category. Report only for now.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  psrule:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install PSRule for Azure
+        # The PowerShell Gallery can't pin a hash, so we pin exact versions and skip
+        # dependency resolution. The rules need PSRule 2.9.0 or later.
+        shell: pwsh
+        run: |
+          Install-PSResource -Name PSRule -Version 2.9.0 -Repository PSGallery -TrustRepository -Quiet
+          Install-PSResource -Name PSRule.Rules.Azure -Version 1.47.0 -Repository PSGallery -TrustRepository -Quiet -SkipDependencyCheck
+          Get-InstalledPSResource -Name PSRule, PSRule.Rules.Azure | Format-Table Name, Version
+      - name: Scan the Bicep templates
+        # Uses the Bicep CLI that comes with the runner image. Settings: ps-rule.yaml.
+        id: scan
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path reports | Out-Null
+          Assert-PSRule -InputPath . -Format File -Module PSRule.Rules.Azure `
+            -Baseline Azure.Pillar.Security -OutputFormat Sarif -OutputPath reports/ps-rule.sarif
+      - name: Upload the results to code scanning
+        # Code scanning accepts uploads from pull_request runs, even from forks.
+        if: always() && hashFiles('reports/ps-rule.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: reports/ps-rule.sarif
+          category: psrule
