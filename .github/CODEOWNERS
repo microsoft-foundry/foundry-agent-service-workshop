@@ -1,0 +1,32 @@
+# Code owners for the workshop.
+#
+# GitHub asks these people to review pull requests that change the matching files,
+# and the ruleset on main needs an approval from one of them. Your own approval
+# doesn't count, so the owners list always has more than one person. Owners need
+# write access to the repo, or GitHub ignores them.
+#
+# The files below can change what runs on a learner's machine or in their Azure
+# subscription, or what CI trusts. Everything else only needs the usual review.
+# If several patterns match a file, the last one wins.
+
+# CI, Dependabot, repository policy, and this file
+/.github/                      @dbarkol @mairatanke
+
+# Azure templates and template checks
+/setup-foundry/infra/          @dbarkol @mairatanke
+bicepconfig.json               @dbarkol @mairatanke
+/ps-rule.yaml                  @dbarkol @mairatanke
+
+# Packages and container images
+requirements*.txt              @dbarkol @mairatanke
+requirements*.in               @dbarkol @mairatanke
+pyproject.toml                 @dbarkol @mairatanke
+uv.lock                        @dbarkol @mairatanke
+package.json                   @dbarkol @mairatanke
+package-lock.json              @dbarkol @mairatanke
+.npmrc                         @dbarkol @mairatanke
+Dockerfile*                    @dbarkol @mairatanke
+
+# Security guidance
+/docs/security.md              @dbarkol @mairatanke
+/docs/supply-chain.md          @dbarkol @mairatanke
