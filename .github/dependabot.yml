@@ -25,6 +25,9 @@ updates:
       # Vite and its React plugin move majors together; each requires the other.
       vite:
         patterns: ["vite", "@vitejs/*"]
+      # MSAL React needs the matching MSAL Browser major, so they update together.
+      msal:
+        patterns: ["@azure/msal-*"]
       npm:
         patterns: ["*"]
         update-types: [minor, patch]
