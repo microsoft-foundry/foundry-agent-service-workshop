@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@azure/msal-browser": "^4.24.0",
-    "@azure/msal-react": "^3.0.24",
+    "@azure/msal-react": "^5.8.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
