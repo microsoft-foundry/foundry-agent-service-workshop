@@ -80,8 +80,16 @@ jobs:
         working-directory: labs/06-user-interface/frontend
         run: npm ci --ignore-scripts
       - name: Verify registry signatures for the web chat's packages
+        # On a fresh runner, npm's parallel checks can read a half-written file and flag a
+        # random package as tampered (sigstore/sigstore-js#1752). The first run leaves that
+        # file up to date, so the check runs once more before it fails. A tampered package
+        # fails both runs.
         working-directory: labs/06-user-interface/frontend
-        run: npm audit signatures
+        run: |
+          if ! npm audit signatures; then
+            echo "::warning title=npm audit signatures::The first run failed. Running it again. See sigstore/sigstore-js#1752."
+            npm audit signatures
+          fi
       - name: Typecheck, test, and build the web chat
         working-directory: labs/06-user-interface/frontend
         run: |
