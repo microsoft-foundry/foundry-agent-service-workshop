@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://street-archive.example.invalid/schemas/sales/1.0.0",
+  "title": "Street Archive sales orders, items, payments and shipments",
+  "description": "Validate each data file separately. Cross-record checks are described in the dataset README.",
+  "oneOf": [
+    { "$ref": "#/$defs/manifest" },
+    { "$ref": "#/$defs/orders" },
+    { "$ref": "#/$defs/order_items" },
+    { "$ref": "#/$defs/payments" },
+    { "$ref": "#/$defs/shipments" }
+  ],
+  "$defs": {
+    "order_id": {
+      "type": "string",
+      "pattern": "^SA-ORD-[0-9]{4,8}$"
+    },
+    "order_item_id": {
+      "type": "string",
+      "pattern": "^SA-ITEM-[0-9]{4,8}$"
+    },
+    "payment_id": {
+      "type": "string",
+      "pattern": "^SA-PAY-[0-9]{4,8}$"
+    },
+    "shipment_id": {
+      "type": "string",
+      "pattern": "^SA-SHP-[0-9]{4,8}$"
+    },
+    "customer_id": {
+      "type": "string",
+      "pattern": "^SA-CUST-[0-9]{4,8}$"
+    },
+    "product_id": {
+      "type": "string",
+      "pattern": "^SA-PROD-[0-9]{4,8}$"
+    },
+    "variant_id": {
+      "type": "string",
+      "pattern": "^SA-VAR-[0-9]{4,8}$"
+    },
+    "location_id": {
+      "type": "string",
+      "pattern": "^SA-LOC-[0-9]{4,8}$"
+    },
+    "utc_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "us_state": {
+      "enum": [
+        "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+        "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+        "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+        "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+        "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC"
+      ]
+    },
+    "positive_money": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "nonnegative_money": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id", "dataset_version", "schema_version", "brand",
+        "synthetic", "currency", "reference_time", "files", "counts"
+      ],
+      "properties": {
+        "dataset_id": { "const": "street-archive-sales" },
+        "dataset_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "schema_version": { "const": "1.0.0" },
+        "brand": { "const": "Street Archive" },
+        "synthetic": { "const": true },
+        "currency": { "const": "USD" },
+        "reference_time": { "$ref": "#/$defs/utc_timestamp" },
+        "files": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["orders", "order_items", "payments", "shipments", "schema"],
+          "properties": {
+            "orders": { "const": "orders.json" },
+            "order_items": { "const": "order_items.json" },
+            "payments": { "const": "payments.json" },
+            "shipments": { "const": "shipments.json" },
+            "schema": { "const": "schema.json" }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["orders", "order_items", "payments", "shipments"],
+          "properties": {
+            "orders": { "type": "integer", "minimum": 1 },
+            "order_items": { "type": "integer", "minimum": 1 },
+            "payments": { "type": "integer", "minimum": 1 },
+            "shipments": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "orders": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/order" }
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id", "customer_id", "placed_at", "channel", "seller_name",
+        "location_id", "state", "status", "is_gift", "promo_code",
+        "subtotal_cents", "discount_cents", "shipping_cents", "tax_cents", "total_cents"
+      ],
+      "properties": {
+        "order_id": { "$ref": "#/$defs/order_id" },
+        "customer_id": { "$ref": "#/$defs/customer_id" },
+        "placed_at": { "$ref": "#/$defs/utc_timestamp" },
+        "channel": {
+          "enum": [
+            "direct_online",
+            "full_price_store",
+            "outlet",
+            "marketplace",
+            "department_store_concession",
+            "franchise_store"
+          ]
+        },
+        "seller_name": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "location_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/location_id" },
+            { "type": "null" }
+          ]
+        },
+        "state": { "$ref": "#/$defs/us_state" },
+        "status": {
+          "enum": ["processing", "shipped", "delivered", "completed", "cancelled"]
+        },
+        "is_gift": { "type": "boolean" },
+        "promo_code": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[A-Z0-9]{4,24}$" },
+            { "type": "null" }
+          ]
+        },
+        "subtotal_cents": { "$ref": "#/$defs/positive_money" },
+        "discount_cents": { "$ref": "#/$defs/nonnegative_money" },
+        "shipping_cents": { "$ref": "#/$defs/nonnegative_money" },
+        "tax_cents": { "$ref": "#/$defs/nonnegative_money" },
+        "total_cents": { "$ref": "#/$defs/positive_money" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "channel": { "const": "direct_online" } } },
+          "then": {
+            "properties": {
+              "seller_name": { "const": "Street Archive" },
+              "location_id": { "const": "SA-LOC-0001" },
+              "status": { "enum": ["processing", "shipped", "delivered", "cancelled"] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "channel": { "const": "full_price_store" } } },
+          "then": {
+            "properties": {
+              "seller_name": { "const": "Street Archive" },
+              "location_id": { "enum": ["SA-LOC-0002", "SA-LOC-0003", "SA-LOC-0004"] },
+              "shipping_cents": { "const": 0 },
+              "status": { "const": "completed" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "channel": { "const": "outlet" } } },
+          "then": {
+            "properties": {
+              "seller_name": { "const": "Street Archive" },
+              "location_id": { "const": "SA-LOC-0005" },
+              "shipping_cents": { "const": 0 },
+              "status": { "const": "completed" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "channel": {
+                "enum": ["marketplace", "department_store_concession", "franchise_store"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "seller_name": { "not": { "const": "Street Archive" } },
+              "location_id": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "channel": { "const": "marketplace" } } },
+          "then": {
+            "properties": {
+              "status": { "enum": ["processing", "shipped", "delivered", "cancelled"] }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "channel": { "enum": ["department_store_concession", "franchise_store"] }
+            }
+          },
+          "then": {
+            "properties": {
+              "shipping_cents": { "const": 0 },
+              "status": { "const": "completed" }
+            }
+          }
+        }
+      ]
+    },
+    "order_items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/order_item" }
+    },
+    "order_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_item_id", "order_id", "product_id", "variant_id", "sku",
+        "quantity", "list_price_cents", "unit_price_cents",
+        "discount_cents", "tax_cents", "is_final_sale"
+      ],
+      "properties": {
+        "order_item_id": { "$ref": "#/$defs/order_item_id" },
+        "order_id": { "$ref": "#/$defs/order_id" },
+        "product_id": { "$ref": "#/$defs/product_id" },
+        "variant_id": { "$ref": "#/$defs/variant_id" },
+        "sku": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^SA-[0-9]{4,8}(?:-[A-Z0-9]+)+$"
+        },
+        "quantity": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "list_price_cents": { "$ref": "#/$defs/positive_money" },
+        "unit_price_cents": { "$ref": "#/$defs/positive_money" },
+        "discount_cents": { "$ref": "#/$defs/nonnegative_money" },
+        "tax_cents": { "$ref": "#/$defs/nonnegative_money" },
+        "is_final_sale": { "type": "boolean" }
+      }
+    },
+    "payments": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/payment" }
+    },
+    "payment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payment_id", "order_id", "method", "card_brand",
+        "last4", "amount_cents", "status", "processed_at"
+      ],
+      "properties": {
+        "payment_id": { "$ref": "#/$defs/payment_id" },
+        "order_id": { "$ref": "#/$defs/order_id" },
+        "method": { "enum": ["card", "gift_card"] },
+        "card_brand": {
+          "oneOf": [
+            { "enum": ["visa", "mastercard", "amex", "discover"] },
+            { "type": "null" }
+          ]
+        },
+        "last4": { "type": "string", "pattern": "^[0-9]{4}$" },
+        "amount_cents": { "$ref": "#/$defs/positive_money" },
+        "status": { "enum": ["captured", "authorized", "voided"] },
+        "processed_at": { "$ref": "#/$defs/utc_timestamp" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "method": { "const": "card" } } },
+          "then": {
+            "properties": {
+              "card_brand": { "enum": ["visa", "mastercard", "amex", "discover"] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "method": { "const": "gift_card" } } },
+          "then": {
+            "properties": {
+              "card_brand": { "type": "null" }
+            }
+          }
+        }
+      ]
+    },
+    "shipments": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/shipment" }
+    },
+    "shipment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shipment_id", "order_id", "carrier", "service", "tracking_number",
+        "status", "shipped_at", "delivered_at", "order_item_ids"
+      ],
+      "properties": {
+        "shipment_id": { "$ref": "#/$defs/shipment_id" },
+        "order_id": { "$ref": "#/$defs/order_id" },
+        "carrier": {
+          "enum": ["Northstar Parcel", "MetroPost", "Coastline Express"]
+        },
+        "service": { "enum": ["standard", "expedited"] },
+        "tracking_number": {
+          "oneOf": [
+            { "type": "string", "pattern": "^SA-TRK-[0-9]{6,10}$" },
+            { "type": "null" }
+          ]
+        },
+        "status": {
+          "enum": ["processing", "in_transit", "delivered", "delivery_refused"]
+        },
+        "shipped_at": {
+          "oneOf": [
+            { "$ref": "#/$defs/utc_timestamp" },
+            { "type": "null" }
+          ]
+        },
+        "delivered_at": {
+          "oneOf": [
+            { "$ref": "#/$defs/utc_timestamp" },
+            { "type": "null" }
+          ]
+        },
+        "order_item_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/order_item_id" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "processing" } } },
+          "then": {
+            "properties": {
+              "tracking_number": { "type": "null" },
+              "shipped_at": { "type": "null" },
+              "delivered_at": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["in_transit", "delivery_refused"] } } },
+          "then": {
+            "properties": {
+              "tracking_number": { "type": "string" },
+              "shipped_at": { "type": "string" },
+              "delivered_at": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "delivered" } } },
+          "then": {
+            "properties": {
+              "tracking_number": { "type": "string" },
+              "shipped_at": { "type": "string" },
+              "delivered_at": { "type": "string" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

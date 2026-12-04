@@ -1,0 +1,15 @@
+**
+!setup-foundry/inventory-mcp/Dockerfile
+!setup-foundry/inventory-mcp/Dockerfile.dockerignore
+!setup-foundry/inventory-mcp/launch.py
+!setup-foundry/inventory-mcp/pyproject.toml
+!setup-foundry/inventory-mcp/uv.lock
+!setup-foundry/inventory-mcp/inventory_mcp/__init__.py
+!setup-foundry/inventory-mcp/inventory_mcp/__main__.py
+!setup-foundry/inventory-mcp/inventory_mcp/inventory.py
+!setup-foundry/inventory-mcp/inventory_mcp/server.py
+!setup-foundry/inventory-mcp/inventory_mcp/telemetry.py
+!data/synthetic/records/inventory/products.json
+!data/synthetic/records/inventory/locations.json
+!data/synthetic/records/inventory/stock.json
+!data/synthetic/records/inventory/images

@@ -1,0 +1,22 @@
+{% from "templates/icons.html" import icon with context %}
+{% macro learning_items(items, depth=0, parent_title="") %}
+  {% for item in items %}
+    {% if item.children %}
+    <details class="nav-group{% if depth > 0 %} nav-lesson{% endif %}" {% if item.active or (depth == 0 and item.title == "Core labs") %}open{% endif %}>
+      {% if depth > 0 %}
+      {% set overview = item.children[0] %}
+      <summary {% if item.active %}class="is-active"{% endif %}><span class="nav-link">{{ icon(overview.meta.icon) }}<span>{{ item.title }}</span></span>{{ icon("chevron") }}</summary>
+      {% else %}
+      <summary>{{ item.title }}</summary>
+      {% endif %}
+      <div class="nav-children">{{ learning_items(item.children, depth + 1, item.title) }}</div>
+    </details>
+    {% else %}
+    <a href="{{ item.url | url }}" {% if item.active %}aria-current="page"{% endif %} {% if loop.first and item.title == parent_title %}aria-label="{{ item.title }} overview"{% endif %}><span class="nav-link">{% if depth < 2 %}{{ icon(item.meta.icon if item.meta.icon else "home") }}{% endif %}<span>{{ "Overview" if loop.first and item.title == parent_title else item.title }}</span></span></a>
+    {% endif %}
+  {% endfor %}
+{% endmacro %}
+<nav aria-label="Learning path" class="learning-path">
+  {{ learning_items(nav) }}
+  <p class="nav-note"></p>
+</nav>

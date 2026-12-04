@@ -1,0 +1,22 @@
+{
+  "dataset_id": "street-archive-inventory",
+  "dataset_version": "1.1.0",
+  "schema_version": "1.1.0",
+  "brand": "Street Archive",
+  "synthetic": true,
+  "currency": "USD",
+  "price_basis": "reference_price_excluding_tax",
+  "files": {
+    "products": "products.json",
+    "locations": "locations.json",
+    "stock": "stock.json",
+    "schema": "schema.json"
+  },
+  "counts": {
+    "products": 100,
+    "variants": 412,
+    "locations": 5,
+    "stock_records": 2060,
+    "product_images": 100
+  }
+}

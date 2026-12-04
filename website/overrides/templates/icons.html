@@ -1,0 +1,3 @@
+{% macro icon(name) -%}
+<svg class="ui-icon" data-icon="{{ name }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ ('assets/icons.svg#' ~ name) | url }}"></use></svg>
+{%- endmacro %}

@@ -1,0 +1,50 @@
+<figure class="hero-illustration">
+  <p id="overview-description" class="visually-hidden">The workshop follows three stages. Use: a web chat for the Shopping Assistant. Foundry Agent Service provides managed hosting and evaluations. Run: the Shopping Assistant runs as a hosted agent on managed infrastructure, with knowledge and tools, memory, observability, and identity and access. Improve: evaluations and latency improvements help refine the agent, with findings fed back into the next version. The map summarizes the labs rather than showing a deployment topology.</p>
+  <div class="capability-canvas" role="img" aria-label="Workshop capability canvas" aria-describedby="overview-description">
+    <div class="agent-map">
+      <div class="map-stage map-stage-use">
+        <div class="map-stage-heading"><span class="map-stage-label">Use</span><span class="map-stage-caption">Customer experience</span></div>
+        <div class="map-node map-chat" data-tone="info">{{ icon("chat") }}<div><strong>Web chat</strong><span>Shopping Assistant</span></div></div>
+        <span class="map-downlink" aria-hidden="true"></span>
+      </div>
+
+      <div class="map-service">
+        <strong class="map-service-title">Foundry Agent Service</strong>
+        <div class="map-stage map-stage-run">
+          <div class="map-stage-heading"><span class="map-stage-label">Run</span><span class="map-stage-caption">Hosted agent and capabilities</span></div>
+          <svg class="map-wiring map-rings" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <g class="map-rings">
+              <path class="map-ring" d="M500 105a145 145 0 1 1 0 290a145 145 0 1 1 0-290"/>
+              <path class="map-ring map-ring-outer" d="M500 75a175 175 0 1 1 0 350a175 175 0 1 1 0-350"/>
+            </g>
+          </svg>
+          <div class="run-grid">
+            <div class="map-hub">
+              <span class="hub-pulse" aria-hidden="true"></span>
+              <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ 'assets/foundry.svg#foundry-mark' | url }}"></use></svg>
+              <div class="hub-label"><strong>Hosted agent</strong><span>Managed hosting for the Shopping Assistant</span></div>
+            </div>
+            <div class="map-node" data-slot="left-top" data-tone="info">{{ icon("tools") }}<div><strong>Knowledge &amp; tools</strong><span>Foundry IQ, MCP, APIs &amp; Toolbox</span></div></div>
+            <div class="map-node" data-slot="left-bottom" data-tone="positive">{{ icon("memory") }}<div><strong>Memory</strong><span>Foundry Memory</span></div></div>
+            <div class="map-node" data-slot="right-top" data-tone="caution">{{ icon("activity") }}<div><strong>Observability</strong><span>Traces &amp; monitoring</span></div></div>
+            <div class="map-node" data-slot="right-bottom" data-tone="caution">{{ icon("shield") }}<div><strong>Identity &amp; access</strong><span>Entra ID &amp; roles</span></div></div>
+          </div>
+        </div>
+
+        <div class="map-feedback">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20V5m-6 6 6-6 6 6"/></svg>
+          <span>Feed findings back to the agent</span>
+        </div>
+
+        <div class="map-stage map-stage-improve">
+          <div class="map-stage-heading"><span class="map-stage-label">Improve</span><span class="map-stage-caption">Use evidence to refine the next version</span></div>
+          <div class="improve-grid">
+            <div class="map-node" data-tone="caution">{{ icon("layers") }}<div><strong>Evaluations</strong><span>Check quality &amp; behavior</span></div></div>
+            <div class="map-node" data-tone="accent">{{ icon("tune") }}<div><strong>Latency improvements</strong><span>Diagnose and reduce delays</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="map-controls"><button type="button" id="motion-toggle" aria-pressed="false">Pause motion</button></div>
+</figure>

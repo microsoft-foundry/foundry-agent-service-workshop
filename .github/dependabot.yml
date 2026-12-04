@@ -1,0 +1,57 @@
+# Version updates for GitHub Actions, base images, and the npm and uv lockfiles. The
+# labs' requirements.txt locks join once we know Dependabot keeps their hashes.
+# Security updates cover every ecosystem.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directories:
+      - /labs/06-user-interface/frontend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      # Vite and its React plugin move majors together; each requires the other.
+      vite:
+        patterns: ["vite", "@vitejs/*"]
+      npm:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: uv
+    directories:
+      - /website
+      - /setup-foundry/inventory-mcp
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      uv:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories:
+      - /setup-foundry/inventory-api
+      - /setup-foundry/inventory-mcp
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Only even-numbered Node releases get long-term support, so we move
+      # majors to the next LTS release by hand.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]

@@ -1,0 +1,15 @@
+{
+  "dataset_id": "street-archive-customers",
+  "dataset_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "brand": "Street Archive",
+  "synthetic": true,
+  "reference_time": "2027-01-18T17:00:00Z",
+  "files": {
+    "customers": "customers.json",
+    "schema": "schema.json"
+  },
+  "counts": {
+    "customers": 100
+  }
+}

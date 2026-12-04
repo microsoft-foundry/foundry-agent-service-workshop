@@ -1,0 +1,527 @@
+"""Local API that forwards the signed-in user's Foundry token to their agent."""
+
+import json
+import os
+import re
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+from uuid import uuid4
+
+import httpx
+from dotenv import load_dotenv
+from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+LAB_ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(LAB_ROOT / ".env")
+
+
+@dataclass(frozen=True)
+class Settings:
+    project_endpoint: str
+    agent_name: str
+
+    @classmethod
+    def from_environment(cls) -> "Settings":
+        endpoint = os.environ.get("FOUNDRY_PROJECT_ENDPOINT", "").strip().rstrip("/")
+        agent_name = os.environ.get("FOUNDRY_AGENT_NAME", "").strip()
+        if not endpoint:
+            raise RuntimeError("FOUNDRY_PROJECT_ENDPOINT is missing from the Lab 06 .env file.")
+        if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", agent_name):
+            raise RuntimeError("FOUNDRY_AGENT_NAME is missing or invalid in the Lab 06 .env file.")
+        return cls(project_endpoint=endpoint, agent_name=agent_name)
+
+
+class ChatRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=8000)
+    agent_version: str = Field(min_length=1, max_length=32)
+    session_id: str | None = None
+    previous_response_id: str | None = None
+
+
+class ApprovalRequest(BaseModel):
+    agent_version: str = Field(min_length=1, max_length=32)
+    session_id: str = Field(min_length=1)
+    previous_response_id: str = Field(min_length=1)
+    approval_request_id: str = Field(min_length=1)
+    approve: bool
+
+
+class AnnotationRequest(BaseModel):
+    trace_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    agent_version: str = Field(min_length=1, max_length=32)
+    good: bool
+    tags: dict[str, str] = Field(default_factory=dict, max_length=10)
+    comment: str = Field(default="", max_length=2000)
+
+
+def event_stream(event: str, data: dict[str, Any]) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=True)}\n\n"
+
+
+def agent_url(settings: Settings, suffix: str) -> str:
+    return f"{settings.project_endpoint}/agents/{quote(settings.agent_name, safe='')}/{suffix}"
+
+
+def require_bearer_token(authorization: str | None) -> str:
+    scheme, separator, token = (authorization or "").partition(" ")
+    if not separator or scheme.lower() != "bearer" or not token.strip():
+        raise HTTPException(status_code=401, detail="Sign in with your workshop Entra account.")
+    return token.strip()
+
+
+TOOLBOX_SOURCES = {
+    "inventory_api": "Toolbox · API",
+    "inventory": "Toolbox · MCP",
+    "refund_policies": "Toolbox · Foundry IQ",
+}
+
+DIRECT_TOOL_SOURCES = {
+    "lookup_order": "Local function",
+    "create_return": "Local function",
+    "knowledge_base_retrieve": "Direct Foundry IQ",
+    "search_outdoor_products": "Direct API",
+    "get_outdoor_product": "Direct API",
+    "search_products": "Direct MCP",
+    "get_product": "Direct MCP",
+    "get_stock": "Direct MCP",
+    "list_locations": "Direct MCP",
+    "web_search": "Toolbox · Web search",
+}
+
+
+def tool_source(item: dict[str, Any]) -> str | None:
+    if item.get("type") == "mcp_call":
+        return "Direct MCP"
+
+    name = item.get("name")
+    if not isinstance(name, str) or not name:
+        return None
+
+    namespace, separator, _tool_name = name.partition("___")
+    if separator and namespace in TOOLBOX_SOURCES:
+        return TOOLBOX_SOURCES[namespace]
+    return DIRECT_TOOL_SOURCES.get(name, "Unknown source")
+
+
+def tool_payload(item: dict[str, Any], status: str) -> dict[str, Any]:
+    payload = {
+        "id": item.get("call_id") or item.get("id") or item.get("name") or "tool",
+        "status": status,
+    }
+    source = tool_source(item)
+    if source is not None:
+        payload["source"] = source
+    for field in ("name", "arguments"):
+        if field in item:
+            payload[field] = item[field]
+    if "output" in item:
+        payload["result"] = item["output"]
+    elif "result" in item:
+        payload["result"] = item["result"]
+    return payload
+
+
+async def response_data(response: httpx.Response) -> AsyncIterator[str]:
+    lines: list[str] = []
+    async for line in response.aiter_lines():
+        if line.startswith("data:"):
+            lines.append(line[5:].strip())
+        elif not line and lines:
+            yield "\n".join(lines)
+            lines.clear()
+    if lines:
+        yield "\n".join(lines)
+
+
+def approval_actions(item: dict[str, Any]) -> list[dict[str, Any]]:
+    arguments = item.get("arguments")
+    if isinstance(arguments, str):
+        try:
+            arguments = json.loads(arguments)
+        except json.JSONDecodeError:
+            return []
+    if not isinstance(arguments, dict):
+        return []
+    value = arguments.get("value", arguments)
+    actions = value.get("action_requests", []) if isinstance(value, dict) else []
+    return [action for action in actions if isinstance(action, dict)]
+
+
+async def stream_agent_response(
+    settings: Settings,
+    transport: httpx.AsyncBaseTransport | None,
+    token: str,
+    version: str,
+    session_id: str | None,
+    previous_response_id: str | None,
+    user_text: str | None = None,
+    approval: ApprovalRequest | None = None,
+) -> AsyncIterator[str]:
+    async with httpx.AsyncClient(transport=transport, timeout=None) as client:
+        if session_id is None:
+            try:
+                session_response = await client.post(
+                    agent_url(settings, "endpoint/sessions"),
+                    params={"api-version": "v1"},
+                    headers={"Authorization": f"Bearer {token}"},
+                    json={
+                        "version_indicator": {
+                            "type": "version_ref",
+                            "agent_version": version,
+                        }
+                    },
+                )
+            except httpx.HTTPError as error:
+                yield event_stream(
+                    "error",
+                    {"message": f"Could not start a Foundry session ({type(error).__name__})."},
+                )
+                return
+            if session_response.is_error:
+                yield event_stream(
+                    "error",
+                    {"message": f"Could not start a session (HTTP {session_response.status_code})."},
+                )
+                return
+            try:
+                session_body = session_response.json()
+            except ValueError:
+                yield event_stream("error", {"message": "Foundry returned an invalid session response."})
+                return
+            session_id = session_body.get("agent_session_id")
+            if not session_id:
+                yield event_stream("error", {"message": "Foundry did not return a session ID."})
+                return
+            yield event_stream("session", {"sessionId": session_id, "agentVersion": version})
+
+        payload: dict[str, Any] = {"stream": True}
+        if approval is None:
+            payload["input"] = user_text
+        else:
+            payload["input"] = [
+                {
+                    "type": "mcp_approval_response",
+                    "approval_request_id": approval.approval_request_id,
+                    "approve": approval.approve,
+                }
+            ]
+        payload["agent_session_id"] = session_id
+        if previous_response_id:
+            payload["previous_response_id"] = previous_response_id
+
+        trace_id = uuid4().hex
+        traceparent = f"00-{trace_id}-{uuid4().hex[:16]}-01"
+        try:
+            async with client.stream(
+                "POST",
+                agent_url(settings, "endpoint/protocols/openai/responses"),
+                params={"api-version": "v1"},
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                    "Accept": "text/event-stream",
+                    "traceparent": traceparent,
+                },
+                json=payload,
+            ) as response:
+                if response.is_error:
+                    yield event_stream(
+                        "error",
+                        {"message": f"Foundry rejected the request (HTTP {response.status_code})."},
+                    )
+                    return
+
+                yield event_stream("trace", {"traceId": trace_id})
+                pending_approvals: list[tuple[str, list[dict[str, Any]]]] = []
+                response_id: str | None = None
+                async for raw in response_data(response):
+                    if raw == "[DONE]":
+                        continue
+                    try:
+                        item_event = json.loads(raw)
+                    except json.JSONDecodeError:
+                        yield event_stream("error", {"message": "Foundry returned an invalid stream event."})
+                        return
+                    if not isinstance(item_event, dict):
+                        yield event_stream("error", {"message": "Foundry returned an invalid stream event."})
+                        return
+                    event_type = item_event.get("type")
+                    if event_type == "response.output_text.delta":
+                        yield event_stream("text", {"content": item_event.get("delta", "")})
+                    elif event_type in {"response.output_item.added", "response.output_item.done"}:
+                        item = item_event.get("item")
+                        if not isinstance(item, dict):
+                            continue
+                        item_type = item.get("type")
+                        if item_type == "mcp_approval_request":
+                            request_id = item.get("id")
+                            if request_id:
+                                pending_approvals.append((request_id, approval_actions(item)))
+                                yield event_stream(
+                                    "tool",
+                                    tool_payload(item, "waiting for your approval"),
+                                )
+                        elif item_type in {"mcp_call", "function_call", "function_call_output", "tool_call"}:
+                            status = (
+                                "running"
+                                if event_type == "response.output_item.added"
+                                else "completed"
+                            )
+                            status = item.get("status") or status
+                            if item_type == "function_call" and status == "completed" and "output" not in item:
+                                status = "running"
+                            yield event_stream("tool", tool_payload(item, status))
+                    elif event_type == "response.completed":
+                        result = item_event.get("response", {})
+                        response_id = result.get("id")
+                        for item in result.get("output", []):
+                            if isinstance(item, dict) and item.get("type") in {"function_call_output", "mcp_call"}:
+                                yield event_stream("tool", tool_payload(item, item.get("status") or "completed"))
+                        for request_id, actions in pending_approvals:
+                            yield event_stream(
+                                "approval_required",
+                                {
+                                    "approvalRequestId": request_id,
+                                    "responseId": response_id,
+                                    "sessionId": session_id,
+                                    "agentVersion": version,
+                                    "actions": actions,
+                                },
+                            )
+                        yield event_stream(
+                            "done",
+                            {
+                                "responseId": response_id,
+                                "sessionId": session_id,
+                                "agentVersion": version,
+                            },
+                        )
+        except httpx.HTTPError as error:
+            yield event_stream(
+                "error",
+                {"message": f"Could not reach Foundry ({type(error).__name__}). Check the endpoint and retry."},
+            )
+
+
+async def annotate_trace(
+    settings: Settings,
+    transport: httpx.AsyncBaseTransport | None,
+    foundry_token: str,
+    log_analytics_token: str,
+    monitor_token: str,
+    request: AnnotationRequest,
+) -> dict[str, str]:
+    """Save a review with the same event shape as Lab 02's annotate_trace.py, as the signed-in user."""
+    async with httpx.AsyncClient(transport=transport, timeout=30) as client:
+        # The project's default Application Insights connection says where traces live.
+        response = await client.get(
+            f"{settings.project_endpoint}/connections",
+            params={"api-version": "v1", "connectionType": "AppInsights", "defaultConnection": "true"},
+            headers={"Authorization": f"Bearer {foundry_token}"},
+        )
+        if response.is_error:
+            raise HTTPException(response.status_code, f"Could not read the project's tracing connection (HTTP {response.status_code}).")
+        connections = response.json().get("value", [])
+        if not connections:
+            raise HTTPException(404, "The Foundry project has no Application Insights connection.")
+        app_insights_id = connections[0]["target"]
+        connection_string = connections[0].get("metadata", {}).get("ApplicationInsightsConnectionString", "")
+        parts = dict(part.split("=", 1) for part in connection_string.split(";") if "=" in part)
+        if "InstrumentationKey" not in parts or "IngestionEndpoint" not in parts:
+            raise HTTPException(502, "The tracing connection has no usable Application Insights connection string.")
+
+        # Find the agent span that holds the response you reviewed.
+        query = f"""requests
+| where operation_Id == '{request.trace_id}' and name == 'invoke_agent'
+| project id, agent = tostring(customDimensions['gen_ai.agent.name'])
+| take 1"""
+        response = await client.post(
+            f"https://api.loganalytics.io/v1{app_insights_id}/query",
+            headers={"Authorization": f"Bearer {log_analytics_token}"},
+            json={"query": query, "timespan": "P7D"},
+        )
+        if response.is_error:
+            raise HTTPException(response.status_code, f"Could not query the trace (HTTP {response.status_code}).")
+        rows = response.json()["tables"][0]["rows"]
+        if not rows:
+            raise HTTPException(404, "The trace isn't in Application Insights yet. Wait a minute and try again.")
+        span_id, agent_name = rows[0]
+
+        passed = request.good
+        # The Foundry portal stores tags as one JSON list of "Category:Value" strings.
+        tags = [f"{category.strip()}:{value.strip()}" for category, value in request.tags.items() if category.strip() and value.strip()]
+        properties = {
+            "gen_ai.evaluation.name": "task_completion",
+            "gen_ai.evaluation.score.value": "1.0" if passed else "0.0",
+            "gen_ai.evaluation.score.label": "pass" if passed else "fail",
+            "gen_ai.evaluation.explanation": request.comment,
+            "gen_ai.agent.name": agent_name,
+            "microsoft.gen_ai.human_evaluation.source": "builder",
+            "microsoft.gen_ai.evaluation.actor.type": "human",
+            "microsoft.gen_ai.human_evaluation.id": str(uuid4()),
+            "microsoft.gen_ai.human_evaluation.tags": json.dumps(tags),
+            "internal_properties": json.dumps({
+                "gen_ai.evaluation.level": "turn",
+                "gen_ai.evaluation.type": "boolean",
+                "gen_ai.evaluation.min_value": "0.0",
+                "gen_ai.evaluation.max_value": "1.0",
+                "gen_ai.evaluation.threshold": "1.0",
+                "gen_ai.evaluation.desirable_direction": "increase",
+                "gen_ai.agent.version": request.agent_version,
+            }),
+        }
+
+        # Attach the review to the agent span so it shows on that trace.
+        envelope = {
+            "name": "Microsoft.ApplicationInsights.Event",
+            "time": datetime.now(timezone.utc).isoformat(),
+            "iKey": parts["InstrumentationKey"],
+            "tags": {"ai.operation.id": request.trace_id, "ai.operation.parentId": span_id},
+            "data": {
+                "baseType": "EventData",
+                "baseData": {"ver": 2, "name": "gen_ai.evaluation.result", "properties": properties},
+            },
+        }
+        response = await client.post(
+            f"{parts['IngestionEndpoint'].rstrip('/')}/v2.1/track",
+            headers={"Authorization": f"Bearer {monitor_token}"},
+            json=[envelope],
+        )
+        if response.is_error or response.json().get("itemsAccepted") != 1:
+            raise HTTPException(502, f"Application Insights rejected the annotation (HTTP {response.status_code}).")
+    return {"traceId": request.trace_id, "agent": agent_name}
+
+
+def create_app(
+    settings: Settings | None = None,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> FastAPI:
+    app = FastAPI(title="Foundry workshop chat")
+    app.state.settings = settings
+    app.state.transport = transport
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type", "X-Log-Analytics-Token", "X-Azure-Monitor-Token"],
+    )
+
+    def configured_settings() -> Settings:
+        return app.state.settings or Settings.from_environment()
+
+    @app.get("/api/health")
+    async def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/api/versions")
+    async def versions(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+        token = require_bearer_token(authorization)
+        settings_value = configured_settings()
+        try:
+            async with httpx.AsyncClient(transport=app.state.transport, timeout=30) as client:
+                response = await client.get(
+                    agent_url(settings_value, "versions"),
+                    params={"api-version": "v1", "order": "desc"},
+                    headers={"Authorization": f"Bearer {token}"},
+                )
+        except httpx.HTTPError as error:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Could not reach Foundry ({type(error).__name__}). Check the endpoint and retry.",
+            ) from error
+        if response.is_error:
+            raise HTTPException(
+                status_code=response.status_code,
+                detail=f"Foundry could not list agent versions (HTTP {response.status_code}).",
+            )
+        try:
+            body = response.json()
+        except ValueError as error:
+            raise HTTPException(
+                status_code=502,
+                detail="Foundry returned an invalid agent versions response.",
+            ) from error
+        items = body.get("data", []) if isinstance(body, dict) else []
+        versions_data = [
+            {
+                "version": str(item.get("version", "")),
+                "status": item.get("status", "unknown"),
+            }
+            for item in items
+            if isinstance(item, dict) and item.get("version")
+        ]
+        return {"versions": versions_data}
+
+    @app.post("/api/chat/stream")
+    async def chat_stream(
+        request: ChatRequest,
+        authorization: str | None = Header(default=None),
+    ) -> StreamingResponse:
+        token = require_bearer_token(authorization)
+        return StreamingResponse(
+            stream_agent_response(
+                configured_settings(),
+                app.state.transport,
+                token,
+                request.agent_version,
+                request.session_id,
+                request.previous_response_id,
+                user_text=request.text,
+            ),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    @app.post("/api/chat/approve")
+    async def approve(
+        request: ApprovalRequest,
+        authorization: str | None = Header(default=None),
+    ) -> StreamingResponse:
+        token = require_bearer_token(authorization)
+        return StreamingResponse(
+            stream_agent_response(
+                configured_settings(),
+                app.state.transport,
+                token,
+                request.agent_version,
+                request.session_id,
+                request.previous_response_id,
+                approval=request,
+            ),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    @app.post("/api/annotations")
+    async def annotations(
+        request: AnnotationRequest,
+        authorization: str | None = Header(default=None),
+        x_log_analytics_token: str | None = Header(default=None),
+        x_azure_monitor_token: str | None = Header(default=None),
+    ) -> dict[str, str]:
+        foundry_token = require_bearer_token(authorization)
+        if not x_log_analytics_token or not x_azure_monitor_token:
+            raise HTTPException(401, "Sign in again so the app can read and annotate traces.")
+        try:
+            return await annotate_trace(
+                configured_settings(),
+                app.state.transport,
+                foundry_token,
+                x_log_analytics_token,
+                x_azure_monitor_token,
+                request,
+            )
+        except httpx.HTTPError as error:
+            raise HTTPException(502, f"Could not save the annotation ({type(error).__name__}).") from error
+
+    return app
+
+
+app = create_app()

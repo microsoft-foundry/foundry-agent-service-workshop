@@ -1,0 +1,23 @@
+# Block commands that print workshop secrets. See "Settings and secrets" in AGENTS.md.
+
+prefix_rule(
+    pattern = ["azd", "env", "get-values"],
+    decision = "forbidden",
+    justification = "Prints every azd setting, including secrets. Use `azd env get-value <NAME>` for an allowed non-secret name.",
+    match = ["azd env get-values", "azd env get-values --show-secrets"],
+    not_match = ["azd env get-value FOUNDRY_MODEL"],
+)
+
+prefix_rule(
+    pattern = ["printenv"],
+    decision = "forbidden",
+    justification = "Prints environment variables, which can include secrets. Report a setting as set or missing instead.",
+    match = ["printenv", "printenv HOME"],
+)
+
+prefix_rule(
+    pattern = ["env"],
+    decision = "forbidden",
+    justification = "Prints environment variables, which can include secrets. Report a setting as set or missing instead.",
+    match = ["env"],
+)

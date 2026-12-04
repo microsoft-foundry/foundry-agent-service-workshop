@@ -1,0 +1,29 @@
+{% from "templates/icons.html" import icon with context %}
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="workshop-header">
+  <a class="wordmark" href="{{ nav.homepage.url | url }}"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ 'assets/foundry.svg#foundry-mark' | url }}"></use></svg><span><strong>{{ config.site_name }}</strong></span></a>
+  <span class="brand-badge">Labs</span>
+  <nav class="top-navigation" aria-label="Primary navigation">{% include "templates/top_links.html" %}</nav>
+  <div class="header-actions">
+    <button type="button" id="search-open" aria-label="Search" aria-haspopup="dialog">{{ icon("search") }}<span class="header-label">Search</span><kbd>⌘ K</kbd></button>
+    <a href="{{ config.repo_url }}" class="repository-link" aria-label="GitHub repository">{{ icon("repository") }}<span class="repository-label">GitHub <span aria-hidden="true">↗</span></span></a>
+    <button type="button" id="theme-toggle" aria-label="Switch to dark theme"><span class="theme-action-light">{{ icon("sun") }}</span><span class="theme-action-dark">{{ icon("moon") }}</span><span data-theme-label>Dark</span></button>
+    <button type="button" id="navigation-open" aria-haspopup="dialog" aria-controls="navigation-dialog" aria-expanded="false">{{ icon("menu") }}Menu</button>
+  </div>
+</header>
+<div class="read-progress" aria-hidden="true"><span></span></div>
+{% if config.extra.publication %}
+{% set publication = config.extra.publication %}
+<span hidden data-publication-revision="{{ publication.revision | e }}" data-publication-mode="{{ publication.publication | e }}" data-publication-branch="{{ publication.branch | e }}"></span>
+{% endif %}
+<dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-heading"><h2 id="search-title">Search the workshop</h2><button type="button" data-close-dialog>Close</button></div>
+  <label for="search-input">Search all labs and subtopics</label>
+  <input id="search-input" type="search" placeholder="Try “memory” or “refund”" autocomplete="off">
+  <div id="search-results" role="status" aria-live="polite"></div>
+</dialog>
+<dialog id="navigation-dialog" aria-label="Workshop navigation">
+  <div class="dialog-heading"><strong>Workshop navigation</strong><button type="button" data-close-dialog>Close</button></div>
+  <nav class="mobile-top-navigation" aria-label="Workshop links">{% include "templates/top_links.html" %}</nav>
+  {% include "templates/sidebar.html" %}
+</dialog>

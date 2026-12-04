@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://street-archive.example.invalid/schemas/inventory/1.1.0",
+  "title": "Street Archive product catalog and stock",
+  "description": "Validate each data file separately. Cross-record checks are described in the dataset README.",
+  "oneOf": [
+    { "$ref": "#/$defs/manifest" },
+    { "$ref": "#/$defs/products" },
+    { "$ref": "#/$defs/locations" },
+    { "$ref": "#/$defs/stock" }
+  ],
+  "$defs": {
+    "product_id": {
+      "type": "string",
+      "pattern": "^SA-PROD-[0-9]{4,8}$"
+    },
+    "variant_id": {
+      "type": "string",
+      "pattern": "^SA-VAR-[0-9]{4,8}$"
+    },
+    "location_id": {
+      "type": "string",
+      "pattern": "^SA-LOC-[0-9]{4,8}$"
+    },
+    "money": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id", "dataset_version", "schema_version", "brand", "synthetic",
+        "currency", "price_basis", "files", "counts"
+      ],
+      "properties": {
+        "dataset_id": { "const": "street-archive-inventory" },
+        "dataset_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "schema_version": { "const": "1.1.0" },
+        "brand": { "const": "Street Archive" },
+        "synthetic": { "const": true },
+        "currency": { "const": "USD" },
+        "price_basis": { "const": "reference_price_excluding_tax" },
+        "files": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["products", "locations", "stock", "schema"],
+          "properties": {
+            "products": { "const": "products.json" },
+            "locations": { "const": "locations.json" },
+            "stock": { "const": "stock.json" },
+            "schema": { "const": "schema.json" }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["products", "variants", "locations", "stock_records", "product_images"],
+          "properties": {
+            "products": { "type": "integer", "minimum": 1 },
+            "variants": { "type": "integer", "minimum": 1 },
+            "locations": { "type": "integer", "minimum": 1 },
+            "stock_records": { "type": "integer", "minimum": 1 },
+            "product_images": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "products": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/product" }
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_id", "name", "category", "subcategory", "description", "unit_of_measure",
+        "protection", "supplied_components", "variants"
+      ],
+      "properties": {
+        "product_id": { "$ref": "#/$defs/product_id" },
+        "name": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": {
+          "enum": [
+            "clothing", "footwear", "bags", "accessories",
+            "underwear", "swimwear", "beauty", "fragrance"
+          ]
+        },
+        "subcategory": { "type": "string", "pattern": "^[a-z]+(?:_[a-z]+)*$" },
+        "description": { "type": "string", "minLength": 40, "maxLength": 1000 },
+        "unit_of_measure": { "enum": ["each", "pair"] },
+        "protection": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["hangtag", "hygiene_protection", "tamper_evident_seal"] }
+        },
+        "supplied_components": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "material_composition": { "$ref": "#/$defs/material_composition" },
+        "care_instructions": { "type": "string", "minLength": 10 },
+        "image": { "$ref": "#/$defs/product_image" },
+        "net_content": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "unit"],
+          "properties": {
+            "value": { "type": "number", "exclusiveMinimum": 0 },
+            "unit": { "enum": ["ml", "g"] }
+          }
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/variant" }
+        }
+      }
+    },
+    "product_image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "variant_id", "alt_text"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^images/SA-PROD-[0-9]{4,8}\\.webp$"
+        },
+        "variant_id": { "$ref": "#/$defs/variant_id" },
+        "alt_text": { "type": "string", "minLength": 10, "maxLength": 500 }
+      }
+    },
+    "material_composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component", "materials"],
+      "properties": {
+        "component": { "type": "string", "minLength": 1 },
+        "materials": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "percent"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "percent": { "type": "integer", "minimum": 1, "maximum": 100 }
+            }
+          }
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variant_id", "sku", "attributes", "list_price_cents", "price_cents"],
+      "properties": {
+        "variant_id": { "$ref": "#/$defs/variant_id" },
+        "sku": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^SA-[0-9]{4,8}(?:-[A-Z0-9]+)+$"
+        },
+        "attributes": { "$ref": "#/$defs/variant_attributes" },
+        "list_price_cents": { "$ref": "#/$defs/money" },
+        "price_cents": { "$ref": "#/$defs/money" }
+      }
+    },
+    "variant_attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "dependentRequired": {
+        "size": ["size_system"],
+        "size_system": ["size"]
+      },
+      "properties": {
+        "color": { "type": "string", "minLength": 1 },
+        "size": { "type": "string", "minLength": 1 },
+        "size_system": { "enum": ["alpha", "US_MEN", "US_WOMEN"] },
+        "shade": { "type": "string", "minLength": 1 },
+        "scent": { "type": "string", "minLength": 1 },
+        "finish": { "enum": ["Silver-tone", "Gold-tone"] },
+        "length_cm": { "type": "integer", "minimum": 1 },
+        "volume_ml": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "locations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/location" }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["location_id", "name", "type", "state", "time_zone"],
+      "properties": {
+        "location_id": { "$ref": "#/$defs/location_id" },
+        "name": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "type": { "enum": ["warehouse", "full_price_store", "outlet"] },
+        "state": {
+          "enum": [
+            "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+            "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+            "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+            "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+            "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC"
+          ]
+        },
+        "time_zone": { "type": "string", "pattern": "^[A-Za-z_]+/[A-Za-z_]+(?:/[A-Za-z_]+)?$" }
+      }
+    },
+    "stock": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stock_record" }
+    },
+    "stock_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inventory_id", "variant_id", "location_id", "assortment_status",
+        "on_hand", "reserved", "non_sellable"
+      ],
+      "properties": {
+        "inventory_id": { "type": "string", "pattern": "^SA-STK-[0-9]{6,10}$" },
+        "variant_id": { "$ref": "#/$defs/variant_id" },
+        "location_id": { "$ref": "#/$defs/location_id" },
+        "assortment_status": { "enum": ["carried", "not_carried"] },
+        "on_hand": { "type": "integer", "minimum": 0 },
+        "reserved": { "type": "integer", "minimum": 0 },
+        "non_sellable": { "type": "integer", "minimum": 0 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "assortment_status": { "const": "not_carried" } } },
+          "then": {
+            "properties": {
+              "on_hand": { "const": 0 },
+              "reserved": { "const": 0 },
+              "non_sellable": { "const": 0 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

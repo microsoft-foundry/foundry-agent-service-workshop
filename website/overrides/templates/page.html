@@ -1,0 +1,9 @@
+{% from "templates/icons.html" import icon with context %}
+<article id="content" class="workshop-article" tabindex="-1">
+  <header class="lesson-hero">
+    <div class="page-eyebrow"><span class="eyebrow-icon">{{ icon(page.meta.icon or "book") }}</span><span>{{ page.meta.kind or "BUILD WITH MICROSOFT FOUNDRY" }}</span></div>
+    <h1>{{ page.meta.heading }}</h1>
+  </header>
+  <div class="typography">{{ page.content }}</div>
+</article>
+<script>document.querySelectorAll('article h2, article h3').forEach(header => toc.observer.observe(header));</script>

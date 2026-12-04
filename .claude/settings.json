@@ -1,0 +1,16 @@
+{
+  "enabledPlugins": {
+    "azure@claude-plugins-official": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Bash(azd env get-values)",
+      "Bash(azd env get-values *)",
+      "Bash(printenv)",
+      "Bash(printenv *)",
+      "Bash(env)"
+    ]
+  }
+}

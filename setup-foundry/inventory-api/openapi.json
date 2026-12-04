@@ -1,0 +1,558 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Sales Inventory Demo API",
+    "version": "1.0.0",
+    "description": "Read-only catalog API for product search, prices, and availability. The catalog is loaded at startup. No reservation, purchase, or inventory-changing operations are exposed."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same origin as the served specification. When importing from a local file or into a connector that requires an absolute URL, set the deployed HTTPS base URL."
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "paths": {
+    "/products": {
+      "get": {
+        "operationId": "findProducts",
+        "summary": "List, search, and filter sellable SKUs",
+        "description": "All keyword terms must match searchable product text (case-insensitive). Brand, category, and attribute values match exactly ignoring case. Sort order is ascending SKU. Continue with nextCursor and unchanged filters; nextCursor is omitted when there are no more results. The attributes query parameter contains a URL-encoded JSON object such as {\"size\":\"9\"}. Unknown or repeated parameters fail.",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "Whitespace-separated keywords."
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Brand name."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Category name."
+          },
+          {
+            "name": "attributes",
+            "in": "query",
+            "required": false,
+            "description": "URL-encoded JSON object of attribute names and string values. Example: attributes=%7B%22size%22%3A%229%22%7D. Maximum encoded value after decoding: 2000 characters. Attribute names must match ^[a-z][a-zA-Z0-9]{0,39}$; this constraint is enforced by the server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "example": {
+                  "size": "9"
+                }
+              }
+            }
+          },
+          {
+            "name": "inStock",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter availability."
+          },
+          {
+            "name": "overstockMarkdown",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "True selects approved OVERSTOCK_MARKDOWN promotions."
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9]\\d{0,6})\\.\\d{2}$",
+              "example": "119.00"
+            },
+            "description": "Maximum current price; requires currency."
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "description": "ISO-style three-letter currency code."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "description": "Page size."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+              "maxLength": 100
+            },
+            "description": "Last SKU from the previous page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching SKU page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{sku}": {
+      "get": {
+        "operationId": "getProduct",
+        "summary": "Get SKU details and live available quantity",
+        "description": "Availability is informational and does not reserve stock. Prices are decimal strings. No query parameters accepted.",
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+              "maxLength": 100
+            },
+            "description": "Exact SKU (case-sensitive)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                },
+                "example": {
+                  "sku": "BOOT-SUMMIT-BRN-09",
+                  "productId": "BOOT-SUMMIT",
+                  "name": "Summit Waterproof Hiking Boot",
+                  "brand": "SummitPeak",
+                  "category": "footwear",
+                  "description": "Summit Waterproof Hiking Boot by SummitPeak. Designed for outdoor trips and camping adventures.",
+                  "attributes": {
+                    "size": "9",
+                    "color": "Brown",
+                    "waterproof": "true"
+                  },
+                  "price": {
+                    "currency": "USD",
+                    "original": "150.00",
+                    "current": "119.00"
+                  },
+                  "promotion": {
+                    "type": "OVERSTOCK_MARKDOWN",
+                    "label": "Seasonal clearance"
+                  },
+                  "inventory": {
+                    "availableQuantity": 12,
+                    "status": "IN_STOCK",
+                    "asOf": "2026-11-09T21:10:00Z"
+                  },
+                  "imageUris": [
+                    "https://inventory.example.com/images/footwear.png"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenApiSpec",
+        "summary": "Retrieve this OpenAPI 3.0.3 specification",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenApiDocument"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Trusted service credential. Store only in the agent backend, never a browser or prompt."
+      }
+    },
+    "schemas": {
+      "Identifier": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+        "maxLength": 100
+      },
+      "Price": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "original": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d{0,6})\\.\\d{2}$",
+            "example": "119.00"
+          },
+          "current": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d{0,6})\\.\\d{2}$",
+            "example": "119.00"
+          }
+        },
+        "required": [
+          "currency",
+          "original",
+          "current"
+        ],
+        "additionalProperties": false
+      },
+      "Promotion": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "OVERSTOCK_MARKDOWN",
+              "SALE"
+            ]
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "Inventory": {
+        "type": "object",
+        "properties": {
+          "availableQuantity": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_STOCK",
+              "LOW_STOCK",
+              "OUT_OF_STOCK"
+            ]
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "availableQuantity",
+          "status",
+          "asOf"
+        ],
+        "additionalProperties": false
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price"
+          },
+          "promotion": {
+            "type": "object",
+            "description": "Present only when the product has a promotion.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "OVERSTOCK_MARKDOWN",
+                  "SALE"
+                ]
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/Inventory"
+          },
+          "imageUris": {
+            "type": "array",
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://[^/]+/images/[A-Za-z0-9][A-Za-z0-9_-]*\\.(png|jpg|jpeg)$"
+            },
+            "description": "Absolute public HTTP(S) image URLs ready for UI use. First image is primary; [] means no images. Catalog paths remain relative; the server prefixes its configured public origin."
+          }
+        },
+        "required": [
+          "sku",
+          "productId",
+          "name",
+          "brand",
+          "category",
+          "description",
+          "attributes",
+          "price",
+          "inventory",
+          "imageUris"
+        ],
+        "additionalProperties": false
+      },
+      "ProductPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Last returned SKU for the next page; omitted when there are no more results."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "object",
+                "properties": {
+                  "availableQuantity": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "availableQuantity"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "OpenApiDocument": {
+        "type": "object",
+        "required": [
+          "openapi",
+          "info",
+          "paths",
+          "components"
+        ],
+        "properties": {
+          "openapi": {
+            "enum": [
+              "3.0.3"
+            ],
+            "type": "string"
+          },
+          "info": {
+            "type": "object"
+          },
+          "paths": {
+            "type": "object"
+          },
+          "components": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true,
+        "description": "OpenAPI 3.0.3 document. Its complete structural schema is defined by the OpenAPI specification."
+      }
+    }
+  }
+}

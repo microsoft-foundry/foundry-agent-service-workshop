@@ -1,0 +1,13 @@
+{
+  "name": "sales-inventory-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catalog-independent read-only sales assistant inventory API",
+  "type": "module",
+  "engines": { "node": ">=20.16.0" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "check": "node --check src/server.js && node --check src/http.js && node --check src/inventory.js"
+  }
+}

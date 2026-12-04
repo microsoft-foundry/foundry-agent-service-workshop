@@ -1,0 +1,10 @@
+{
+  // Never auto-approve agent terminal commands that can print secrets. See AGENTS.md.
+  "chat.tools.terminal.autoApprove": {
+    "azd env get-values": false,
+    "printenv": false,
+    "/^env$/": false,
+    "/^Get-ChildItem\\s+Env:/i": false,
+    "/^(cat|type|Get-Content|gc)\\s+\\S*\\.env\\s*$/i": false
+  }
+}

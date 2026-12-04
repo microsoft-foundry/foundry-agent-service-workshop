@@ -1,0 +1,120 @@
+<svg viewBox="0 0 900 480" role="img" aria-labelledby="first-agent-title first-agent-description" xmlns="http://www.w3.org/2000/svg" width="900" height="480">
+      <title id="first-agent-title">Hosted agent request flow</title>
+      <desc id="first-agent-description">1. The customer signs in with Microsoft Entra ID and gets a token. 2. The customer invokes the agent with a message and that token. 3. The Foundry Responses endpoint validates the token and runs the LangGraph graph inside the hosted agent. The graph calls the chat model with the agent's own identity, and the model decides when to call the lookup_order and create_return tools. FoundryCheckpointSaver saves and restores graph state in Foundry State Store. 4. The customer gets the reply.</desc>
+      <style>
+.diagram-arrow { fill: #7b7987; }
+.diagram-cluster rect { fill: #f6f6f9; stroke: #e4e3ea; stroke-dasharray: 4 5; }
+.diagram-cluster text { fill: #7b7987; font: 9px sans-serif; letter-spacing: .7px; }
+.diagram-boundary rect { fill: #f3edfd; stroke: #dbcafa; stroke-dasharray: 4 5; }
+.diagram-boundary text { fill: #6d28d9; font: 9px sans-serif; letter-spacing: 1px; }
+.diagram-connectors { stroke: #c9c7d3; stroke-width: 2px; }
+.diagram-node rect { fill: #fff; stroke: #e4e3ea; }
+.diagram-node text { fill: #1d1c22; text-anchor: middle; font: 600 12px sans-serif; }
+.diagram-node .diagram-subtext { fill: #5a5866; font: 400 10px sans-serif; }
+.diagram-agent rect { stroke: #6d28d9; }
+.diagram-runtime > rect { stroke: #6d28d9; stroke-dasharray: none; }
+.diagram-runtime > .ui-icon { color: #6d28d9; }
+.diagram-runtime > .diagram-runtime-caption { fill: #5a5866; font: 11px sans-serif; letter-spacing: 0; }
+.diagram-card { --diagram-icon-ink: #0f6cbd; --diagram-icon-bg: #edf4fc; }
+.diagram-card.diagram-agent { --diagram-icon-ink: #6d28d9; --diagram-icon-bg: #f3edfd; }
+.diagram-positive { --diagram-icon-ink: #0f7a57; --diagram-icon-bg: #ecf7f2; }
+.diagram-card text { text-anchor: start; font: 600 14px sans-serif; letter-spacing: 0; }
+.diagram-card > rect { stroke-dasharray: none; }
+.diagram-card .diagram-subtext { font: 400 11px sans-serif; }
+.diagram-card .diagram-icon-tile { fill: var(--diagram-icon-bg); stroke: none; }
+.diagram-card .ui-icon { color: var(--diagram-icon-ink); }
+.ui-icon { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+<defs>
+        <marker id="first-agent-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="diagram-arrow" d="M1 1 7 4 1 7Z"/>
+        </marker>
+      </defs>
+      <rect width="900" height="480" fill="#ffffff"/>
+      <g class="diagram-cluster">
+        <rect x="24" y="28" width="180" height="424" rx="14"/>
+        <text x="40" y="56">CUSTOMER</text>
+        <rect x="674" y="148" width="202" height="160" rx="14"/>
+        <text x="690" y="172">MODEL ACCESS</text>
+      </g>
+      <g class="diagram-boundary diagram-runtime" aria-label="Hosted agent runtime">
+        <rect x="230" y="28" width="420" height="424" rx="14"/>
+        <svg class="ui-icon" x="246" y="44" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="13" rx="4"/><path d="M12 3v4M2 12v4m20-4v4M9 16h6"/><circle cx="9" cy="12" r=".7"/><circle cx="15" cy="12" r=".7"/></svg>
+        <text x="274" y="57">HOSTED AGENT</text>
+        <text class="diagram-runtime-caption" x="246" y="80">Microsoft Foundry</text>
+        <g class="diagram-node diagram-card">
+          <rect x="290" y="96" width="300" height="74" rx="10"/>
+          <rect class="diagram-icon-tile" x="302" y="110" width="32" height="32" rx="8"/>
+          <svg class="ui-icon" x="309" y="117" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 19Z"/></svg>
+          <text x="346" y="127">Responses endpoint</text>
+          <text class="diagram-subtext" x="346" y="146">Validates the token</text>
+        </g>
+        <g class="diagram-node diagram-card diagram-agent">
+          <rect x="290" y="200" width="300" height="74" rx="10"/>
+          <rect class="diagram-icon-tile" x="302" y="214" width="32" height="32" rx="8"/>
+          <svg class="ui-icon" x="309" y="221" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>
+          <text x="346" y="231">3. LangGraph graph</text>
+          <text class="diagram-subtext" x="346" y="250">Model chooses the tools</text>
+        </g>
+        <g class="diagram-node diagram-card">
+          <rect x="246" y="340" width="185" height="74" rx="10"/>
+          <rect class="diagram-icon-tile" x="258" y="354" width="32" height="32" rx="8"/>
+          <svg class="ui-icon" x="265" y="361" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4a6 6 0 0 0-7 7l-4 4a3 3 0 0 0 4 4l4-4a6 6 0 0 0 7-7l-4 4-3-3Z"/></svg>
+          <text x="302" y="371">Tools</text>
+          <text class="diagram-subtext" x="258" y="397">lookup_order · create_return</text>
+        </g>
+        <g class="diagram-node diagram-card">
+          <rect x="445" y="340" width="189" height="74" rx="10"/>
+          <rect class="diagram-icon-tile" x="457" y="354" width="32" height="32" rx="8"/>
+          <svg class="ui-icon" x="464" y="361" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4M10 10h4v4h-4Z"/></svg>
+          <text x="501" y="371">Checkpointer</text>
+          <text class="diagram-subtext" x="457" y="397">FoundryCheckpointSaver</text>
+        </g>
+      </g>
+      <g class="diagram-connectors" fill="none" marker-end="url(#first-agent-arrow)">
+        <path d="M114 154 V200"/>
+        <path d="M192 237 H210 Q218 237 218 229 V141 Q218 133 226 133 H290"/>
+        <path d="M440 170 V200"/>
+        <path d="M590 238 H686" marker-start="url(#first-agent-arrow)"/>
+        <path d="M360 274 L338 340" marker-start="url(#first-agent-arrow)"/>
+        <path d="M520 274 L540 340" marker-start="url(#first-agent-arrow)"/>
+        <path d="M634 377 H686" marker-start="url(#first-agent-arrow)"/>
+        <path d="M290 256 H234 Q226 256 226 264 V353 Q226 361 218 361 H192"/>
+      </g>
+      <g class="diagram-node diagram-card">
+        <rect x="36" y="80" width="156" height="74" rx="10"/>
+        <rect class="diagram-icon-tile" x="48" y="94" width="32" height="32" rx="8"/>
+        <svg class="ui-icon" x="55" y="101" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg>
+        <text x="90" y="111">1. Sign in</text>
+        <text class="diagram-subtext" x="90" y="130">Entra ID token</text>
+      </g>
+      <g class="diagram-node diagram-card">
+        <rect x="36" y="200" width="156" height="74" rx="10"/>
+        <rect class="diagram-icon-tile" x="48" y="214" width="32" height="32" rx="8"/>
+        <svg class="ui-icon" x="55" y="221" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4Z"/><path d="M7 9h9m-9 5h6"/></svg>
+        <text x="90" y="231">2. Invoke</text>
+        <text class="diagram-subtext" x="90" y="250">Message + token</text>
+      </g>
+      <g class="diagram-node diagram-card diagram-positive">
+        <rect x="36" y="324" width="156" height="74" rx="10"/>
+        <rect class="diagram-icon-tile" x="48" y="338" width="32" height="32" rx="8"/>
+        <svg class="ui-icon" x="55" y="345" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
+        <text x="90" y="355">4. Reply</text>
+        <text class="diagram-subtext" x="90" y="374">Answer in chat</text>
+      </g>
+      <g class="diagram-node diagram-card">
+        <rect x="686" y="196" width="178" height="84" rx="10"/>
+        <rect class="diagram-icon-tile" x="698" y="208" width="32" height="32" rx="8"/>
+        <svg class="ui-icon" x="705" y="215" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.6 4.3 2.1 5.8 6.4 6.4-4.3.6-5.8 2.1-6.4 6.4-.6-4.3-2.1-5.8-6.4-6.4C10 8.8 11.4 7.3 12 3Z"/><path d="M18.5 15.2c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3Z"/></svg>
+        <text x="740" y="230">Chat model</text>
+        <text class="diagram-subtext" x="698" y="265">Called with agent identity</text>
+      </g>
+      <g class="diagram-node diagram-card" aria-label="Foundry State Store">
+        <rect x="686" y="334" width="178" height="84" rx="10"/>
+        <rect class="diagram-icon-tile" x="698" y="348" width="32" height="32" rx="8"/>
+        <svg class="ui-icon" x="705" y="355" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 19Z"/></svg>
+        <text x="740" y="361">Foundry</text>
+        <text x="740" y="378">State Store</text>
+        <text class="diagram-subtext" x="698" y="403">Durable checkpoints</text>
+      </g>
+    </svg>

@@ -1,0 +1,46 @@
+# Sales Inventory API - individual curl commands (Bash/Linux)
+# Requires curl 7.76+. Start the API first; execute commands individually.
+# Replace the base URL with the deployed HTTPS URL when using Azure.
+BASE_URL='http://127.0.0.1:3000'
+
+# Read the API key without echoing it or placing it in shell history.
+# The key is piped into curl headers below, not passed in process arguments.
+set +x
+unset API_KEY
+IFS= read -r -s -p 'API key: ' API_KEY; printf '\n'
+
+# 1. GET /openapi.json: retrieve the OpenAPI specification; no API key required.
+curl --fail-with-body --silent --show-error "$BASE_URL/openapi.json"
+
+# 2. GET /products: list the first five SKUs and return a nextCursor if more exist.
+printf 'X-API-Key: %s\n' "$API_KEY" | curl --fail-with-body --silent --show-error --header @- --get "$BASE_URL/products" --data-urlencode 'limit=5'
+
+# GET /products: retrieve the next page; replace LAST_SKU with the previous nextCursor.
+printf 'X-API-Key: %s\n' "$API_KEY" | curl --fail-with-body --silent --show-error --header @- --get "$BASE_URL/products" --data-urlencode 'limit=5' --data-urlencode 'cursor=LAST_SKU'
+
+# GET /products: find in-stock SummitPeak waterproof hiking boot in size 9 under $130.
+printf 'X-API-Key: %s\n' "$API_KEY" | curl --fail-with-body --silent --show-error --header @- --get "$BASE_URL/products" --data-urlencode 'query=waterproof hiking boot' --data-urlencode 'brand=SummitPeak' --data-urlencode 'attributes={"size":"9"}' --data-urlencode 'maxPrice=130.00' --data-urlencode 'currency=USD' --data-urlencode 'inStock=true'
+
+# GET /products: find two-person tents with approved overstock markdowns.
+printf 'X-API-Key: %s\n' "$API_KEY" | curl --fail-with-body --silent --show-error --header @- --get "$BASE_URL/products" --data-urlencode 'category=tents' --data-urlencode 'attributes={"capacity":"2"}' --data-urlencode 'overstockMarkdown=true' --data-urlencode 'inStock=true'
+
+# GET /products: search for ClearCreek insulated 750ml water bottles.
+printf 'X-API-Key: %s\n' "$API_KEY" | curl --fail-with-body --silent --show-error --header @- --get "$BASE_URL/products" --data-urlencode 'query=insulated 750ml' --data-urlencode 'brand=ClearCreek'
+
+# 3. GET /products/{sku}: retrieve the size-9 boot's details, price, and current availability.
+printf 'X-API-Key: %s\n' "$API_KEY" | curl --fail-with-body --silent --show-error --header @- "$BASE_URL/products/BOOT-SUMMIT-BRN-09"
+
+# GET /products/{sku}: retrieve the two-person tent's details and availability.
+printf 'X-API-Key: %s\n' "$API_KEY" | curl --fail-with-body --silent --show-error --header @- "$BASE_URL/products/TENT-TREK2"
+
+# GET /products/{sku}: check availability of the bottle SKU seeded with one unit.
+printf 'X-API-Key: %s\n' "$API_KEY" | curl --fail-with-body --silent --show-error --header @- "$BASE_URL/products/BOTTLE-STEEL750"
+
+# Remove the API key from this shell variable when finished.
+unset API_KEY
+
+# Notes:
+# - Run commands individually, NOT this whole file as a script: placeholders and alternative actions need your input.
+# - These examples assume the bundled outdoor catalog.
+# - The three API operations are spec, product search/list, and SKU details.
+# - All operations are read-only; availability is not a reservation.

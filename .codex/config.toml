@@ -1,0 +1,11 @@
+# Project config for OpenAI Codex. Codex loads it only after you trust this folder.
+# See AGENTS.md and labs/00-getting-ready/README.md.
+
+[mcp_servers.microsoft-learn]
+url = "https://learn.microsoft.com/api/mcp"
+
+# The Azure Skills Plugin (microsoft-foundry skill and Azure MCP Server) isn't
+# declared here. Codex doesn't download marketplaces listed in project config, so
+# `codex plugin` fails until the learner adds one. Install it at user level instead:
+#   codex plugin marketplace add microsoft/azure-skills
+#   codex plugin add azure@azure-skills

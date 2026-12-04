@@ -1,0 +1,4 @@
+<nav class="lesson-pager" aria-label="Previous and next lessons">
+  {% if page.previous_page %}<a rel="prev" href="{{ page.previous_page.url | url }}"><small>← Previous</small>{{ page.previous_page.title }}</a>{% endif %}
+  {% if page.next_page %}<a rel="next" href="{{ page.next_page.url | url }}"><small>Next →</small>{{ page.next_page.title }}</a>{% endif %}
+</nav>

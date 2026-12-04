@@ -1,0 +1,37 @@
+[
+  {
+    "location_id": "SA-LOC-0001",
+    "name": "Online Warehouse",
+    "type": "warehouse",
+    "state": "TX",
+    "time_zone": "America/Chicago"
+  },
+  {
+    "location_id": "SA-LOC-0002",
+    "name": "California Full-Price Store",
+    "type": "full_price_store",
+    "state": "CA",
+    "time_zone": "America/Los_Angeles"
+  },
+  {
+    "location_id": "SA-LOC-0003",
+    "name": "New York Full-Price Store",
+    "type": "full_price_store",
+    "state": "NY",
+    "time_zone": "America/New_York"
+  },
+  {
+    "location_id": "SA-LOC-0004",
+    "name": "Texas Full-Price Store",
+    "type": "full_price_store",
+    "state": "TX",
+    "time_zone": "America/Chicago"
+  },
+  {
+    "location_id": "SA-LOC-0005",
+    "name": "Texas Outlet",
+    "type": "outlet",
+    "state": "TX",
+    "time_zone": "America/Chicago"
+  }
+]

@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!package.json
+!openapi.json
+!src
+!src/**
+!data
+!data/**

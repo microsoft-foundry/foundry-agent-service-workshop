@@ -1,0 +1,78 @@
+site_name: Microsoft Foundry Agent Service Workshop
+site_description: A progressive, hands-on workshop for building agents on Microsoft Foundry - knowledge and tools, memory, observability, governance, and web chat.
+site_url: http://127.0.0.1:8000/foundry-agent-service-workshop/
+repo_url: https://github.com/microsoft-foundry/foundry-agent-service-workshop
+docs_dir: content
+site_dir: .build/foundry-agent-service-workshop
+strict: true
+theme:
+  name: shadcn
+  custom_dir: overrides
+  favicon: assets/foundry.svg
+  show_stargazers: false
+  show_datetime: false
+  pygments_style:
+    light: shadcn-light
+    dark: github-dark
+hooks:
+  - hooks.py
+plugins:
+  - search
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - admonition
+  - codehilite
+  - pymdownx.highlight:
+      css_class: codehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      # The pinned theme styles interleaved tabs, not alternate-style markup.
+      alternate_style: false
+  - toc:
+      permalink: true
+extra_css:
+  - assets/workshop.css
+extra_javascript:
+  - path: assets/workshop.js
+    type: module
+extra:
+  documentation_url: https://learn.microsoft.com/en-us/azure/foundry/agents/overview
+  samples_url: https://github.com/microsoft-foundry/foundry-samples
+  lesson_status:
+    labs/00-getting-ready/README.md: Preview content
+    labs/01-hosted-agent/README.md: Preview content
+nav:
+  - Home: index.md
+  - Core labs:
+      - Getting ready:
+          - Getting ready: labs/00-getting-ready/index.md
+          - Prerequisites: labs/00-getting-ready/01-prerequisites/index.md
+          - Set up your coding agent: labs/00-getting-ready/02-coding-agent/index.md
+          - Setting up Foundry: labs/00-getting-ready/03-setting-up-foundry/index.md
+      - Your first hosted agent:
+          - Your first hosted agent: labs/01-hosted-agent/index.md
+          - Create a LangGraph agent: labs/01-hosted-agent/01-create-langgraph-agent/index.md
+          - Deploy to Foundry Agents: labs/01-hosted-agent/02-deploy-to-foundry-agents/index.md
+      - Observability and evaluation:
+          - Observability and evaluation: labs/02-observability-and-evals/index.md
+          - Observability: labs/02-observability-and-evals/01-observability/index.md
+          - Evaluations: labs/02-observability-and-evals/02-evals/index.md
+      - Tools and integrations:
+          - Tools and integrations: labs/03-tools-toolbox/index.md
+          - Foundry IQ: labs/03-tools-toolbox/01-foundry-iq/index.md
+          - MCP: labs/03-tools-toolbox/02-mcp/index.md
+          - Web API: labs/03-tools-toolbox/03-web-api/index.md
+          - Toolbox: labs/03-tools-toolbox/04-toolbox/index.md
+      - Memory:
+          - Memory: labs/04-memory/index.md
+      - Basic security and governance:
+          - Basic security and governance: labs/05-basic-security-and-governance/index.md
+          - Security in this workshop: labs/05-basic-security-and-governance/01-security-in-this-workshop/index.md
+      - Web chat experience:
+          - Web chat experience: labs/06-user-interface/index.md
+      - Hosted Agent latency:
+          - Hosted Agent latency deep dive: labs/07-latency/index.md
+      - Clean up:
+          - Clean up: labs/08-clean-up/index.md

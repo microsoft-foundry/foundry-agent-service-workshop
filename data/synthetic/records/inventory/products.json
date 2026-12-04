@@ -1,0 +1,7325 @@
+[
+  {
+    "product_id": "SA-PROD-0001",
+    "name": "Archive Cotton Crew Tee",
+    "category": "clothing",
+    "subcategory": "t_shirt",
+    "description": "A midweight jersey crew-neck tee with a straight body and a neatly bound neckline.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0001",
+        "sku": "SA-0001-INK-S",
+        "attributes": {
+          "color": "Ink",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0002",
+        "sku": "SA-0001-INK-M",
+        "attributes": {
+          "color": "Ink",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0003",
+        "sku": "SA-0001-INK-L",
+        "attributes": {
+          "color": "Ink",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0004",
+        "sku": "SA-0001-INK-XL",
+        "attributes": {
+          "color": "Ink",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0005",
+        "sku": "SA-0001-ECRU-S",
+        "attributes": {
+          "color": "Ecru",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0006",
+        "sku": "SA-0001-ECRU-M",
+        "attributes": {
+          "color": "Ecru",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0007",
+        "sku": "SA-0001-ECRU-L",
+        "attributes": {
+          "color": "Ecru",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0008",
+        "sku": "SA-0001-ECRU-XL",
+        "attributes": {
+          "color": "Ecru",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0001.webp",
+      "variant_id": "SA-VAR-0001",
+      "alt_text": "Archive Cotton Crew Tee, Ink, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0002",
+    "name": "Boxy Pocket Tee",
+    "category": "clothing",
+    "subcategory": "t_shirt",
+    "description": "A relaxed jersey tee with a square chest pocket, dropped shoulders and a slightly cropped hem.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0009",
+        "sku": "SA-0002-STONE-S",
+        "attributes": {
+          "color": "Stone",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      },
+      {
+        "variant_id": "SA-VAR-0010",
+        "sku": "SA-0002-STONE-M",
+        "attributes": {
+          "color": "Stone",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      },
+      {
+        "variant_id": "SA-VAR-0011",
+        "sku": "SA-0002-STONE-L",
+        "attributes": {
+          "color": "Stone",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      },
+      {
+        "variant_id": "SA-VAR-0012",
+        "sku": "SA-0002-STONE-XL",
+        "attributes": {
+          "color": "Stone",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      },
+      {
+        "variant_id": "SA-VAR-0013",
+        "sku": "SA-0002-OLIVE-S",
+        "attributes": {
+          "color": "Olive",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      },
+      {
+        "variant_id": "SA-VAR-0014",
+        "sku": "SA-0002-OLIVE-M",
+        "attributes": {
+          "color": "Olive",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      },
+      {
+        "variant_id": "SA-VAR-0015",
+        "sku": "SA-0002-OLIVE-L",
+        "attributes": {
+          "color": "Olive",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      },
+      {
+        "variant_id": "SA-VAR-0016",
+        "sku": "SA-0002-OLIVE-XL",
+        "attributes": {
+          "color": "Olive",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0002.webp",
+      "variant_id": "SA-VAR-0009",
+      "alt_text": "Boxy Pocket Tee, Stone, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0003",
+    "name": "Fine Rib Long-Sleeve Top",
+    "category": "clothing",
+    "subcategory": "top",
+    "description": "A close-fitting ribbed top with full-length sleeves and a narrow crew neckline.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 95
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0017",
+        "sku": "SA-0003-BLACK-S",
+        "attributes": {
+          "color": "Black",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5400,
+        "price_cents": 5400
+      },
+      {
+        "variant_id": "SA-VAR-0018",
+        "sku": "SA-0003-BLACK-M",
+        "attributes": {
+          "color": "Black",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5400,
+        "price_cents": 5400
+      },
+      {
+        "variant_id": "SA-VAR-0019",
+        "sku": "SA-0003-BLACK-L",
+        "attributes": {
+          "color": "Black",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5400,
+        "price_cents": 5400
+      },
+      {
+        "variant_id": "SA-VAR-0020",
+        "sku": "SA-0003-BLACK-XL",
+        "attributes": {
+          "color": "Black",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5400,
+        "price_cents": 5400
+      },
+      {
+        "variant_id": "SA-VAR-0021",
+        "sku": "SA-0003-OAT-S",
+        "attributes": {
+          "color": "Oat",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5400,
+        "price_cents": 5400
+      },
+      {
+        "variant_id": "SA-VAR-0022",
+        "sku": "SA-0003-OAT-M",
+        "attributes": {
+          "color": "Oat",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5400,
+        "price_cents": 5400
+      },
+      {
+        "variant_id": "SA-VAR-0023",
+        "sku": "SA-0003-OAT-L",
+        "attributes": {
+          "color": "Oat",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5400,
+        "price_cents": 5400
+      },
+      {
+        "variant_id": "SA-VAR-0024",
+        "sku": "SA-0003-OAT-XL",
+        "attributes": {
+          "color": "Oat",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5400,
+        "price_cents": 5400
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0003.webp",
+      "variant_id": "SA-VAR-0017",
+      "alt_text": "Fine Rib Long-Sleeve Top, Black, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0004",
+    "name": "Scoop-Neck Jersey Tank",
+    "category": "clothing",
+    "subcategory": "top",
+    "description": "A soft ribbed tank with wide shoulder straps and a curved neckline for easy layering.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 95
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0025",
+        "sku": "SA-0004-WHITE-S",
+        "attributes": {
+          "color": "White",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0026",
+        "sku": "SA-0004-WHITE-M",
+        "attributes": {
+          "color": "White",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0027",
+        "sku": "SA-0004-WHITE-L",
+        "attributes": {
+          "color": "White",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0028",
+        "sku": "SA-0004-WHITE-XL",
+        "attributes": {
+          "color": "White",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0029",
+        "sku": "SA-0004-COCOA-S",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0030",
+        "sku": "SA-0004-COCOA-M",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0031",
+        "sku": "SA-0004-COCOA-L",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0032",
+        "sku": "SA-0004-COCOA-XL",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0004.webp",
+      "variant_id": "SA-VAR-0025",
+      "alt_text": "Scoop-Neck Jersey Tank, White, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0005",
+    "name": "Poplin Everyday Shirt",
+    "category": "clothing",
+    "subcategory": "shirt",
+    "description": "A crisp poplin shirt with a straight collar, button cuffs and a curved tuck-in hem.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0033",
+        "sku": "SA-0005-WHITE-S",
+        "attributes": {
+          "color": "White",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 6240
+      },
+      {
+        "variant_id": "SA-VAR-0034",
+        "sku": "SA-0005-WHITE-M",
+        "attributes": {
+          "color": "White",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 6240
+      },
+      {
+        "variant_id": "SA-VAR-0035",
+        "sku": "SA-0005-WHITE-L",
+        "attributes": {
+          "color": "White",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 6240
+      },
+      {
+        "variant_id": "SA-VAR-0036",
+        "sku": "SA-0005-WHITE-XL",
+        "attributes": {
+          "color": "White",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 6240
+      },
+      {
+        "variant_id": "SA-VAR-0037",
+        "sku": "SA-0005-SKY-S",
+        "attributes": {
+          "color": "Sky",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 6240
+      },
+      {
+        "variant_id": "SA-VAR-0038",
+        "sku": "SA-0005-SKY-M",
+        "attributes": {
+          "color": "Sky",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 6240
+      },
+      {
+        "variant_id": "SA-VAR-0039",
+        "sku": "SA-0005-SKY-L",
+        "attributes": {
+          "color": "Sky",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 6240
+      },
+      {
+        "variant_id": "SA-VAR-0040",
+        "sku": "SA-0005-SKY-XL",
+        "attributes": {
+          "color": "Sky",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 6240
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0005.webp",
+      "variant_id": "SA-VAR-0033",
+      "alt_text": "Poplin Everyday Shirt, White, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0006",
+    "name": "Relaxed Stripe Shirt",
+    "category": "clothing",
+    "subcategory": "shirt",
+    "description": "A loose-cut striped shirt with a back yoke pleat and a single chest pocket.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0041",
+        "sku": "SA-0006-BLUE-STRIPE-S",
+        "attributes": {
+          "color": "Blue-Stripe",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0042",
+        "sku": "SA-0006-BLUE-STRIPE-M",
+        "attributes": {
+          "color": "Blue-Stripe",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0043",
+        "sku": "SA-0006-BLUE-STRIPE-L",
+        "attributes": {
+          "color": "Blue-Stripe",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0044",
+        "sku": "SA-0006-BLUE-STRIPE-XL",
+        "attributes": {
+          "color": "Blue-Stripe",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0045",
+        "sku": "SA-0006-SAND-STRIPE-S",
+        "attributes": {
+          "color": "Sand-Stripe",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0046",
+        "sku": "SA-0006-SAND-STRIPE-M",
+        "attributes": {
+          "color": "Sand-Stripe",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0047",
+        "sku": "SA-0006-SAND-STRIPE-L",
+        "attributes": {
+          "color": "Sand-Stripe",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0048",
+        "sku": "SA-0006-SAND-STRIPE-XL",
+        "attributes": {
+          "color": "Sand-Stripe",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0006.webp",
+      "variant_id": "SA-VAR-0041",
+      "alt_text": "Relaxed Stripe Shirt, Blue-Stripe, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0007",
+    "name": "Linen Camp Shirt",
+    "category": "clothing",
+    "subcategory": "shirt",
+    "description": "A short-sleeve linen shirt with an open camp collar and a straight hem.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Linen",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; line dry and iron while slightly damp.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0049",
+        "sku": "SA-0007-FLAX-S",
+        "attributes": {
+          "color": "Flax",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0050",
+        "sku": "SA-0007-FLAX-M",
+        "attributes": {
+          "color": "Flax",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0051",
+        "sku": "SA-0007-FLAX-L",
+        "attributes": {
+          "color": "Flax",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0052",
+        "sku": "SA-0007-FLAX-XL",
+        "attributes": {
+          "color": "Flax",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0053",
+        "sku": "SA-0007-OLIVE-S",
+        "attributes": {
+          "color": "Olive",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0054",
+        "sku": "SA-0007-OLIVE-M",
+        "attributes": {
+          "color": "Olive",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0055",
+        "sku": "SA-0007-OLIVE-L",
+        "attributes": {
+          "color": "Olive",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0056",
+        "sku": "SA-0007-OLIVE-XL",
+        "attributes": {
+          "color": "Olive",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0007.webp",
+      "variant_id": "SA-VAR-0049",
+      "alt_text": "Linen Camp Shirt, Flax, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0008",
+    "name": "Brushed Twill Overshirt",
+    "category": "clothing",
+    "subcategory": "overshirt",
+    "description": "A brushed cotton layer with two buttoned chest pockets and room for a tee underneath.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0057",
+        "sku": "SA-0008-RUST-S",
+        "attributes": {
+          "color": "Rust",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0058",
+        "sku": "SA-0008-RUST-M",
+        "attributes": {
+          "color": "Rust",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0059",
+        "sku": "SA-0008-RUST-L",
+        "attributes": {
+          "color": "Rust",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0060",
+        "sku": "SA-0008-RUST-XL",
+        "attributes": {
+          "color": "Rust",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0061",
+        "sku": "SA-0008-NAVY-S",
+        "attributes": {
+          "color": "Navy",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0062",
+        "sku": "SA-0008-NAVY-M",
+        "attributes": {
+          "color": "Navy",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0063",
+        "sku": "SA-0008-NAVY-L",
+        "attributes": {
+          "color": "Navy",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0064",
+        "sku": "SA-0008-NAVY-XL",
+        "attributes": {
+          "color": "Navy",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0008.webp",
+      "variant_id": "SA-VAR-0057",
+      "alt_text": "Brushed Twill Overshirt, Rust, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0009",
+    "name": "Ribbed Merino Crew",
+    "category": "clothing",
+    "subcategory": "knitwear",
+    "description": "A fine merino crew-neck knit with ribbed cuffs, a straight hem and a regular fit.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main knit",
+      "materials": [
+        {
+          "name": "Merino wool",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Hand wash cold with wool detergent; reshape and dry flat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0065",
+        "sku": "SA-0009-CHARCOAL-S",
+        "attributes": {
+          "color": "Charcoal",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0066",
+        "sku": "SA-0009-CHARCOAL-M",
+        "attributes": {
+          "color": "Charcoal",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0067",
+        "sku": "SA-0009-CHARCOAL-L",
+        "attributes": {
+          "color": "Charcoal",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0068",
+        "sku": "SA-0009-CHARCOAL-XL",
+        "attributes": {
+          "color": "Charcoal",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0069",
+        "sku": "SA-0009-OAT-S",
+        "attributes": {
+          "color": "Oat",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0070",
+        "sku": "SA-0009-OAT-M",
+        "attributes": {
+          "color": "Oat",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0071",
+        "sku": "SA-0009-OAT-L",
+        "attributes": {
+          "color": "Oat",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0072",
+        "sku": "SA-0009-OAT-XL",
+        "attributes": {
+          "color": "Oat",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0009.webp",
+      "variant_id": "SA-VAR-0065",
+      "alt_text": "Ribbed Merino Crew, Charcoal, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0010",
+    "name": "Soft V-Neck Cardigan",
+    "category": "clothing",
+    "subcategory": "knitwear",
+    "description": "A button-front V-neck cardigan with patch pockets and a softly textured knit.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main knit",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 60
+        },
+        {
+          "name": "Polyamide",
+          "percent": 30
+        },
+        {
+          "name": "Wool",
+          "percent": 10
+        }
+      ]
+    },
+    "care_instructions": "Hand wash cold; reshape and dry flat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0073",
+        "sku": "SA-0010-COCOA-S",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0074",
+        "sku": "SA-0010-COCOA-M",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0075",
+        "sku": "SA-0010-COCOA-L",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0076",
+        "sku": "SA-0010-COCOA-XL",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0077",
+        "sku": "SA-0010-GREY-S",
+        "attributes": {
+          "color": "Grey",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0078",
+        "sku": "SA-0010-GREY-M",
+        "attributes": {
+          "color": "Grey",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0079",
+        "sku": "SA-0010-GREY-L",
+        "attributes": {
+          "color": "Grey",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0080",
+        "sku": "SA-0010-GREY-XL",
+        "attributes": {
+          "color": "Grey",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0010.webp",
+      "variant_id": "SA-VAR-0073",
+      "alt_text": "Soft V-Neck Cardigan, Cocoa, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0011",
+    "name": "Textured Half-Zip Knit",
+    "category": "clothing",
+    "subcategory": "knitwear",
+    "description": "A textured knit pullover with a stand collar and a short metal front zip.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main knit",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 60
+        },
+        {
+          "name": "Polyamide",
+          "percent": 30
+        },
+        {
+          "name": "Wool",
+          "percent": 10
+        }
+      ]
+    },
+    "care_instructions": "Hand wash cold; reshape and dry flat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0081",
+        "sku": "SA-0011-NAVY-S",
+        "attributes": {
+          "color": "Navy",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0082",
+        "sku": "SA-0011-NAVY-M",
+        "attributes": {
+          "color": "Navy",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0083",
+        "sku": "SA-0011-NAVY-L",
+        "attributes": {
+          "color": "Navy",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0084",
+        "sku": "SA-0011-NAVY-XL",
+        "attributes": {
+          "color": "Navy",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0085",
+        "sku": "SA-0011-STONE-S",
+        "attributes": {
+          "color": "Stone",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0086",
+        "sku": "SA-0011-STONE-M",
+        "attributes": {
+          "color": "Stone",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0087",
+        "sku": "SA-0011-STONE-L",
+        "attributes": {
+          "color": "Stone",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0088",
+        "sku": "SA-0011-STONE-XL",
+        "attributes": {
+          "color": "Stone",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0011.webp",
+      "variant_id": "SA-VAR-0081",
+      "alt_text": "Textured Half-Zip Knit, Navy, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0012",
+    "name": "Cotton Weekend Sweatshirt",
+    "category": "clothing",
+    "subcategory": "sweatshirt",
+    "description": "A loopback cotton sweatshirt with a relaxed shoulder and wide ribbed cuffs.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0089",
+        "sku": "SA-0012-GREY-S",
+        "attributes": {
+          "color": "Grey",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8400,
+        "price_cents": 8400
+      },
+      {
+        "variant_id": "SA-VAR-0090",
+        "sku": "SA-0012-GREY-M",
+        "attributes": {
+          "color": "Grey",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8400,
+        "price_cents": 8400
+      },
+      {
+        "variant_id": "SA-VAR-0091",
+        "sku": "SA-0012-GREY-L",
+        "attributes": {
+          "color": "Grey",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8400,
+        "price_cents": 8400
+      },
+      {
+        "variant_id": "SA-VAR-0092",
+        "sku": "SA-0012-GREY-XL",
+        "attributes": {
+          "color": "Grey",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8400,
+        "price_cents": 8400
+      },
+      {
+        "variant_id": "SA-VAR-0093",
+        "sku": "SA-0012-FOREST-S",
+        "attributes": {
+          "color": "Forest",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8400,
+        "price_cents": 8400
+      },
+      {
+        "variant_id": "SA-VAR-0094",
+        "sku": "SA-0012-FOREST-M",
+        "attributes": {
+          "color": "Forest",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8400,
+        "price_cents": 8400
+      },
+      {
+        "variant_id": "SA-VAR-0095",
+        "sku": "SA-0012-FOREST-L",
+        "attributes": {
+          "color": "Forest",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8400,
+        "price_cents": 8400
+      },
+      {
+        "variant_id": "SA-VAR-0096",
+        "sku": "SA-0012-FOREST-XL",
+        "attributes": {
+          "color": "Forest",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8400,
+        "price_cents": 8400
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0012.webp",
+      "variant_id": "SA-VAR-0089",
+      "alt_text": "Cotton Weekend Sweatshirt, Grey, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0013",
+    "name": "Zip-Neck Sweatshirt",
+    "category": "clothing",
+    "subcategory": "sweatshirt",
+    "description": "A loopback sweatshirt with a short zip neckline, stand collar and straight body.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0097",
+        "sku": "SA-0013-INK-S",
+        "attributes": {
+          "color": "Ink",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0098",
+        "sku": "SA-0013-INK-M",
+        "attributes": {
+          "color": "Ink",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0099",
+        "sku": "SA-0013-INK-L",
+        "attributes": {
+          "color": "Ink",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0100",
+        "sku": "SA-0013-INK-XL",
+        "attributes": {
+          "color": "Ink",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0101",
+        "sku": "SA-0013-CLAY-S",
+        "attributes": {
+          "color": "Clay",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0102",
+        "sku": "SA-0013-CLAY-M",
+        "attributes": {
+          "color": "Clay",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0103",
+        "sku": "SA-0013-CLAY-L",
+        "attributes": {
+          "color": "Clay",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0104",
+        "sku": "SA-0013-CLAY-XL",
+        "attributes": {
+          "color": "Clay",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0013.webp",
+      "variant_id": "SA-VAR-0097",
+      "alt_text": "Zip-Neck Sweatshirt, Ink, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0014",
+    "name": "Straight-Leg Chino",
+    "category": "clothing",
+    "subcategory": "trousers",
+    "description": "A straight-leg chino with slanted front pockets, belt loops and welt back pockets.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 98
+        },
+        {
+          "name": "Elastane",
+          "percent": 2
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold inside out; line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0105",
+        "sku": "SA-0014-SAND-S",
+        "attributes": {
+          "color": "Sand",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      },
+      {
+        "variant_id": "SA-VAR-0106",
+        "sku": "SA-0014-SAND-M",
+        "attributes": {
+          "color": "Sand",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      },
+      {
+        "variant_id": "SA-VAR-0107",
+        "sku": "SA-0014-SAND-L",
+        "attributes": {
+          "color": "Sand",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      },
+      {
+        "variant_id": "SA-VAR-0108",
+        "sku": "SA-0014-SAND-XL",
+        "attributes": {
+          "color": "Sand",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      },
+      {
+        "variant_id": "SA-VAR-0109",
+        "sku": "SA-0014-NAVY-S",
+        "attributes": {
+          "color": "Navy",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      },
+      {
+        "variant_id": "SA-VAR-0110",
+        "sku": "SA-0014-NAVY-M",
+        "attributes": {
+          "color": "Navy",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      },
+      {
+        "variant_id": "SA-VAR-0111",
+        "sku": "SA-0014-NAVY-L",
+        "attributes": {
+          "color": "Navy",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      },
+      {
+        "variant_id": "SA-VAR-0112",
+        "sku": "SA-0014-NAVY-XL",
+        "attributes": {
+          "color": "Navy",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0014.webp",
+      "variant_id": "SA-VAR-0105",
+      "alt_text": "Straight-Leg Chino, Sand, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0015",
+    "name": "Pleated Tailored Trouser",
+    "category": "clothing",
+    "subcategory": "trousers",
+    "description": "A full-length trouser with a front pleat, pressed crease and a concealed hook fastening.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyester",
+          "percent": 62
+        },
+        {
+          "name": "Viscose",
+          "percent": 33
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Professional dry clean; reshape on a suitable hanger.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0113",
+        "sku": "SA-0015-BLACK-S",
+        "attributes": {
+          "color": "Black",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 10240
+      },
+      {
+        "variant_id": "SA-VAR-0114",
+        "sku": "SA-0015-BLACK-M",
+        "attributes": {
+          "color": "Black",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 10240
+      },
+      {
+        "variant_id": "SA-VAR-0115",
+        "sku": "SA-0015-BLACK-L",
+        "attributes": {
+          "color": "Black",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 10240
+      },
+      {
+        "variant_id": "SA-VAR-0116",
+        "sku": "SA-0015-BLACK-XL",
+        "attributes": {
+          "color": "Black",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 10240
+      },
+      {
+        "variant_id": "SA-VAR-0117",
+        "sku": "SA-0015-STONE-S",
+        "attributes": {
+          "color": "Stone",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 10240
+      },
+      {
+        "variant_id": "SA-VAR-0118",
+        "sku": "SA-0015-STONE-M",
+        "attributes": {
+          "color": "Stone",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 10240
+      },
+      {
+        "variant_id": "SA-VAR-0119",
+        "sku": "SA-0015-STONE-L",
+        "attributes": {
+          "color": "Stone",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 10240
+      },
+      {
+        "variant_id": "SA-VAR-0120",
+        "sku": "SA-0015-STONE-XL",
+        "attributes": {
+          "color": "Stone",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 10240
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0015.webp",
+      "variant_id": "SA-VAR-0113",
+      "alt_text": "Pleated Tailored Trouser, Black, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0016",
+    "name": "Wide-Leg Jersey Trouser",
+    "category": "clothing",
+    "subcategory": "trousers",
+    "description": "A fluid wide-leg trouser with an elastic back waist and flat front waistband.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Viscose",
+          "percent": 67
+        },
+        {
+          "name": "Polyamide",
+          "percent": 28
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0121",
+        "sku": "SA-0016-BLACK-S",
+        "attributes": {
+          "color": "Black",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0122",
+        "sku": "SA-0016-BLACK-M",
+        "attributes": {
+          "color": "Black",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0123",
+        "sku": "SA-0016-BLACK-L",
+        "attributes": {
+          "color": "Black",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0124",
+        "sku": "SA-0016-BLACK-XL",
+        "attributes": {
+          "color": "Black",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0125",
+        "sku": "SA-0016-COCOA-S",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0126",
+        "sku": "SA-0016-COCOA-M",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0127",
+        "sku": "SA-0016-COCOA-L",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0128",
+        "sku": "SA-0016-COCOA-XL",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0016.webp",
+      "variant_id": "SA-VAR-0121",
+      "alt_text": "Wide-Leg Jersey Trouser, Black, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0017",
+    "name": "Straight Indigo Jean",
+    "category": "clothing",
+    "subcategory": "denim",
+    "description": "A five-pocket jean in dark indigo denim with a straight leg and button-and-zip closure.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 99
+        },
+        {
+          "name": "Elastane",
+          "percent": 1
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold inside out with similar colors; line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0129",
+        "sku": "SA-0017-INDIGO-XS",
+        "attributes": {
+          "color": "Indigo",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11200,
+        "price_cents": 11200
+      },
+      {
+        "variant_id": "SA-VAR-0130",
+        "sku": "SA-0017-INDIGO-S",
+        "attributes": {
+          "color": "Indigo",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11200,
+        "price_cents": 11200
+      },
+      {
+        "variant_id": "SA-VAR-0131",
+        "sku": "SA-0017-INDIGO-M",
+        "attributes": {
+          "color": "Indigo",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11200,
+        "price_cents": 11200
+      },
+      {
+        "variant_id": "SA-VAR-0132",
+        "sku": "SA-0017-INDIGO-L",
+        "attributes": {
+          "color": "Indigo",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11200,
+        "price_cents": 11200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0017.webp",
+      "variant_id": "SA-VAR-0129",
+      "alt_text": "Straight Indigo Jean, Indigo, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0018",
+    "name": "Relaxed Ecru Jean",
+    "category": "clothing",
+    "subcategory": "denim",
+    "description": "A relaxed five-pocket jean with a full-length leg and clean ecru finish.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 99
+        },
+        {
+          "name": "Elastane",
+          "percent": 1
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold inside out with similar colors; line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0133",
+        "sku": "SA-0018-ECRU-XS",
+        "attributes": {
+          "color": "Ecru",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11200,
+        "price_cents": 11200
+      },
+      {
+        "variant_id": "SA-VAR-0134",
+        "sku": "SA-0018-ECRU-S",
+        "attributes": {
+          "color": "Ecru",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11200,
+        "price_cents": 11200
+      },
+      {
+        "variant_id": "SA-VAR-0135",
+        "sku": "SA-0018-ECRU-M",
+        "attributes": {
+          "color": "Ecru",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11200,
+        "price_cents": 11200
+      },
+      {
+        "variant_id": "SA-VAR-0136",
+        "sku": "SA-0018-ECRU-L",
+        "attributes": {
+          "color": "Ecru",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11200,
+        "price_cents": 11200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0018.webp",
+      "variant_id": "SA-VAR-0133",
+      "alt_text": "Relaxed Ecru Jean, Ecru, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0019",
+    "name": "Denim Midi Skirt",
+    "category": "clothing",
+    "subcategory": "skirt",
+    "description": "A denim midi skirt with five-pocket styling, a back vent and a fixed waistband.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 99
+        },
+        {
+          "name": "Elastane",
+          "percent": 1
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold inside out with similar colors; line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0137",
+        "sku": "SA-0019-INDIGO-XS",
+        "attributes": {
+          "color": "Indigo",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      },
+      {
+        "variant_id": "SA-VAR-0138",
+        "sku": "SA-0019-INDIGO-S",
+        "attributes": {
+          "color": "Indigo",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      },
+      {
+        "variant_id": "SA-VAR-0139",
+        "sku": "SA-0019-INDIGO-M",
+        "attributes": {
+          "color": "Indigo",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      },
+      {
+        "variant_id": "SA-VAR-0140",
+        "sku": "SA-0019-INDIGO-L",
+        "attributes": {
+          "color": "Indigo",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 9800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0019.webp",
+      "variant_id": "SA-VAR-0137",
+      "alt_text": "Denim Midi Skirt, Indigo, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0020",
+    "name": "Bias Satin Midi Skirt",
+    "category": "clothing",
+    "subcategory": "skirt",
+    "description": "A bias-cut satin midi skirt with a narrow elastic waist and a softly flared hem.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Viscose",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Hand wash cold; do not wring; line dry away from direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0141",
+        "sku": "SA-0020-BRONZE-XS",
+        "attributes": {
+          "color": "Bronze",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 6440
+      },
+      {
+        "variant_id": "SA-VAR-0142",
+        "sku": "SA-0020-BRONZE-S",
+        "attributes": {
+          "color": "Bronze",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 6440
+      },
+      {
+        "variant_id": "SA-VAR-0143",
+        "sku": "SA-0020-BRONZE-M",
+        "attributes": {
+          "color": "Bronze",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 6440
+      },
+      {
+        "variant_id": "SA-VAR-0144",
+        "sku": "SA-0020-BRONZE-L",
+        "attributes": {
+          "color": "Bronze",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 6440
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0020.webp",
+      "variant_id": "SA-VAR-0141",
+      "alt_text": "Bias Satin Midi Skirt, Bronze, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0021",
+    "name": "Ribbed Column Dress",
+    "category": "clothing",
+    "subcategory": "dress",
+    "description": "A sleeveless ribbed jersey dress with a straight column shape and a side hem slit.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 95
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0145",
+        "sku": "SA-0021-BLACK-XS",
+        "attributes": {
+          "color": "Black",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0146",
+        "sku": "SA-0021-BLACK-S",
+        "attributes": {
+          "color": "Black",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0147",
+        "sku": "SA-0021-BLACK-M",
+        "attributes": {
+          "color": "Black",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0148",
+        "sku": "SA-0021-BLACK-L",
+        "attributes": {
+          "color": "Black",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0021.webp",
+      "variant_id": "SA-VAR-0145",
+      "alt_text": "Ribbed Column Dress, Black, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0022",
+    "name": "Poplin Tie-Waist Dress",
+    "category": "clothing",
+    "subcategory": "dress",
+    "description": "A short-sleeve poplin dress with a button front, side pockets and a removable fabric belt.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Removable matching belt"
+    ],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0149",
+        "sku": "SA-0022-OLIVE-XS",
+        "attributes": {
+          "color": "Olive",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0150",
+        "sku": "SA-0022-OLIVE-S",
+        "attributes": {
+          "color": "Olive",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0151",
+        "sku": "SA-0022-OLIVE-M",
+        "attributes": {
+          "color": "Olive",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0152",
+        "sku": "SA-0022-OLIVE-L",
+        "attributes": {
+          "color": "Olive",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0022.webp",
+      "variant_id": "SA-VAR-0149",
+      "alt_text": "Poplin Tie-Waist Dress, Olive, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0023",
+    "name": "Soft Crepe Wrap Dress",
+    "category": "clothing",
+    "subcategory": "dress",
+    "description": "A crepe midi dress with a true wrap front, an internal tie and long gathered sleeves.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyester",
+          "percent": 96
+        },
+        {
+          "name": "Elastane",
+          "percent": 4
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0153",
+        "sku": "SA-0023-BERRY-XS",
+        "attributes": {
+          "color": "Berry",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0154",
+        "sku": "SA-0023-BERRY-S",
+        "attributes": {
+          "color": "Berry",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0155",
+        "sku": "SA-0023-BERRY-M",
+        "attributes": {
+          "color": "Berry",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0156",
+        "sku": "SA-0023-BERRY-L",
+        "attributes": {
+          "color": "Berry",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0023.webp",
+      "variant_id": "SA-VAR-0153",
+      "alt_text": "Soft Crepe Wrap Dress, Berry, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0024",
+    "name": "Linen Shift Dress",
+    "category": "clothing",
+    "subcategory": "dress",
+    "description": "A sleeveless linen shift with a round neckline, side pockets and a back button opening.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Linen",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; line dry and iron while slightly damp.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0157",
+        "sku": "SA-0024-FLAX-XS",
+        "attributes": {
+          "color": "Flax",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0158",
+        "sku": "SA-0024-FLAX-S",
+        "attributes": {
+          "color": "Flax",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0159",
+        "sku": "SA-0024-FLAX-M",
+        "attributes": {
+          "color": "Flax",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0160",
+        "sku": "SA-0024-FLAX-L",
+        "attributes": {
+          "color": "Flax",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0024.webp",
+      "variant_id": "SA-VAR-0157",
+      "alt_text": "Linen Shift Dress, Flax, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0025",
+    "name": "Unstructured Twill Blazer",
+    "category": "clothing",
+    "subcategory": "blazer",
+    "description": "An unstructured twill blazer with notch lapels, a two-button front and patch pockets.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyester",
+          "percent": 62
+        },
+        {
+          "name": "Viscose",
+          "percent": 33
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Professional dry clean; reshape on a suitable hanger.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0161",
+        "sku": "SA-0025-NAVY-XS",
+        "attributes": {
+          "color": "Navy",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 15040
+      },
+      {
+        "variant_id": "SA-VAR-0162",
+        "sku": "SA-0025-NAVY-S",
+        "attributes": {
+          "color": "Navy",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 15040
+      },
+      {
+        "variant_id": "SA-VAR-0163",
+        "sku": "SA-0025-NAVY-M",
+        "attributes": {
+          "color": "Navy",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 15040
+      },
+      {
+        "variant_id": "SA-VAR-0164",
+        "sku": "SA-0025-NAVY-L",
+        "attributes": {
+          "color": "Navy",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 15040
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0025.webp",
+      "variant_id": "SA-VAR-0161",
+      "alt_text": "Unstructured Twill Blazer, Navy, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0026",
+    "name": "Single-Button Crepe Blazer",
+    "category": "clothing",
+    "subcategory": "blazer",
+    "description": "A softly tailored blazer with one front button, welt pockets and a back vent.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyester",
+          "percent": 96
+        },
+        {
+          "name": "Elastane",
+          "percent": 4
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0165",
+        "sku": "SA-0026-BLACK-XS",
+        "attributes": {
+          "color": "Black",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      },
+      {
+        "variant_id": "SA-VAR-0166",
+        "sku": "SA-0026-BLACK-S",
+        "attributes": {
+          "color": "Black",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      },
+      {
+        "variant_id": "SA-VAR-0167",
+        "sku": "SA-0026-BLACK-M",
+        "attributes": {
+          "color": "Black",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      },
+      {
+        "variant_id": "SA-VAR-0168",
+        "sku": "SA-0026-BLACK-L",
+        "attributes": {
+          "color": "Black",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0026.webp",
+      "variant_id": "SA-VAR-0165",
+      "alt_text": "Single-Button Crepe Blazer, Black, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0027",
+    "name": "Cotton Utility Jacket",
+    "category": "clothing",
+    "subcategory": "jacket",
+    "description": "A cotton utility jacket with a covered front zip, flap pockets and an internal waist drawcord.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0169",
+        "sku": "SA-0027-OLIVE-XS",
+        "attributes": {
+          "color": "Olive",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      },
+      {
+        "variant_id": "SA-VAR-0170",
+        "sku": "SA-0027-OLIVE-S",
+        "attributes": {
+          "color": "Olive",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      },
+      {
+        "variant_id": "SA-VAR-0171",
+        "sku": "SA-0027-OLIVE-M",
+        "attributes": {
+          "color": "Olive",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      },
+      {
+        "variant_id": "SA-VAR-0172",
+        "sku": "SA-0027-OLIVE-L",
+        "attributes": {
+          "color": "Olive",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0027.webp",
+      "variant_id": "SA-VAR-0169",
+      "alt_text": "Cotton Utility Jacket, Olive, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0028",
+    "name": "Cropped Denim Jacket",
+    "category": "clothing",
+    "subcategory": "jacket",
+    "description": "A waist-length denim jacket with metal buttons, chest pockets and adjustable side tabs.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 99
+        },
+        {
+          "name": "Elastane",
+          "percent": 1
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold inside out with similar colors; line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0173",
+        "sku": "SA-0028-INDIGO-XS",
+        "attributes": {
+          "color": "Indigo",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0174",
+        "sku": "SA-0028-INDIGO-S",
+        "attributes": {
+          "color": "Indigo",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0175",
+        "sku": "SA-0028-INDIGO-M",
+        "attributes": {
+          "color": "Indigo",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0176",
+        "sku": "SA-0028-INDIGO-L",
+        "attributes": {
+          "color": "Indigo",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0028.webp",
+      "variant_id": "SA-VAR-0173",
+      "alt_text": "Cropped Denim Jacket, Indigo, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0029",
+    "name": "Quilted Liner Jacket",
+    "category": "clothing",
+    "subcategory": "jacket",
+    "description": "A lightly padded quilted layer with a bound neckline, press studs and two patch pockets.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; line dry away from direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0177",
+        "sku": "SA-0029-INK-XS",
+        "attributes": {
+          "color": "Ink",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 12640
+      },
+      {
+        "variant_id": "SA-VAR-0178",
+        "sku": "SA-0029-INK-S",
+        "attributes": {
+          "color": "Ink",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 12640
+      },
+      {
+        "variant_id": "SA-VAR-0179",
+        "sku": "SA-0029-INK-M",
+        "attributes": {
+          "color": "Ink",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 12640
+      },
+      {
+        "variant_id": "SA-VAR-0180",
+        "sku": "SA-0029-INK-L",
+        "attributes": {
+          "color": "Ink",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 12640
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0029.webp",
+      "variant_id": "SA-VAR-0177",
+      "alt_text": "Quilted Liner Jacket, Ink, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0030",
+    "name": "Wool-Blend City Coat",
+    "category": "clothing",
+    "subcategory": "coat",
+    "description": "A wool-blend coat with notch lapels, a single-breasted front and a smooth lining.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Wool",
+          "percent": 60
+        },
+        {
+          "name": "Polyester",
+          "percent": 30
+        },
+        {
+          "name": "Polyamide",
+          "percent": 10
+        }
+      ]
+    },
+    "care_instructions": "Professional dry clean; store on a broad hanger.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0181",
+        "sku": "SA-0030-CAMEL-XS",
+        "attributes": {
+          "color": "Camel",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 24800,
+        "price_cents": 17360
+      },
+      {
+        "variant_id": "SA-VAR-0182",
+        "sku": "SA-0030-CAMEL-S",
+        "attributes": {
+          "color": "Camel",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 24800,
+        "price_cents": 17360
+      },
+      {
+        "variant_id": "SA-VAR-0183",
+        "sku": "SA-0030-CAMEL-M",
+        "attributes": {
+          "color": "Camel",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 24800,
+        "price_cents": 17360
+      },
+      {
+        "variant_id": "SA-VAR-0184",
+        "sku": "SA-0030-CAMEL-L",
+        "attributes": {
+          "color": "Camel",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 24800,
+        "price_cents": 17360
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0030.webp",
+      "variant_id": "SA-VAR-0181",
+      "alt_text": "Wool-Blend City Coat, Camel, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0031",
+    "name": "Cotton Belted Trench",
+    "category": "clothing",
+    "subcategory": "coat",
+    "description": "A cotton trench with a double-breasted front, storm flap and a removable matching belt.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Removable matching belt"
+    ],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0185",
+        "sku": "SA-0031-SAND-XS",
+        "attributes": {
+          "color": "Sand",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 22800,
+        "price_cents": 22800
+      },
+      {
+        "variant_id": "SA-VAR-0186",
+        "sku": "SA-0031-SAND-S",
+        "attributes": {
+          "color": "Sand",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 22800,
+        "price_cents": 22800
+      },
+      {
+        "variant_id": "SA-VAR-0187",
+        "sku": "SA-0031-SAND-M",
+        "attributes": {
+          "color": "Sand",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 22800,
+        "price_cents": 22800
+      },
+      {
+        "variant_id": "SA-VAR-0188",
+        "sku": "SA-0031-SAND-L",
+        "attributes": {
+          "color": "Sand",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 22800,
+        "price_cents": 22800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0031.webp",
+      "variant_id": "SA-VAR-0185",
+      "alt_text": "Cotton Belted Trench, Sand, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0032",
+    "name": "Lightweight Zip Vest",
+    "category": "clothing",
+    "subcategory": "vest",
+    "description": "A lightly padded vest with a stand collar, front zip and two side-entry pockets.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; line dry away from direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0189",
+        "sku": "SA-0032-FOREST-XS",
+        "attributes": {
+          "color": "Forest",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0190",
+        "sku": "SA-0032-FOREST-S",
+        "attributes": {
+          "color": "Forest",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0191",
+        "sku": "SA-0032-FOREST-M",
+        "attributes": {
+          "color": "Forest",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0192",
+        "sku": "SA-0032-FOREST-L",
+        "attributes": {
+          "color": "Forest",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0032.webp",
+      "variant_id": "SA-VAR-0189",
+      "alt_text": "Lightweight Zip Vest, Forest, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0033",
+    "name": "Court Leather Sneaker",
+    "category": "footwear",
+    "subcategory": "sneaker",
+    "description": "A low-profile leather sneaker with a lace-up front, padded collar and a rubber cupsole.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Shoe box",
+      "Spare laces"
+    ],
+    "material_composition": {
+      "component": "upper",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; use a suitable leather care product; do not machine wash.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0193",
+        "sku": "SA-0033-WHITE-US-MEN-8",
+        "attributes": {
+          "color": "White",
+          "size": "8",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0194",
+        "sku": "SA-0033-WHITE-US-MEN-9",
+        "attributes": {
+          "color": "White",
+          "size": "9",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0195",
+        "sku": "SA-0033-WHITE-US-MEN-10",
+        "attributes": {
+          "color": "White",
+          "size": "10",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0196",
+        "sku": "SA-0033-WHITE-US-MEN-11",
+        "attributes": {
+          "color": "White",
+          "size": "11",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0197",
+        "sku": "SA-0033-WHITE-US-MEN-12",
+        "attributes": {
+          "color": "White",
+          "size": "12",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0033.webp",
+      "variant_id": "SA-VAR-0193",
+      "alt_text": "Court Leather Sneaker, White, size 8 (US_MEN); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0034",
+    "name": "Suede Panel Sneaker",
+    "category": "footwear",
+    "subcategory": "sneaker",
+    "description": "A paneled suede sneaker with tonal laces, a textile lining and a textured rubber sole.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Shoe box",
+      "Spare laces"
+    ],
+    "material_composition": {
+      "component": "upper",
+      "materials": [
+        {
+          "name": "Cow suede",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Use a soft suede brush on a dry surface; do not machine wash.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0198",
+        "sku": "SA-0034-TAUPE-US-MEN-8",
+        "attributes": {
+          "color": "Taupe",
+          "size": "8",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0199",
+        "sku": "SA-0034-TAUPE-US-MEN-9",
+        "attributes": {
+          "color": "Taupe",
+          "size": "9",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0200",
+        "sku": "SA-0034-TAUPE-US-MEN-10",
+        "attributes": {
+          "color": "Taupe",
+          "size": "10",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0201",
+        "sku": "SA-0034-TAUPE-US-MEN-11",
+        "attributes": {
+          "color": "Taupe",
+          "size": "11",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0202",
+        "sku": "SA-0034-TAUPE-US-MEN-12",
+        "attributes": {
+          "color": "Taupe",
+          "size": "12",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0034.webp",
+      "variant_id": "SA-VAR-0198",
+      "alt_text": "Suede Panel Sneaker, Taupe, size 8 (US_MEN); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0035",
+    "name": "Canvas Low-Top Sneaker",
+    "category": "footwear",
+    "subcategory": "sneaker",
+    "description": "A cotton canvas low-top with a lace-up front, rubber toe bumper and flat sole.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Shoe box",
+      "Spare laces"
+    ],
+    "material_composition": {
+      "component": "upper",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Spot clean with a damp cloth; air dry away from direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0203",
+        "sku": "SA-0035-ECRU-US-MEN-8",
+        "attributes": {
+          "color": "Ecru",
+          "size": "8",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 7840
+      },
+      {
+        "variant_id": "SA-VAR-0204",
+        "sku": "SA-0035-ECRU-US-MEN-9",
+        "attributes": {
+          "color": "Ecru",
+          "size": "9",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 7840
+      },
+      {
+        "variant_id": "SA-VAR-0205",
+        "sku": "SA-0035-ECRU-US-MEN-10",
+        "attributes": {
+          "color": "Ecru",
+          "size": "10",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 7840
+      },
+      {
+        "variant_id": "SA-VAR-0206",
+        "sku": "SA-0035-ECRU-US-MEN-11",
+        "attributes": {
+          "color": "Ecru",
+          "size": "11",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 7840
+      },
+      {
+        "variant_id": "SA-VAR-0207",
+        "sku": "SA-0035-ECRU-US-MEN-12",
+        "attributes": {
+          "color": "Ecru",
+          "size": "12",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 7840
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0035.webp",
+      "variant_id": "SA-VAR-0203",
+      "alt_text": "Canvas Low-Top Sneaker, Ecru, size 8 (US_MEN); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0036",
+    "name": "Suede Penny Loafer",
+    "category": "footwear",
+    "subcategory": "loafer",
+    "description": "A slip-on suede loafer with a penny strap, apron seam and low stacked heel.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Shoe box"
+    ],
+    "material_composition": {
+      "component": "upper",
+      "materials": [
+        {
+          "name": "Cow suede",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Use a soft suede brush on a dry surface; do not machine wash.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0208",
+        "sku": "SA-0036-COCOA-US-MEN-8",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "8",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 15800
+      },
+      {
+        "variant_id": "SA-VAR-0209",
+        "sku": "SA-0036-COCOA-US-MEN-9",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "9",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 15800
+      },
+      {
+        "variant_id": "SA-VAR-0210",
+        "sku": "SA-0036-COCOA-US-MEN-10",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "10",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 15800
+      },
+      {
+        "variant_id": "SA-VAR-0211",
+        "sku": "SA-0036-COCOA-US-MEN-11",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "11",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 15800
+      },
+      {
+        "variant_id": "SA-VAR-0212",
+        "sku": "SA-0036-COCOA-US-MEN-12",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "12",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 15800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0036.webp",
+      "variant_id": "SA-VAR-0208",
+      "alt_text": "Suede Penny Loafer, Cocoa, size 8 (US_MEN); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0037",
+    "name": "Polished Leather Loafer",
+    "category": "footwear",
+    "subcategory": "loafer",
+    "description": "A smooth leather loafer with a rounded toe, apron seam and low block heel.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Shoe box"
+    ],
+    "material_composition": {
+      "component": "upper",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; use a suitable leather care product; do not machine wash.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0213",
+        "sku": "SA-0037-BLACK-US-WOMEN-6",
+        "attributes": {
+          "color": "Black",
+          "size": "6",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      },
+      {
+        "variant_id": "SA-VAR-0214",
+        "sku": "SA-0037-BLACK-US-WOMEN-7",
+        "attributes": {
+          "color": "Black",
+          "size": "7",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      },
+      {
+        "variant_id": "SA-VAR-0215",
+        "sku": "SA-0037-BLACK-US-WOMEN-8",
+        "attributes": {
+          "color": "Black",
+          "size": "8",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      },
+      {
+        "variant_id": "SA-VAR-0216",
+        "sku": "SA-0037-BLACK-US-WOMEN-9",
+        "attributes": {
+          "color": "Black",
+          "size": "9",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      },
+      {
+        "variant_id": "SA-VAR-0217",
+        "sku": "SA-0037-BLACK-US-WOMEN-10",
+        "attributes": {
+          "color": "Black",
+          "size": "10",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0037.webp",
+      "variant_id": "SA-VAR-0213",
+      "alt_text": "Polished Leather Loafer, Black, size 6 (US_WOMEN); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0038",
+    "name": "Soft Leather Ballet Flat",
+    "category": "footwear",
+    "subcategory": "flat",
+    "description": "A leather ballet flat with a softly squared toe, flexible sole and low heel.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Shoe box"
+    ],
+    "material_composition": {
+      "component": "upper",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; use a suitable leather care product; do not machine wash.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0218",
+        "sku": "SA-0038-BURGUNDY-US-WOMEN-6",
+        "attributes": {
+          "color": "Burgundy",
+          "size": "6",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0219",
+        "sku": "SA-0038-BURGUNDY-US-WOMEN-7",
+        "attributes": {
+          "color": "Burgundy",
+          "size": "7",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0220",
+        "sku": "SA-0038-BURGUNDY-US-WOMEN-8",
+        "attributes": {
+          "color": "Burgundy",
+          "size": "8",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0221",
+        "sku": "SA-0038-BURGUNDY-US-WOMEN-9",
+        "attributes": {
+          "color": "Burgundy",
+          "size": "9",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      },
+      {
+        "variant_id": "SA-VAR-0222",
+        "sku": "SA-0038-BURGUNDY-US-WOMEN-10",
+        "attributes": {
+          "color": "Burgundy",
+          "size": "10",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 11800,
+        "price_cents": 11800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0038.webp",
+      "variant_id": "SA-VAR-0218",
+      "alt_text": "Soft Leather Ballet Flat, Burgundy, size 6 (US_WOMEN); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0039",
+    "name": "Cross-Strap Leather Sandal",
+    "category": "footwear",
+    "subcategory": "sandal",
+    "description": "An open-toe leather sandal with crossed front straps and an adjustable back buckle.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Shoe box"
+    ],
+    "material_composition": {
+      "component": "upper",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; use a suitable leather care product; do not machine wash.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0223",
+        "sku": "SA-0039-TAN-US-WOMEN-6",
+        "attributes": {
+          "color": "Tan",
+          "size": "6",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0224",
+        "sku": "SA-0039-TAN-US-WOMEN-7",
+        "attributes": {
+          "color": "Tan",
+          "size": "7",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0225",
+        "sku": "SA-0039-TAN-US-WOMEN-8",
+        "attributes": {
+          "color": "Tan",
+          "size": "8",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0226",
+        "sku": "SA-0039-TAN-US-WOMEN-9",
+        "attributes": {
+          "color": "Tan",
+          "size": "9",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0227",
+        "sku": "SA-0039-TAN-US-WOMEN-10",
+        "attributes": {
+          "color": "Tan",
+          "size": "10",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0039.webp",
+      "variant_id": "SA-VAR-0223",
+      "alt_text": "Cross-Strap Leather Sandal, Tan, size 6 (US_WOMEN); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0040",
+    "name": "Fisherman Leather Sandal",
+    "category": "footwear",
+    "subcategory": "sandal",
+    "description": "A closed-toe leather sandal with woven straps, an ankle buckle and a low rubber sole.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Shoe box"
+    ],
+    "material_composition": {
+      "component": "upper",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; use a suitable leather care product; do not machine wash.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0228",
+        "sku": "SA-0040-BLACK-US-WOMEN-6",
+        "attributes": {
+          "color": "Black",
+          "size": "6",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0229",
+        "sku": "SA-0040-BLACK-US-WOMEN-7",
+        "attributes": {
+          "color": "Black",
+          "size": "7",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0230",
+        "sku": "SA-0040-BLACK-US-WOMEN-8",
+        "attributes": {
+          "color": "Black",
+          "size": "8",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0231",
+        "sku": "SA-0040-BLACK-US-WOMEN-9",
+        "attributes": {
+          "color": "Black",
+          "size": "9",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      },
+      {
+        "variant_id": "SA-VAR-0232",
+        "sku": "SA-0040-BLACK-US-WOMEN-10",
+        "attributes": {
+          "color": "Black",
+          "size": "10",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 8960
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0040.webp",
+      "variant_id": "SA-VAR-0228",
+      "alt_text": "Fisherman Leather Sandal, Black, size 6 (US_WOMEN); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0041",
+    "name": "Leather Chelsea Boot",
+    "category": "footwear",
+    "subcategory": "boot",
+    "description": "An ankle-height leather boot with elastic side panels, a pull tab and a rounded toe.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Shoe box"
+    ],
+    "material_composition": {
+      "component": "upper",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; use a suitable leather care product; do not machine wash.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0233",
+        "sku": "SA-0041-BLACK-US-MEN-8",
+        "attributes": {
+          "color": "Black",
+          "size": "8",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 18800
+      },
+      {
+        "variant_id": "SA-VAR-0234",
+        "sku": "SA-0041-BLACK-US-MEN-9",
+        "attributes": {
+          "color": "Black",
+          "size": "9",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 18800
+      },
+      {
+        "variant_id": "SA-VAR-0235",
+        "sku": "SA-0041-BLACK-US-MEN-10",
+        "attributes": {
+          "color": "Black",
+          "size": "10",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 18800
+      },
+      {
+        "variant_id": "SA-VAR-0236",
+        "sku": "SA-0041-BLACK-US-MEN-11",
+        "attributes": {
+          "color": "Black",
+          "size": "11",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 18800
+      },
+      {
+        "variant_id": "SA-VAR-0237",
+        "sku": "SA-0041-BLACK-US-MEN-12",
+        "attributes": {
+          "color": "Black",
+          "size": "12",
+          "size_system": "US_MEN"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 18800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0041.webp",
+      "variant_id": "SA-VAR-0233",
+      "alt_text": "Leather Chelsea Boot, Black, size 8 (US_MEN); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0042",
+    "name": "Suede Ankle Boot",
+    "category": "footwear",
+    "subcategory": "boot",
+    "description": "A suede ankle boot with a side zip, a softly squared toe and a low block heel.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Shoe box"
+    ],
+    "material_composition": {
+      "component": "upper",
+      "materials": [
+        {
+          "name": "Cow suede",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Use a soft suede brush on a dry surface; do not machine wash.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0238",
+        "sku": "SA-0042-TAUPE-US-WOMEN-6",
+        "attributes": {
+          "color": "Taupe",
+          "size": "6",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      },
+      {
+        "variant_id": "SA-VAR-0239",
+        "sku": "SA-0042-TAUPE-US-WOMEN-7",
+        "attributes": {
+          "color": "Taupe",
+          "size": "7",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      },
+      {
+        "variant_id": "SA-VAR-0240",
+        "sku": "SA-0042-TAUPE-US-WOMEN-8",
+        "attributes": {
+          "color": "Taupe",
+          "size": "8",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      },
+      {
+        "variant_id": "SA-VAR-0241",
+        "sku": "SA-0042-TAUPE-US-WOMEN-9",
+        "attributes": {
+          "color": "Taupe",
+          "size": "9",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      },
+      {
+        "variant_id": "SA-VAR-0242",
+        "sku": "SA-0042-TAUPE-US-WOMEN-10",
+        "attributes": {
+          "color": "Taupe",
+          "size": "10",
+          "size_system": "US_WOMEN"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0042.webp",
+      "variant_id": "SA-VAR-0238",
+      "alt_text": "Suede Ankle Boot, Taupe, size 6 (US_WOMEN); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0043",
+    "name": "Folded Canvas Tote",
+    "category": "bags",
+    "subcategory": "tote",
+    "description": "A cotton canvas tote with long shoulder handles, an internal slip pocket and a folded base.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Spot clean with a damp cloth; air dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0243",
+        "sku": "SA-0043-ECRU",
+        "attributes": {
+          "color": "Ecru"
+        },
+        "list_price_cents": 6800,
+        "price_cents": 6800
+      },
+      {
+        "variant_id": "SA-VAR-0244",
+        "sku": "SA-0043-OLIVE",
+        "attributes": {
+          "color": "Olive"
+        },
+        "list_price_cents": 6800,
+        "price_cents": 6800
+      },
+      {
+        "variant_id": "SA-VAR-0245",
+        "sku": "SA-0043-INK",
+        "attributes": {
+          "color": "Ink"
+        },
+        "list_price_cents": 6800,
+        "price_cents": 6800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0043.webp",
+      "variant_id": "SA-VAR-0243",
+      "alt_text": "Folded Canvas Tote, Ecru; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0044",
+    "name": "Structured Work Tote",
+    "category": "bags",
+    "subcategory": "tote",
+    "description": "A structured leather tote with a zip top, two shoulder handles and a separate interior pocket.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main body",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; avoid soaking and direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0246",
+        "sku": "SA-0044-BLACK",
+        "attributes": {
+          "color": "Black"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 18800
+      },
+      {
+        "variant_id": "SA-VAR-0247",
+        "sku": "SA-0044-TAN",
+        "attributes": {
+          "color": "Tan"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 18800
+      },
+      {
+        "variant_id": "SA-VAR-0248",
+        "sku": "SA-0044-BURGUNDY",
+        "attributes": {
+          "color": "Burgundy"
+        },
+        "list_price_cents": 18800,
+        "price_cents": 18800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0044.webp",
+      "variant_id": "SA-VAR-0246",
+      "alt_text": "Structured Work Tote, Black; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0045",
+    "name": "Soft Zip Shoulder Bag",
+    "category": "bags",
+    "subcategory": "shoulder_bag",
+    "description": "A softly shaped leather shoulder bag with a zip closure and an adjustable shoulder strap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main body",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; avoid soaking and direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0249",
+        "sku": "SA-0045-BLACK",
+        "attributes": {
+          "color": "Black"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 12640
+      },
+      {
+        "variant_id": "SA-VAR-0250",
+        "sku": "SA-0045-COCOA",
+        "attributes": {
+          "color": "Cocoa"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 12640
+      },
+      {
+        "variant_id": "SA-VAR-0251",
+        "sku": "SA-0045-STONE",
+        "attributes": {
+          "color": "Stone"
+        },
+        "list_price_cents": 15800,
+        "price_cents": 12640
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0045.webp",
+      "variant_id": "SA-VAR-0249",
+      "alt_text": "Soft Zip Shoulder Bag, Black; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0046",
+    "name": "Mini Crescent Bag",
+    "category": "bags",
+    "subcategory": "shoulder_bag",
+    "description": "A compact crescent-shaped leather bag with a top zip and a short fixed shoulder strap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main body",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; avoid soaking and direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0252",
+        "sku": "SA-0046-BLACK",
+        "attributes": {
+          "color": "Black"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 12800
+      },
+      {
+        "variant_id": "SA-VAR-0253",
+        "sku": "SA-0046-CLAY",
+        "attributes": {
+          "color": "Clay"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 12800
+      },
+      {
+        "variant_id": "SA-VAR-0254",
+        "sku": "SA-0046-ECRU",
+        "attributes": {
+          "color": "Ecru"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 12800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0046.webp",
+      "variant_id": "SA-VAR-0252",
+      "alt_text": "Mini Crescent Bag, Black; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0047",
+    "name": "Box Crossbody Bag",
+    "category": "bags",
+    "subcategory": "crossbody",
+    "description": "A box-shaped leather crossbody with a front flap, internal divider and removable strap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Removable strap"
+    ],
+    "material_composition": {
+      "component": "main body",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; avoid soaking and direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0255",
+        "sku": "SA-0047-BLACK",
+        "attributes": {
+          "color": "Black"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0256",
+        "sku": "SA-0047-TAN",
+        "attributes": {
+          "color": "Tan"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      },
+      {
+        "variant_id": "SA-VAR-0257",
+        "sku": "SA-0047-OLIVE",
+        "attributes": {
+          "color": "Olive"
+        },
+        "list_price_cents": 14800,
+        "price_cents": 14800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0047.webp",
+      "variant_id": "SA-VAR-0255",
+      "alt_text": "Box Crossbody Bag, Black; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0048",
+    "name": "Slim Camera Crossbody",
+    "category": "bags",
+    "subcategory": "crossbody",
+    "description": "A compact leather camera bag with a zip top, back slip pocket and removable adjustable strap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Removable strap"
+    ],
+    "material_composition": {
+      "component": "main body",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; avoid soaking and direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0258",
+        "sku": "SA-0048-BLACK",
+        "attributes": {
+          "color": "Black"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0259",
+        "sku": "SA-0048-BURGUNDY",
+        "attributes": {
+          "color": "Burgundy"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      },
+      {
+        "variant_id": "SA-VAR-0260",
+        "sku": "SA-0048-STONE",
+        "attributes": {
+          "color": "Stone"
+        },
+        "list_price_cents": 13800,
+        "price_cents": 13800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0048.webp",
+      "variant_id": "SA-VAR-0258",
+      "alt_text": "Slim Camera Crossbody, Black; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0049",
+    "name": "Drawstring Bucket Bag",
+    "category": "bags",
+    "subcategory": "bucket_bag",
+    "description": "A leather bucket bag with a drawstring top, short handle and removable crossbody strap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Removable strap"
+    ],
+    "material_composition": {
+      "component": "main body",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; avoid soaking and direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0261",
+        "sku": "SA-0049-COCOA",
+        "attributes": {
+          "color": "Cocoa"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      },
+      {
+        "variant_id": "SA-VAR-0262",
+        "sku": "SA-0049-TAN",
+        "attributes": {
+          "color": "Tan"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      },
+      {
+        "variant_id": "SA-VAR-0263",
+        "sku": "SA-0049-BLACK",
+        "attributes": {
+          "color": "Black"
+        },
+        "list_price_cents": 16800,
+        "price_cents": 16800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0049.webp",
+      "variant_id": "SA-VAR-0261",
+      "alt_text": "Drawstring Bucket Bag, Cocoa; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0050",
+    "name": "Everyday Canvas Backpack",
+    "category": "bags",
+    "subcategory": "backpack",
+    "description": "A cotton canvas backpack with adjustable shoulder straps, a zip front pocket and a top handle.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Spot clean with a damp cloth; air dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0264",
+        "sku": "SA-0050-INK",
+        "attributes": {
+          "color": "Ink"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 6860
+      },
+      {
+        "variant_id": "SA-VAR-0265",
+        "sku": "SA-0050-OLIVE",
+        "attributes": {
+          "color": "Olive"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 6860
+      },
+      {
+        "variant_id": "SA-VAR-0266",
+        "sku": "SA-0050-SAND",
+        "attributes": {
+          "color": "Sand"
+        },
+        "list_price_cents": 9800,
+        "price_cents": 6860
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0050.webp",
+      "variant_id": "SA-VAR-0264",
+      "alt_text": "Everyday Canvas Backpack, Ink; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0051",
+    "name": "Nylon Foldover Backpack",
+    "category": "bags",
+    "subcategory": "backpack",
+    "description": "A nylon backpack with a foldover top, buckle closure and a separate zipped front compartment.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Spot clean with a damp cloth; air dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0267",
+        "sku": "SA-0051-BLACK",
+        "attributes": {
+          "color": "Black"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0268",
+        "sku": "SA-0051-FOREST",
+        "attributes": {
+          "color": "Forest"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      },
+      {
+        "variant_id": "SA-VAR-0269",
+        "sku": "SA-0051-STONE",
+        "attributes": {
+          "color": "Stone"
+        },
+        "list_price_cents": 10800,
+        "price_cents": 10800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0051.webp",
+      "variant_id": "SA-VAR-0267",
+      "alt_text": "Nylon Foldover Backpack, Black; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0052",
+    "name": "Compact Belt Bag",
+    "category": "bags",
+    "subcategory": "belt_bag",
+    "description": "A compact nylon belt bag with a front zip pocket and an adjustable waist strap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Spot clean with a damp cloth; air dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0270",
+        "sku": "SA-0052-BLACK",
+        "attributes": {
+          "color": "Black"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 7800
+      },
+      {
+        "variant_id": "SA-VAR-0271",
+        "sku": "SA-0052-OLIVE",
+        "attributes": {
+          "color": "Olive"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 7800
+      },
+      {
+        "variant_id": "SA-VAR-0272",
+        "sku": "SA-0052-CLAY",
+        "attributes": {
+          "color": "Clay"
+        },
+        "list_price_cents": 7800,
+        "price_cents": 7800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0052.webp",
+      "variant_id": "SA-VAR-0270",
+      "alt_text": "Compact Belt Bag, Black; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0053",
+    "name": "Frame Top-Handle Bag",
+    "category": "bags",
+    "subcategory": "top_handle",
+    "description": "A structured leather bag with a frame-style top opening, short handles and a removable long strap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Removable strap"
+    ],
+    "material_composition": {
+      "component": "main body",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; avoid soaking and direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0273",
+        "sku": "SA-0053-BLACK",
+        "attributes": {
+          "color": "Black"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      },
+      {
+        "variant_id": "SA-VAR-0274",
+        "sku": "SA-0053-BURGUNDY",
+        "attributes": {
+          "color": "Burgundy"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      },
+      {
+        "variant_id": "SA-VAR-0275",
+        "sku": "SA-0053-TAN",
+        "attributes": {
+          "color": "Tan"
+        },
+        "list_price_cents": 17800,
+        "price_cents": 17800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0053.webp",
+      "variant_id": "SA-VAR-0273",
+      "alt_text": "Frame Top-Handle Bag, Black; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0054",
+    "name": "Canvas Weekend Holdall",
+    "category": "bags",
+    "subcategory": "holdall",
+    "description": "A roomy canvas holdall with a zip top, short handles and a removable shoulder strap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Removable strap"
+    ],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Spot clean with a damp cloth; air dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0276",
+        "sku": "SA-0054-NAVY",
+        "attributes": {
+          "color": "Navy"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 12800
+      },
+      {
+        "variant_id": "SA-VAR-0277",
+        "sku": "SA-0054-OLIVE",
+        "attributes": {
+          "color": "Olive"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 12800
+      },
+      {
+        "variant_id": "SA-VAR-0278",
+        "sku": "SA-0054-ECRU",
+        "attributes": {
+          "color": "Ecru"
+        },
+        "list_price_cents": 12800,
+        "price_cents": 12800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0054.webp",
+      "variant_id": "SA-VAR-0276",
+      "alt_text": "Canvas Weekend Holdall, Navy; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0055",
+    "name": "Folded Rib Beanie",
+    "category": "accessories",
+    "subcategory": "hat",
+    "description": "A ribbed merino beanie with a folded cuff and a close-fitting crown.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main knit",
+      "materials": [
+        {
+          "name": "Merino wool",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Hand wash cold with wool detergent; reshape and dry flat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0279",
+        "sku": "SA-0055-CHARCOAL",
+        "attributes": {
+          "color": "Charcoal"
+        },
+        "list_price_cents": 3400,
+        "price_cents": 2720
+      },
+      {
+        "variant_id": "SA-VAR-0280",
+        "sku": "SA-0055-OAT",
+        "attributes": {
+          "color": "Oat"
+        },
+        "list_price_cents": 3400,
+        "price_cents": 2720
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0055.webp",
+      "variant_id": "SA-VAR-0279",
+      "alt_text": "Folded Rib Beanie, Charcoal; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0056",
+    "name": "Compact Wool Scarf",
+    "category": "accessories",
+    "subcategory": "scarf",
+    "description": "A compact wool scarf with a plain weave, short fringe and a smooth hand feel.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Wool",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Hand wash cold with wool detergent; reshape and dry flat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0281",
+        "sku": "SA-0056-CAMEL",
+        "attributes": {
+          "color": "Camel"
+        },
+        "list_price_cents": 5800,
+        "price_cents": 5800
+      },
+      {
+        "variant_id": "SA-VAR-0282",
+        "sku": "SA-0056-GREY",
+        "attributes": {
+          "color": "Grey"
+        },
+        "list_price_cents": 5800,
+        "price_cents": 5800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0056.webp",
+      "variant_id": "SA-VAR-0281",
+      "alt_text": "Compact Wool Scarf, Camel; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0057",
+    "name": "Soft Check Scarf",
+    "category": "accessories",
+    "subcategory": "scarf",
+    "description": "A soft checked scarf with a brushed surface and lightly fringed ends.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Wool",
+          "percent": 70
+        },
+        {
+          "name": "Polyamide",
+          "percent": 30
+        }
+      ]
+    },
+    "care_instructions": "Hand wash cold; reshape and dry flat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0283",
+        "sku": "SA-0057-NAVY-CHECK",
+        "attributes": {
+          "color": "Navy-Check"
+        },
+        "list_price_cents": 6800,
+        "price_cents": 5440
+      },
+      {
+        "variant_id": "SA-VAR-0284",
+        "sku": "SA-0057-RUST-CHECK",
+        "attributes": {
+          "color": "Rust-Check"
+        },
+        "list_price_cents": 6800,
+        "price_cents": 5440
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0057.webp",
+      "variant_id": "SA-VAR-0283",
+      "alt_text": "Soft Check Scarf, Navy-Check; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0058",
+    "name": "Narrow Leather Belt",
+    "category": "accessories",
+    "subcategory": "belt",
+    "description": "A narrow leather belt with a small rectangular buckle and five adjustment holes.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main body",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; avoid soaking and direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0285",
+        "sku": "SA-0058-BLACK-90CM",
+        "attributes": {
+          "color": "Black",
+          "length_cm": 90
+        },
+        "list_price_cents": 4800,
+        "price_cents": 4800
+      },
+      {
+        "variant_id": "SA-VAR-0286",
+        "sku": "SA-0058-BLACK-105CM",
+        "attributes": {
+          "color": "Black",
+          "length_cm": 105
+        },
+        "list_price_cents": 4800,
+        "price_cents": 4800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0058.webp",
+      "variant_id": "SA-VAR-0285",
+      "alt_text": "Narrow Leather Belt, Black, 90 cm; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0059",
+    "name": "Woven Webbing Belt",
+    "category": "accessories",
+    "subcategory": "belt",
+    "description": "A cotton webbing belt with a metal slider buckle and a reinforced tip.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Spot clean with a damp cloth; air dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0287",
+        "sku": "SA-0059-OLIVE-90CM",
+        "attributes": {
+          "color": "Olive",
+          "length_cm": 90
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0288",
+        "sku": "SA-0059-OLIVE-105CM",
+        "attributes": {
+          "color": "Olive",
+          "length_cm": 105
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0059.webp",
+      "variant_id": "SA-VAR-0287",
+      "alt_text": "Woven Webbing Belt, Olive, 90 cm; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0060",
+    "name": "Minimal Buckle Belt",
+    "category": "accessories",
+    "subcategory": "belt",
+    "description": "A smooth leather belt with a rounded metal buckle and a stitched keeper.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main body",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; avoid soaking and direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0289",
+        "sku": "SA-0060-TAN-90CM",
+        "attributes": {
+          "color": "Tan",
+          "length_cm": 90
+        },
+        "list_price_cents": 5800,
+        "price_cents": 4060
+      },
+      {
+        "variant_id": "SA-VAR-0290",
+        "sku": "SA-0060-TAN-105CM",
+        "attributes": {
+          "color": "Tan",
+          "length_cm": 105
+        },
+        "list_price_cents": 5800,
+        "price_cents": 4060
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0060.webp",
+      "variant_id": "SA-VAR-0289",
+      "alt_text": "Minimal Buckle Belt, Tan, 90 cm; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0061",
+    "name": "Arc Hoop Earrings",
+    "category": "accessories",
+    "subcategory": "jewelry",
+    "description": "A pair of small curved brass hoop earrings with a hinged post closure and a plated finish.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Fabric storage pouch"
+    ],
+    "material_composition": {
+      "component": "base metal",
+      "materials": [
+        {
+          "name": "Brass",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; remove before bathing and avoid contact with cosmetics.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0291",
+        "sku": "SA-0061-SILVER-TONE",
+        "attributes": {
+          "finish": "Silver-tone"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0292",
+        "sku": "SA-0061-GOLD-TONE",
+        "attributes": {
+          "finish": "Gold-tone"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0061.webp",
+      "variant_id": "SA-VAR-0291",
+      "alt_text": "Arc Hoop Earrings, Silver-tone; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0062",
+    "name": "Fine Link Necklace",
+    "category": "accessories",
+    "subcategory": "jewelry",
+    "description": "A fine brass chain necklace with a plated finish, lobster clasp and short extender.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Fabric storage pouch"
+    ],
+    "material_composition": {
+      "component": "base metal",
+      "materials": [
+        {
+          "name": "Brass",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; remove before bathing and avoid contact with cosmetics.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0293",
+        "sku": "SA-0062-SILVER-TONE",
+        "attributes": {
+          "finish": "Silver-tone"
+        },
+        "list_price_cents": 4800,
+        "price_cents": 4800
+      },
+      {
+        "variant_id": "SA-VAR-0294",
+        "sku": "SA-0062-GOLD-TONE",
+        "attributes": {
+          "finish": "Gold-tone"
+        },
+        "list_price_cents": 4800,
+        "price_cents": 4800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0062.webp",
+      "variant_id": "SA-VAR-0293",
+      "alt_text": "Fine Link Necklace, Silver-tone; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0063",
+    "name": "Oval Pendant Necklace",
+    "category": "accessories",
+    "subcategory": "jewelry",
+    "description": "A plated brass necklace with an oval pendant, fine chain and adjustable clasp.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Fabric storage pouch"
+    ],
+    "material_composition": {
+      "component": "base metal",
+      "materials": [
+        {
+          "name": "Brass",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; remove before bathing and avoid contact with cosmetics.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0295",
+        "sku": "SA-0063-SILVER-TONE",
+        "attributes": {
+          "finish": "Silver-tone"
+        },
+        "list_price_cents": 5400,
+        "price_cents": 5400
+      },
+      {
+        "variant_id": "SA-VAR-0296",
+        "sku": "SA-0063-GOLD-TONE",
+        "attributes": {
+          "finish": "Gold-tone"
+        },
+        "list_price_cents": 5400,
+        "price_cents": 5400
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0063.webp",
+      "variant_id": "SA-VAR-0295",
+      "alt_text": "Oval Pendant Necklace, Silver-tone; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0064",
+    "name": "Slim Open Cuff",
+    "category": "accessories",
+    "subcategory": "jewelry",
+    "description": "A narrow open brass cuff with a smooth plated surface and rounded ends.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [
+      "Fabric storage pouch"
+    ],
+    "material_composition": {
+      "component": "base metal",
+      "materials": [
+        {
+          "name": "Brass",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; remove before bathing and avoid contact with cosmetics.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0297",
+        "sku": "SA-0064-SILVER-TONE",
+        "attributes": {
+          "finish": "Silver-tone"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      },
+      {
+        "variant_id": "SA-VAR-0298",
+        "sku": "SA-0064-GOLD-TONE",
+        "attributes": {
+          "finish": "Gold-tone"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0064.webp",
+      "variant_id": "SA-VAR-0297",
+      "alt_text": "Slim Open Cuff, Silver-tone; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0065",
+    "name": "Twill Baseball Cap",
+    "category": "accessories",
+    "subcategory": "hat",
+    "description": "A six-panel cotton twill cap with a curved brim and an adjustable back strap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0299",
+        "sku": "SA-0065-NAVY",
+        "attributes": {
+          "color": "Navy"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3040
+      },
+      {
+        "variant_id": "SA-VAR-0300",
+        "sku": "SA-0065-STONE",
+        "attributes": {
+          "color": "Stone"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3040
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0065.webp",
+      "variant_id": "SA-VAR-0299",
+      "alt_text": "Twill Baseball Cap, Navy; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0066",
+    "name": "Quilted Travel Pouch",
+    "category": "accessories",
+    "subcategory": "pouch",
+    "description": "A lightly padded zip pouch with a quilted shell and a separate interior slip pocket.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; line dry away from direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0301",
+        "sku": "SA-0066-INK",
+        "attributes": {
+          "color": "Ink"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0302",
+        "sku": "SA-0066-CLAY",
+        "attributes": {
+          "color": "Clay"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0066.webp",
+      "variant_id": "SA-VAR-0301",
+      "alt_text": "Quilted Travel Pouch, Ink; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0067",
+    "name": "Zip Leather Card Holder",
+    "category": "accessories",
+    "subcategory": "small_leather_goods",
+    "description": "A compact leather card holder with external card slots and a zipped central compartment.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main body",
+      "materials": [
+        {
+          "name": "Cow leather",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Wipe with a soft dry cloth; avoid soaking and direct heat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0303",
+        "sku": "SA-0067-BLACK",
+        "attributes": {
+          "color": "Black"
+        },
+        "list_price_cents": 4800,
+        "price_cents": 4800
+      },
+      {
+        "variant_id": "SA-VAR-0304",
+        "sku": "SA-0067-TAN",
+        "attributes": {
+          "color": "Tan"
+        },
+        "list_price_cents": 4800,
+        "price_cents": 4800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0067.webp",
+      "variant_id": "SA-VAR-0303",
+      "alt_text": "Zip Leather Card Holder, Black; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0068",
+    "name": "Soft Knit Gloves",
+    "category": "accessories",
+    "subcategory": "gloves",
+    "description": "A pair of knitted gloves with ribbed cuffs and a softly textured finish.",
+    "unit_of_measure": "pair",
+    "protection": [
+      "hangtag"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main knit",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 60
+        },
+        {
+          "name": "Polyamide",
+          "percent": 30
+        },
+        {
+          "name": "Wool",
+          "percent": 10
+        }
+      ]
+    },
+    "care_instructions": "Hand wash cold; reshape and dry flat.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0305",
+        "sku": "SA-0068-CHARCOAL-S-M",
+        "attributes": {
+          "color": "Charcoal",
+          "size": "S-M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      },
+      {
+        "variant_id": "SA-VAR-0306",
+        "sku": "SA-0068-CHARCOAL-L-XL",
+        "attributes": {
+          "color": "Charcoal",
+          "size": "L-XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 4200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0068.webp",
+      "variant_id": "SA-VAR-0305",
+      "alt_text": "Soft Knit Gloves, Charcoal, size S-M (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0069",
+    "name": "Cotton Everyday Brief",
+    "category": "underwear",
+    "subcategory": "brief",
+    "description": "A cotton-rich stretch brief with a mid-rise waist and narrow elastic edges.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 95
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0307",
+        "sku": "SA-0069-BLACK-XS",
+        "attributes": {
+          "color": "Black",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 1800,
+        "price_cents": 1800
+      },
+      {
+        "variant_id": "SA-VAR-0308",
+        "sku": "SA-0069-BLACK-S",
+        "attributes": {
+          "color": "Black",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 1800,
+        "price_cents": 1800
+      },
+      {
+        "variant_id": "SA-VAR-0309",
+        "sku": "SA-0069-BLACK-M",
+        "attributes": {
+          "color": "Black",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 1800,
+        "price_cents": 1800
+      },
+      {
+        "variant_id": "SA-VAR-0310",
+        "sku": "SA-0069-BLACK-L",
+        "attributes": {
+          "color": "Black",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 1800,
+        "price_cents": 1800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0069.webp",
+      "variant_id": "SA-VAR-0307",
+      "alt_text": "Cotton Everyday Brief, Black, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0070",
+    "name": "High-Rise Cotton Brief",
+    "category": "underwear",
+    "subcategory": "brief",
+    "description": "A high-rise cotton-rich brief with a broad waistband and full back coverage.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 95
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0311",
+        "sku": "SA-0070-COCOA-XS",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2200,
+        "price_cents": 1540
+      },
+      {
+        "variant_id": "SA-VAR-0312",
+        "sku": "SA-0070-COCOA-S",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2200,
+        "price_cents": 1540
+      },
+      {
+        "variant_id": "SA-VAR-0313",
+        "sku": "SA-0070-COCOA-M",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2200,
+        "price_cents": 1540
+      },
+      {
+        "variant_id": "SA-VAR-0314",
+        "sku": "SA-0070-COCOA-L",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2200,
+        "price_cents": 1540
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0070.webp",
+      "variant_id": "SA-VAR-0311",
+      "alt_text": "High-Rise Cotton Brief, Cocoa, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0071",
+    "name": "Fine Rib Bralette",
+    "category": "underwear",
+    "subcategory": "bralette",
+    "description": "A pull-on ribbed bralette with fixed shoulder straps and an elastic underband.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 95
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0315",
+        "sku": "SA-0071-BLACK-XS",
+        "attributes": {
+          "color": "Black",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0316",
+        "sku": "SA-0071-BLACK-S",
+        "attributes": {
+          "color": "Black",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0317",
+        "sku": "SA-0071-BLACK-M",
+        "attributes": {
+          "color": "Black",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0318",
+        "sku": "SA-0071-BLACK-L",
+        "attributes": {
+          "color": "Black",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0071.webp",
+      "variant_id": "SA-VAR-0315",
+      "alt_text": "Fine Rib Bralette, Black, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0072",
+    "name": "Soft Jersey Sleep Bra",
+    "category": "underwear",
+    "subcategory": "bralette",
+    "description": "A soft cotton-rich jersey bra with a crossover front and a wide elastic underband.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 95
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0319",
+        "sku": "SA-0072-OAT-XS",
+        "attributes": {
+          "color": "Oat",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3400,
+        "price_cents": 3400
+      },
+      {
+        "variant_id": "SA-VAR-0320",
+        "sku": "SA-0072-OAT-S",
+        "attributes": {
+          "color": "Oat",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3400,
+        "price_cents": 3400
+      },
+      {
+        "variant_id": "SA-VAR-0321",
+        "sku": "SA-0072-OAT-M",
+        "attributes": {
+          "color": "Oat",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3400,
+        "price_cents": 3400
+      },
+      {
+        "variant_id": "SA-VAR-0322",
+        "sku": "SA-0072-OAT-L",
+        "attributes": {
+          "color": "Oat",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3400,
+        "price_cents": 3400
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0072.webp",
+      "variant_id": "SA-VAR-0319",
+      "alt_text": "Soft Jersey Sleep Bra, Oat, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0073",
+    "name": "Cotton Boxer Brief",
+    "category": "underwear",
+    "subcategory": "boxer_brief",
+    "description": "A cotton-rich boxer brief with a close fit, lined front and elastic waistband.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 95
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0323",
+        "sku": "SA-0073-NAVY-S",
+        "attributes": {
+          "color": "Navy",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2400,
+        "price_cents": 2400
+      },
+      {
+        "variant_id": "SA-VAR-0324",
+        "sku": "SA-0073-NAVY-M",
+        "attributes": {
+          "color": "Navy",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2400,
+        "price_cents": 2400
+      },
+      {
+        "variant_id": "SA-VAR-0325",
+        "sku": "SA-0073-NAVY-L",
+        "attributes": {
+          "color": "Navy",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2400,
+        "price_cents": 2400
+      },
+      {
+        "variant_id": "SA-VAR-0326",
+        "sku": "SA-0073-NAVY-XL",
+        "attributes": {
+          "color": "Navy",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2400,
+        "price_cents": 2400
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0073.webp",
+      "variant_id": "SA-VAR-0323",
+      "alt_text": "Cotton Boxer Brief, Navy, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0074",
+    "name": "Relaxed Poplin Boxer",
+    "category": "underwear",
+    "subcategory": "boxer",
+    "description": "A relaxed cotton poplin boxer with a button fly, side vents and covered elastic waist.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold with similar colors; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0327",
+        "sku": "SA-0074-BLUE-STRIPE-S",
+        "attributes": {
+          "color": "Blue-Stripe",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2600,
+        "price_cents": 2600
+      },
+      {
+        "variant_id": "SA-VAR-0328",
+        "sku": "SA-0074-BLUE-STRIPE-M",
+        "attributes": {
+          "color": "Blue-Stripe",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2600,
+        "price_cents": 2600
+      },
+      {
+        "variant_id": "SA-VAR-0329",
+        "sku": "SA-0074-BLUE-STRIPE-L",
+        "attributes": {
+          "color": "Blue-Stripe",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2600,
+        "price_cents": 2600
+      },
+      {
+        "variant_id": "SA-VAR-0330",
+        "sku": "SA-0074-BLUE-STRIPE-XL",
+        "attributes": {
+          "color": "Blue-Stripe",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2600,
+        "price_cents": 2600
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0074.webp",
+      "variant_id": "SA-VAR-0327",
+      "alt_text": "Relaxed Poplin Boxer, Blue-Stripe, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0075",
+    "name": "Longline Jersey Brief",
+    "category": "underwear",
+    "subcategory": "boxer_brief",
+    "description": "A cotton-rich jersey brief with a longer leg, lined front and wide waistband.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Cotton",
+          "percent": 95
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; reshape and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0331",
+        "sku": "SA-0075-CHARCOAL-S",
+        "attributes": {
+          "color": "Charcoal",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2800,
+        "price_cents": 2240
+      },
+      {
+        "variant_id": "SA-VAR-0332",
+        "sku": "SA-0075-CHARCOAL-M",
+        "attributes": {
+          "color": "Charcoal",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2800,
+        "price_cents": 2240
+      },
+      {
+        "variant_id": "SA-VAR-0333",
+        "sku": "SA-0075-CHARCOAL-L",
+        "attributes": {
+          "color": "Charcoal",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2800,
+        "price_cents": 2240
+      },
+      {
+        "variant_id": "SA-VAR-0334",
+        "sku": "SA-0075-CHARCOAL-XL",
+        "attributes": {
+          "color": "Charcoal",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 2800,
+        "price_cents": 2240
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0075.webp",
+      "variant_id": "SA-VAR-0331",
+      "alt_text": "Longline Jersey Brief, Charcoal, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0076",
+    "name": "Soft Modal Lounge Short",
+    "category": "underwear",
+    "subcategory": "lounge_short",
+    "description": "A light modal-blend lounge short with an elastic waist, side pockets and a short inseam.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Modal",
+          "percent": 95
+        },
+        {
+          "name": "Elastane",
+          "percent": 5
+        }
+      ]
+    },
+    "care_instructions": "Machine wash cold on a gentle cycle; line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0335",
+        "sku": "SA-0076-COCOA-S",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0336",
+        "sku": "SA-0076-COCOA-M",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0337",
+        "sku": "SA-0076-COCOA-L",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      },
+      {
+        "variant_id": "SA-VAR-0338",
+        "sku": "SA-0076-COCOA-XL",
+        "attributes": {
+          "color": "Cocoa",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 3200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0076.webp",
+      "variant_id": "SA-VAR-0335",
+      "alt_text": "Soft Modal Lounge Short, Cocoa, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0077",
+    "name": "Square-Neck One-Piece",
+    "category": "swimwear",
+    "subcategory": "one_piece",
+    "description": "A square-neck swimsuit with wide shoulder straps, a lined front and a low back.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 80
+        },
+        {
+          "name": "Elastane",
+          "percent": 20
+        }
+      ]
+    },
+    "care_instructions": "Rinse in cold fresh water after use; hand wash cold and line dry in shade.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0339",
+        "sku": "SA-0077-BLACK-XS",
+        "attributes": {
+          "color": "Black",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0340",
+        "sku": "SA-0077-BLACK-S",
+        "attributes": {
+          "color": "Black",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0341",
+        "sku": "SA-0077-BLACK-M",
+        "attributes": {
+          "color": "Black",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0342",
+        "sku": "SA-0077-BLACK-L",
+        "attributes": {
+          "color": "Black",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0077.webp",
+      "variant_id": "SA-VAR-0339",
+      "alt_text": "Square-Neck One-Piece, Black, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0078",
+    "name": "Scoop-Back One-Piece",
+    "category": "swimwear",
+    "subcategory": "one_piece",
+    "description": "A lined one-piece swimsuit with a scoop neckline and a gently curved open back.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 80
+        },
+        {
+          "name": "Elastane",
+          "percent": 20
+        }
+      ]
+    },
+    "care_instructions": "Rinse in cold fresh water after use; hand wash cold and line dry in shade.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0343",
+        "sku": "SA-0078-OLIVE-XS",
+        "attributes": {
+          "color": "Olive",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0344",
+        "sku": "SA-0078-OLIVE-S",
+        "attributes": {
+          "color": "Olive",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0345",
+        "sku": "SA-0078-OLIVE-M",
+        "attributes": {
+          "color": "Olive",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      },
+      {
+        "variant_id": "SA-VAR-0346",
+        "sku": "SA-0078-OLIVE-L",
+        "attributes": {
+          "color": "Olive",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 9200,
+        "price_cents": 9200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0078.webp",
+      "variant_id": "SA-VAR-0343",
+      "alt_text": "Scoop-Back One-Piece, Olive, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0079",
+    "name": "Tie-Side Bikini Brief",
+    "category": "swimwear",
+    "subcategory": "bikini_bottom",
+    "description": "A lined bikini brief with adjustable side ties and a mid-rise front.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 80
+        },
+        {
+          "name": "Elastane",
+          "percent": 20
+        }
+      ]
+    },
+    "care_instructions": "Rinse in cold fresh water after use; hand wash cold and line dry in shade.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0347",
+        "sku": "SA-0079-RUST-XS",
+        "attributes": {
+          "color": "Rust",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0348",
+        "sku": "SA-0079-RUST-S",
+        "attributes": {
+          "color": "Rust",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0349",
+        "sku": "SA-0079-RUST-M",
+        "attributes": {
+          "color": "Rust",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      },
+      {
+        "variant_id": "SA-VAR-0350",
+        "sku": "SA-0079-RUST-L",
+        "attributes": {
+          "color": "Rust",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 3800,
+        "price_cents": 3800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0079.webp",
+      "variant_id": "SA-VAR-0347",
+      "alt_text": "Tie-Side Bikini Brief, Rust, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0080",
+    "name": "High-Waist Bikini Brief",
+    "category": "swimwear",
+    "subcategory": "bikini_bottom",
+    "description": "A high-waist bikini brief with a wide waistband and a fully lined body.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 80
+        },
+        {
+          "name": "Elastane",
+          "percent": 20
+        }
+      ]
+    },
+    "care_instructions": "Rinse in cold fresh water after use; hand wash cold and line dry in shade.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0351",
+        "sku": "SA-0080-BLACK-XS",
+        "attributes": {
+          "color": "Black",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 2940
+      },
+      {
+        "variant_id": "SA-VAR-0352",
+        "sku": "SA-0080-BLACK-S",
+        "attributes": {
+          "color": "Black",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 2940
+      },
+      {
+        "variant_id": "SA-VAR-0353",
+        "sku": "SA-0080-BLACK-M",
+        "attributes": {
+          "color": "Black",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 2940
+      },
+      {
+        "variant_id": "SA-VAR-0354",
+        "sku": "SA-0080-BLACK-L",
+        "attributes": {
+          "color": "Black",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4200,
+        "price_cents": 2940
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0080.webp",
+      "variant_id": "SA-VAR-0351",
+      "alt_text": "High-Waist Bikini Brief, Black, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0081",
+    "name": "Scoop Bikini Top",
+    "category": "swimwear",
+    "subcategory": "bikini_top",
+    "description": "A lined scoop-neck bikini top with adjustable shoulder straps and a fixed underband.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 80
+        },
+        {
+          "name": "Elastane",
+          "percent": 20
+        }
+      ]
+    },
+    "care_instructions": "Rinse in cold fresh water after use; hand wash cold and line dry in shade.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0355",
+        "sku": "SA-0081-OLIVE-XS",
+        "attributes": {
+          "color": "Olive",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4800,
+        "price_cents": 4800
+      },
+      {
+        "variant_id": "SA-VAR-0356",
+        "sku": "SA-0081-OLIVE-S",
+        "attributes": {
+          "color": "Olive",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4800,
+        "price_cents": 4800
+      },
+      {
+        "variant_id": "SA-VAR-0357",
+        "sku": "SA-0081-OLIVE-M",
+        "attributes": {
+          "color": "Olive",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4800,
+        "price_cents": 4800
+      },
+      {
+        "variant_id": "SA-VAR-0358",
+        "sku": "SA-0081-OLIVE-L",
+        "attributes": {
+          "color": "Olive",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4800,
+        "price_cents": 4800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0081.webp",
+      "variant_id": "SA-VAR-0355",
+      "alt_text": "Scoop Bikini Top, Olive, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0082",
+    "name": "Triangle Bikini Top",
+    "category": "swimwear",
+    "subcategory": "bikini_top",
+    "description": "A lined triangle bikini top with adjustable back and neck ties.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "main fabric",
+      "materials": [
+        {
+          "name": "Polyamide",
+          "percent": 80
+        },
+        {
+          "name": "Elastane",
+          "percent": 20
+        }
+      ]
+    },
+    "care_instructions": "Rinse in cold fresh water after use; hand wash cold and line dry in shade.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0359",
+        "sku": "SA-0082-RUST-XS",
+        "attributes": {
+          "color": "Rust",
+          "size": "XS",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4400,
+        "price_cents": 4400
+      },
+      {
+        "variant_id": "SA-VAR-0360",
+        "sku": "SA-0082-RUST-S",
+        "attributes": {
+          "color": "Rust",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4400,
+        "price_cents": 4400
+      },
+      {
+        "variant_id": "SA-VAR-0361",
+        "sku": "SA-0082-RUST-M",
+        "attributes": {
+          "color": "Rust",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4400,
+        "price_cents": 4400
+      },
+      {
+        "variant_id": "SA-VAR-0362",
+        "sku": "SA-0082-RUST-L",
+        "attributes": {
+          "color": "Rust",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 4400,
+        "price_cents": 4400
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0082.webp",
+      "variant_id": "SA-VAR-0359",
+      "alt_text": "Triangle Bikini Top, Rust, size XS (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0083",
+    "name": "Everyday Swim Short",
+    "category": "swimwear",
+    "subcategory": "swim_short",
+    "description": "A woven swim short with an elastic waist, drawcord, mesh lining and two side pockets.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyester",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Rinse in cold fresh water after use; machine wash cold and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0363",
+        "sku": "SA-0083-NAVY-S",
+        "attributes": {
+          "color": "Navy",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5800,
+        "price_cents": 5800
+      },
+      {
+        "variant_id": "SA-VAR-0364",
+        "sku": "SA-0083-NAVY-M",
+        "attributes": {
+          "color": "Navy",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5800,
+        "price_cents": 5800
+      },
+      {
+        "variant_id": "SA-VAR-0365",
+        "sku": "SA-0083-NAVY-L",
+        "attributes": {
+          "color": "Navy",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5800,
+        "price_cents": 5800
+      },
+      {
+        "variant_id": "SA-VAR-0366",
+        "sku": "SA-0083-NAVY-XL",
+        "attributes": {
+          "color": "Navy",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 5800,
+        "price_cents": 5800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0083.webp",
+      "variant_id": "SA-VAR-0363",
+      "alt_text": "Everyday Swim Short, Navy, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0084",
+    "name": "Colorblock Swim Short",
+    "category": "swimwear",
+    "subcategory": "swim_short",
+    "description": "A colorblocked woven swim short with a mesh lining, elastic waist and a back patch pocket.",
+    "unit_of_measure": "each",
+    "protection": [
+      "hangtag",
+      "hygiene_protection"
+    ],
+    "supplied_components": [],
+    "material_composition": {
+      "component": "shell",
+      "materials": [
+        {
+          "name": "Polyester",
+          "percent": 100
+        }
+      ]
+    },
+    "care_instructions": "Rinse in cold fresh water after use; machine wash cold and line dry.",
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0367",
+        "sku": "SA-0084-BLUE-BLOCK-S",
+        "attributes": {
+          "color": "Blue-Block",
+          "size": "S",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 6400,
+        "price_cents": 6400
+      },
+      {
+        "variant_id": "SA-VAR-0368",
+        "sku": "SA-0084-BLUE-BLOCK-M",
+        "attributes": {
+          "color": "Blue-Block",
+          "size": "M",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 6400,
+        "price_cents": 6400
+      },
+      {
+        "variant_id": "SA-VAR-0369",
+        "sku": "SA-0084-BLUE-BLOCK-L",
+        "attributes": {
+          "color": "Blue-Block",
+          "size": "L",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 6400,
+        "price_cents": 6400
+      },
+      {
+        "variant_id": "SA-VAR-0370",
+        "sku": "SA-0084-BLUE-BLOCK-XL",
+        "attributes": {
+          "color": "Blue-Block",
+          "size": "XL",
+          "size_system": "alpha"
+        },
+        "list_price_cents": 6400,
+        "price_cents": 6400
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0084.webp",
+      "variant_id": "SA-VAR-0367",
+      "alt_text": "Colorblock Swim Short, Blue-Block, size S (alpha); synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0085",
+    "name": "Sheer Tint Skin Veil",
+    "category": "beauty",
+    "subcategory": "complexion",
+    "description": "A sheer tinted complexion product with a fluid texture, supplied in a pump bottle.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "net_content": {
+      "value": 30,
+      "unit": "ml"
+    },
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0371",
+        "sku": "SA-0085-LIGHT",
+        "attributes": {
+          "shade": "Light"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 2560
+      },
+      {
+        "variant_id": "SA-VAR-0372",
+        "sku": "SA-0085-MEDIUM",
+        "attributes": {
+          "shade": "Medium"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 2560
+      },
+      {
+        "variant_id": "SA-VAR-0373",
+        "sku": "SA-0085-DEEP",
+        "attributes": {
+          "shade": "Deep"
+        },
+        "list_price_cents": 3200,
+        "price_cents": 2560
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0085.webp",
+      "variant_id": "SA-VAR-0371",
+      "alt_text": "Sheer Tint Skin Veil, Light; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0086",
+    "name": "Satin Finish Lip Color",
+    "category": "beauty",
+    "subcategory": "lip_color",
+    "description": "A satin-finish lip color in a twist-up bullet with a matching protective cap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "net_content": {
+      "value": 3.5,
+      "unit": "g"
+    },
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0374",
+        "sku": "SA-0086-CLAY",
+        "attributes": {
+          "shade": "Clay"
+        },
+        "list_price_cents": 2200,
+        "price_cents": 2200
+      },
+      {
+        "variant_id": "SA-VAR-0375",
+        "sku": "SA-0086-ROSE",
+        "attributes": {
+          "shade": "Rose"
+        },
+        "list_price_cents": 2200,
+        "price_cents": 2200
+      },
+      {
+        "variant_id": "SA-VAR-0376",
+        "sku": "SA-0086-BERRY",
+        "attributes": {
+          "shade": "Berry"
+        },
+        "list_price_cents": 2200,
+        "price_cents": 2200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0086.webp",
+      "variant_id": "SA-VAR-0374",
+      "alt_text": "Satin Finish Lip Color, Clay; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0087",
+    "name": "Soft Cream Blush",
+    "category": "beauty",
+    "subcategory": "blush",
+    "description": "A cream blush in a compact with a mirror and a smooth blendable texture.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "net_content": {
+      "value": 5,
+      "unit": "g"
+    },
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0377",
+        "sku": "SA-0087-PEACH",
+        "attributes": {
+          "shade": "Peach"
+        },
+        "list_price_cents": 2400,
+        "price_cents": 2400
+      },
+      {
+        "variant_id": "SA-VAR-0378",
+        "sku": "SA-0087-ROSE",
+        "attributes": {
+          "shade": "Rose"
+        },
+        "list_price_cents": 2400,
+        "price_cents": 2400
+      },
+      {
+        "variant_id": "SA-VAR-0379",
+        "sku": "SA-0087-PLUM",
+        "attributes": {
+          "shade": "Plum"
+        },
+        "list_price_cents": 2400,
+        "price_cents": 2400
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0087.webp",
+      "variant_id": "SA-VAR-0377",
+      "alt_text": "Soft Cream Blush, Peach; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0088",
+    "name": "Fine Tip Brow Pencil",
+    "category": "beauty",
+    "subcategory": "brow",
+    "description": "A retractable fine-tip brow pencil with a brush at the opposite end and protective caps.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "net_content": {
+      "value": 0.08,
+      "unit": "g"
+    },
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0380",
+        "sku": "SA-0088-TAUPE",
+        "attributes": {
+          "shade": "Taupe"
+        },
+        "list_price_cents": 1800,
+        "price_cents": 1800
+      },
+      {
+        "variant_id": "SA-VAR-0381",
+        "sku": "SA-0088-BROWN",
+        "attributes": {
+          "shade": "Brown"
+        },
+        "list_price_cents": 1800,
+        "price_cents": 1800
+      },
+      {
+        "variant_id": "SA-VAR-0382",
+        "sku": "SA-0088-ESPRESSO",
+        "attributes": {
+          "shade": "Espresso"
+        },
+        "list_price_cents": 1800,
+        "price_cents": 1800
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0088.webp",
+      "variant_id": "SA-VAR-0380",
+      "alt_text": "Fine Tip Brow Pencil, Taupe; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0089",
+    "name": "Everyday Eye Quad",
+    "category": "beauty",
+    "subcategory": "eye_palette",
+    "description": "A four-pan eye palette combining matte and satin finishes in a mirrored compact.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "net_content": {
+      "value": 4.8,
+      "unit": "g"
+    },
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0383",
+        "sku": "SA-0089-DUNE",
+        "attributes": {
+          "shade": "Dune"
+        },
+        "list_price_cents": 3400,
+        "price_cents": 3400
+      },
+      {
+        "variant_id": "SA-VAR-0384",
+        "sku": "SA-0089-MAUVE",
+        "attributes": {
+          "shade": "Mauve"
+        },
+        "list_price_cents": 3400,
+        "price_cents": 3400
+      },
+      {
+        "variant_id": "SA-VAR-0385",
+        "sku": "SA-0089-SMOKE",
+        "attributes": {
+          "shade": "Smoke"
+        },
+        "list_price_cents": 3400,
+        "price_cents": 3400
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0089.webp",
+      "variant_id": "SA-VAR-0383",
+      "alt_text": "Everyday Eye Quad, Dune; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0090",
+    "name": "Gloss Finish Nail Color",
+    "category": "beauty",
+    "subcategory": "nail_color",
+    "description": "A gloss-finish nail color supplied in a glass bottle with an integrated brush.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "net_content": {
+      "value": 10,
+      "unit": "ml"
+    },
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0386",
+        "sku": "SA-0090-CHAI",
+        "attributes": {
+          "shade": "Chai"
+        },
+        "list_price_cents": 1400,
+        "price_cents": 980
+      },
+      {
+        "variant_id": "SA-VAR-0387",
+        "sku": "SA-0090-GARNET",
+        "attributes": {
+          "shade": "Garnet"
+        },
+        "list_price_cents": 1400,
+        "price_cents": 980
+      },
+      {
+        "variant_id": "SA-VAR-0388",
+        "sku": "SA-0090-INK",
+        "attributes": {
+          "shade": "Ink"
+        },
+        "list_price_cents": 1400,
+        "price_cents": 980
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0090.webp",
+      "variant_id": "SA-VAR-0386",
+      "alt_text": "Gloss Finish Nail Color, Chai; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0091",
+    "name": "Soft Texture Hand Cream",
+    "category": "beauty",
+    "subcategory": "hand_care",
+    "description": "A daily hand cream with a soft cream texture, supplied in a capped squeeze tube.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "net_content": {
+      "value": 50,
+      "unit": "ml"
+    },
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0389",
+        "sku": "SA-0091-CEDAR",
+        "attributes": {
+          "scent": "Cedar"
+        },
+        "list_price_cents": 1600,
+        "price_cents": 1600
+      },
+      {
+        "variant_id": "SA-VAR-0390",
+        "sku": "SA-0091-NEROLI",
+        "attributes": {
+          "scent": "Neroli"
+        },
+        "list_price_cents": 1600,
+        "price_cents": 1600
+      },
+      {
+        "variant_id": "SA-VAR-0391",
+        "sku": "SA-0091-UNSCENTED",
+        "attributes": {
+          "scent": "Unscented"
+        },
+        "list_price_cents": 1600,
+        "price_cents": 1600
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0091.webp",
+      "variant_id": "SA-VAR-0389",
+      "alt_text": "Soft Texture Hand Cream, Cedar; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0092",
+    "name": "Gentle Lather Body Wash",
+    "category": "beauty",
+    "subcategory": "body_care",
+    "description": "A body wash with a light lather, supplied in a pump bottle for shower use.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "net_content": {
+      "value": 250,
+      "unit": "ml"
+    },
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0392",
+        "sku": "SA-0092-CEDAR",
+        "attributes": {
+          "scent": "Cedar"
+        },
+        "list_price_cents": 2200,
+        "price_cents": 2200
+      },
+      {
+        "variant_id": "SA-VAR-0393",
+        "sku": "SA-0092-NEROLI",
+        "attributes": {
+          "scent": "Neroli"
+        },
+        "list_price_cents": 2200,
+        "price_cents": 2200
+      },
+      {
+        "variant_id": "SA-VAR-0394",
+        "sku": "SA-0092-UNSCENTED",
+        "attributes": {
+          "scent": "Unscented"
+        },
+        "list_price_cents": 2200,
+        "price_cents": 2200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0092.webp",
+      "variant_id": "SA-VAR-0392",
+      "alt_text": "Gentle Lather Body Wash, Cedar; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0093",
+    "name": "Everyday Lip Balm",
+    "category": "beauty",
+    "subcategory": "lip_care",
+    "description": "A clear lip balm in a twist-up tube with a fitted protective cap.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "net_content": {
+      "value": 4,
+      "unit": "g"
+    },
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0395",
+        "sku": "SA-0093-UNSCENTED",
+        "attributes": {
+          "scent": "Unscented"
+        },
+        "list_price_cents": 1200,
+        "price_cents": 1200
+      },
+      {
+        "variant_id": "SA-VAR-0396",
+        "sku": "SA-0093-MINT",
+        "attributes": {
+          "scent": "Mint"
+        },
+        "list_price_cents": 1200,
+        "price_cents": 1200
+      },
+      {
+        "variant_id": "SA-VAR-0397",
+        "sku": "SA-0093-VANILLA",
+        "attributes": {
+          "scent": "Vanilla"
+        },
+        "list_price_cents": 1200,
+        "price_cents": 1200
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0093.webp",
+      "variant_id": "SA-VAR-0395",
+      "alt_text": "Everyday Lip Balm, Unscented; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0094",
+    "name": "Cream Glow Highlighter",
+    "category": "beauty",
+    "subcategory": "highlighter",
+    "description": "A cream highlighter in a shallow compact, designed for fingertip application.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "net_content": {
+      "value": 6,
+      "unit": "g"
+    },
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0398",
+        "sku": "SA-0094-PEARL",
+        "attributes": {
+          "shade": "Pearl"
+        },
+        "list_price_cents": 2600,
+        "price_cents": 2600
+      },
+      {
+        "variant_id": "SA-VAR-0399",
+        "sku": "SA-0094-CHAMPAGNE",
+        "attributes": {
+          "shade": "Champagne"
+        },
+        "list_price_cents": 2600,
+        "price_cents": 2600
+      },
+      {
+        "variant_id": "SA-VAR-0400",
+        "sku": "SA-0094-BRONZE",
+        "attributes": {
+          "shade": "Bronze"
+        },
+        "list_price_cents": 2600,
+        "price_cents": 2600
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0094.webp",
+      "variant_id": "SA-VAR-0398",
+      "alt_text": "Cream Glow Highlighter, Pearl; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0095",
+    "name": "Archive Cedar Eau de Parfum",
+    "category": "fragrance",
+    "subcategory": "eau_de_parfum",
+    "description": "A woody fragrance built around cedar, dry amber and a soft musk base.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0401",
+        "sku": "SA-0095-50ML",
+        "attributes": {
+          "volume_ml": 50
+        },
+        "list_price_cents": 7800,
+        "price_cents": 6240
+      },
+      {
+        "variant_id": "SA-VAR-0402",
+        "sku": "SA-0095-100ML",
+        "attributes": {
+          "volume_ml": 100
+        },
+        "list_price_cents": 12300,
+        "price_cents": 9840
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0095.webp",
+      "variant_id": "SA-VAR-0401",
+      "alt_text": "Archive Cedar Eau de Parfum, 50 ml; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0096",
+    "name": "Tea Room Eau de Parfum",
+    "category": "fragrance",
+    "subcategory": "eau_de_parfum",
+    "description": "A tea-led fragrance with black tea, bergamot and a warm cedar base.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0403",
+        "sku": "SA-0096-50ML",
+        "attributes": {
+          "volume_ml": 50
+        },
+        "list_price_cents": 8200,
+        "price_cents": 8200
+      },
+      {
+        "variant_id": "SA-VAR-0404",
+        "sku": "SA-0096-100ML",
+        "attributes": {
+          "volume_ml": 100
+        },
+        "list_price_cents": 12700,
+        "price_cents": 12700
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0096.webp",
+      "variant_id": "SA-VAR-0403",
+      "alt_text": "Tea Room Eau de Parfum, 50 ml; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0097",
+    "name": "Neroli Walk Eau de Parfum",
+    "category": "fragrance",
+    "subcategory": "eau_de_parfum",
+    "description": "A citrus-floral fragrance combining neroli, petitgrain and soft woods.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0405",
+        "sku": "SA-0097-50ML",
+        "attributes": {
+          "volume_ml": 50
+        },
+        "list_price_cents": 7800,
+        "price_cents": 7800
+      },
+      {
+        "variant_id": "SA-VAR-0406",
+        "sku": "SA-0097-100ML",
+        "attributes": {
+          "volume_ml": 100
+        },
+        "list_price_cents": 12300,
+        "price_cents": 12300
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0097.webp",
+      "variant_id": "SA-VAR-0405",
+      "alt_text": "Neroli Walk Eau de Parfum, 50 ml; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0098",
+    "name": "Quiet Fig Eau de Parfum",
+    "category": "fragrance",
+    "subcategory": "eau_de_parfum",
+    "description": "A green fragrance pairing fig leaf, iris and a gently woody base.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0407",
+        "sku": "SA-0098-50ML",
+        "attributes": {
+          "volume_ml": 50
+        },
+        "list_price_cents": 8400,
+        "price_cents": 8400
+      },
+      {
+        "variant_id": "SA-VAR-0408",
+        "sku": "SA-0098-100ML",
+        "attributes": {
+          "volume_ml": 100
+        },
+        "list_price_cents": 12900,
+        "price_cents": 12900
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0098.webp",
+      "variant_id": "SA-VAR-0407",
+      "alt_text": "Quiet Fig Eau de Parfum, 50 ml; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0099",
+    "name": "Amber Hour Eau de Parfum",
+    "category": "fragrance",
+    "subcategory": "eau_de_parfum",
+    "description": "An amber fragrance with vanilla, dry spice and smooth sandalwood notes.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0409",
+        "sku": "SA-0099-50ML",
+        "attributes": {
+          "volume_ml": 50
+        },
+        "list_price_cents": 8800,
+        "price_cents": 8800
+      },
+      {
+        "variant_id": "SA-VAR-0410",
+        "sku": "SA-0099-100ML",
+        "attributes": {
+          "volume_ml": 100
+        },
+        "list_price_cents": 13300,
+        "price_cents": 13300
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0099.webp",
+      "variant_id": "SA-VAR-0409",
+      "alt_text": "Amber Hour Eau de Parfum, 50 ml; synthetic product illustration."
+    }
+  },
+  {
+    "product_id": "SA-PROD-0100",
+    "name": "Rain Garden Eau de Parfum",
+    "category": "fragrance",
+    "subcategory": "eau_de_parfum",
+    "description": "A fresh floral fragrance with green leaves, violet and a soft musk finish.",
+    "unit_of_measure": "each",
+    "protection": [
+      "tamper_evident_seal"
+    ],
+    "supplied_components": [],
+    "variants": [
+      {
+        "variant_id": "SA-VAR-0411",
+        "sku": "SA-0100-50ML",
+        "attributes": {
+          "volume_ml": 50
+        },
+        "list_price_cents": 8200,
+        "price_cents": 5740
+      },
+      {
+        "variant_id": "SA-VAR-0412",
+        "sku": "SA-0100-100ML",
+        "attributes": {
+          "volume_ml": 100
+        },
+        "list_price_cents": 12700,
+        "price_cents": 8890
+      }
+    ],
+    "image": {
+      "path": "images/SA-PROD-0100.webp",
+      "variant_id": "SA-VAR-0411",
+      "alt_text": "Rain Garden Eau de Parfum, 50 ml; synthetic product illustration."
+    }
+  }
+]

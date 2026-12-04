@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/sales-inventory/catalog.schema.json",
+  "title": "Swappable demo catalog",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "type": "integer"
+    },
+    "catalogId": {
+      "$ref": "#/components/schemas/Identifier"
+    },
+    "products": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price"
+          },
+          "promotion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Promotion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inventory": {
+            "type": "object",
+            "properties": {
+              "onHand": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "safetyStock": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              }
+            },
+            "required": [
+              "onHand",
+              "safetyStock"
+            ],
+            "additionalProperties": false
+          },
+          "imageUris": {
+            "type": "array",
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^/images/[A-Za-z0-9][A-Za-z0-9_-]*\\.(png|jpg|jpeg)$"
+            },
+            "description": "Public image paths relative to the API origin. First image is primary. Resolve against the API base URL; [] means no images. Bundled JPEG/PNG only."
+          }
+        },
+        "required": [
+          "sku",
+          "productId",
+          "name",
+          "brand",
+          "category",
+          "description",
+          "attributes",
+          "price",
+          "promotion",
+          "inventory"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "catalogId",
+    "products"
+  ],
+  "additionalProperties": false,
+  "components": {
+    "schemas": {
+      "Identifier": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+        "maxLength": 100
+      },
+      "Price": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "original": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d{0,6})\\.\\d{2}$",
+            "examples": [
+              "119.00"
+            ]
+          },
+          "current": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d{0,6})\\.\\d{2}$",
+            "examples": [
+              "119.00"
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "original",
+          "current"
+        ],
+        "additionalProperties": false
+      },
+      "Promotion": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "OVERSTOCK_MARKDOWN",
+              "SALE"
+            ]
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

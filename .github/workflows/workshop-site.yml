@@ -1,0 +1,131 @@
+name: Workshop site
+
+on:
+  pull_request:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.selection.outputs.publish }}
+      publication: ${{ steps.selection.outputs.publication }}
+    env:
+      SITE_URL: http://127.0.0.1:8000/foundry-agent-service-workshop/
+      SITE_SOURCE_BRANCH: ${{ github.ref_name }}
+      SITE_SOURCE_REVISION: ${{ github.sha }}
+      SITE_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: website/uv.lock
+      - name: Select publication (disabled unless explicitly configured)
+        id: selection
+        env:
+          EVENT: ${{ github.event_name }}
+          BRANCH: ${{ github.ref_name }}
+          MODE: ${{ vars.SITE_PUBLISH_MODE }}
+        run: |
+          python website/publish.py select \
+            --event "$EVENT" --branch "$BRANCH" \
+            --mode "$MODE" > "$RUNNER_TEMP/selection.json"
+          echo "publish=$(jq -r .publish "$RUNNER_TEMP/selection.json")" >> "$GITHUB_OUTPUT"
+          echo "publication=$(jq -r .publication "$RUNNER_TEMP/selection.json")" >> "$GITHUB_OUTPUT"
+          echo "SITE_PUBLICATION=$(jq -r .publication "$RUNNER_TEMP/selection.json")" >> "$GITHUB_ENV"
+      - name: Read the GitHub Pages configuration
+        if: steps.selection.outputs.publish == 'true'
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Set the canonical project URL
+        if: steps.selection.outputs.publish == 'true'
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: echo "SITE_URL=${PAGES_URL%/}/" >> "$GITHUB_ENV"
+      - name: Install locked site toolchain
+        run: |
+          uv sync --project website --locked
+          website/.venv/bin/python -m playwright install chromium
+      - name: Lint and syntax checks
+        run: |
+          website/.venv/bin/ruff check website
+          website/.venv/bin/ruff format --check website
+          node --check website/content/assets/workshop.js
+          node --check website/content/assets/theme.js
+          git diff --check
+      - name: Build, links, anchors, assets, sources, and browser acceptance
+        run: website/.venv/bin/python website/manage.py check
+      - name: Record artifact source
+        if: steps.selection.outputs.publish == 'true'
+        run: |
+          {
+            echo '## Workshop publication artifact'
+            echo '```json'
+            cat website/.build/foundry-agent-service-workshop/publication.json
+            echo '```'
+            echo 'Publishing replaces the GitHub Pages workshop site.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Package the exact validated artifact
+        if: steps.selection.outputs.publish == 'true'
+        run: |
+          python website/publish.py package \
+            --source website/.build/foundry-agent-service-workshop \
+            --output website/.build/deployment --target pages
+      - name: Upload validated publication artifact
+        if: steps.selection.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website/.build/deployment
+      - name: Upload browser review evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: workshop-browser-review
+          path: website/test-results/
+          if-no-files-found: ignore
+
+  deploy:
+    needs: validate
+    if: needs.validate.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: workshop-site
+      cancel-in-progress: false
+    steps:
+      - name: Deploy the validated artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Record the deployment URL
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          SOURCE_BRANCH: ${{ github.ref_name }}
+          SOURCE_REVISION: ${{ github.sha }}
+        run: |
+          {
+            echo "## GitHub Pages deployment"
+            echo "${PAGES_URL}"
+            echo "Source: ${SOURCE_BRANCH}@${SOURCE_REVISION}"
+          } >> "$GITHUB_STEP_SUMMARY"

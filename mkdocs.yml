@@ -1,0 +1,12 @@
+INHERIT: website/mkdocs.yml
+docs_dir: website/content
+site_dir: website/.build/foundry-agents-workshop
+theme:
+  custom_dir: website/overrides
+hooks:
+  - website/hooks.py
+watch:
+  - labs
+  - data/synthetic
+  - website/overrides
+  - website/mkdocs.yml

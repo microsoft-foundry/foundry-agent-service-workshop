@@ -1,0 +1,8 @@
+{
+  // Azure MCP Server adds the Azure skills (including microsoft-foundry) and Azure MCP tools.
+  // Foundry Toolkit adds the Foundry skill and Foundry project views.
+  "recommendations": [
+    "ms-azuretools.vscode-azure-mcp-server",
+    "ms-windows-ai-studio.windows-ai-studio"
+  ]
+}

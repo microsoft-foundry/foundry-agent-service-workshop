@@ -1,0 +1,22 @@
+{
+  "dataset_id": "street-archive-sales",
+  "dataset_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "brand": "Street Archive",
+  "synthetic": true,
+  "currency": "USD",
+  "reference_time": "2027-01-18T17:00:00Z",
+  "files": {
+    "orders": "orders.json",
+    "order_items": "order_items.json",
+    "payments": "payments.json",
+    "shipments": "shipments.json",
+    "schema": "schema.json"
+  },
+  "counts": {
+    "orders": 280,
+    "order_items": 515,
+    "payments": 303,
+    "shipments": 179
+  }
+}

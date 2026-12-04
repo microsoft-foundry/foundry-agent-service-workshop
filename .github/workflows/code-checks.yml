@@ -1,0 +1,129 @@
+name: Code checks
+
+# Lints and tests the labs, setup scripts, and templates. The site has its own
+# workflow. Nothing here installs a package that isn't hash-locked in the repo.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      UV_PYTHON_DOWNLOADS: never
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: |
+            3.12
+            3.14
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Install the inventory MCP server's locked packages, which include ruff and pytest
+        # --no-install-project skips building the server, so uv doesn't fetch an unpinned
+        # build backend. The tests import the code from the folder.
+        run: uv sync --project setup-foundry/inventory-mcp --locked --no-install-project --python 3.12
+      - name: Lint with ruff, including its security rules
+        # Settings and the findings we already know about: .github/ruff.toml
+        run: setup-foundry/inventory-mcp/.venv/bin/ruff check --config .github/ruff.toml --output-format github .
+      - name: Test the setup scripts
+        run: python -m unittest discover -s setup-foundry/tests
+      - name: Test the inventory MCP server
+        working-directory: setup-foundry/inventory-mcp
+        run: .venv/bin/python -m pytest
+      - name: Test Lab 04's lab checks
+        run: python -m unittest discover -s labs/04-memory -p test_lab.py
+      - name: Test Lab 01.1
+        working-directory: labs/01-hosted-agent/01-create-langgraph-agent/shopping-assistant
+        run: |
+          uv venv --quiet --python 3.14
+          uv pip install --quiet -r requirements.txt
+          .venv/bin/python -m unittest discover -p "test_*.py"
+      - name: Test Lab 06's backend
+        working-directory: labs/06-user-interface/backend
+        run: |
+          uv venv --quiet --python 3.14
+          uv pip install --quiet -r requirements.txt
+          .venv/bin/python -m unittest discover -s tests
+      - name: Test Lab 07
+        working-directory: labs/07-latency
+        run: |
+          uv venv --quiet --python 3.14
+          uv pip install --quiet -r requirements.txt
+          .venv/bin/python -m unittest discover -s tests
+      - name: Test Lab 08
+        working-directory: labs/08-clean-up
+        run: |
+          uv venv --quiet --python 3.14
+          uv pip install --quiet -r requirements.txt
+          .venv/bin/python -m unittest discover -p "test_*.py"
+
+  node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Install the web chat's locked packages
+        working-directory: labs/06-user-interface/frontend
+        run: npm ci --ignore-scripts
+      - name: Verify registry signatures for the web chat's packages
+        working-directory: labs/06-user-interface/frontend
+        run: npm audit signatures
+      - name: Typecheck, test, and build the web chat
+        working-directory: labs/06-user-interface/frontend
+        run: |
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Check and test the inventory API
+        working-directory: setup-foundry/inventory-api
+        run: |
+          npm run check
+          npm test
+
+  bicep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint the Bicep templates
+        # Uses the Bicep CLI that comes with the runner image. The bicepconfig.json files
+        # turn the linter's security rules into errors.
+        run: |
+          bicep --version
+          status=0
+          while IFS= read -r file; do
+            echo "::group::$file"
+            bicep lint "$file" || status=1
+            echo "::endgroup::"
+          done < <(git ls-files '*.bicep')
+          exit "$status"
+
+  shellcheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check shell scripts
+        # Uses the shellcheck that comes with the runner image. SC2015 and SC2016 are
+        # style notes. The sample script uses "check || die" and prints a literal $ on purpose.
+        run: |
+          shellcheck --version
+          git ls-files -z '*.sh' | xargs -0 --no-run-if-empty shellcheck --exclude=SC2015,SC2016

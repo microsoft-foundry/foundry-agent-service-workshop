@@ -1,0 +1,71 @@
+name: foundry-workshop-foundation
+infra:
+  provider: bicep
+services:
+  inventoryapi:
+    project: ./inventory-api
+    language: docker
+    host: containerapp
+    apiVersion: '2024-03-01'
+    condition: ${WORKSHOP_DEPLOY_INVENTORY_APPS=true}
+    docker:
+      path: ./Dockerfile
+      remoteBuild: true
+    hooks:
+      predeploy:
+        posix:
+          shell: sh
+          run: uv run python ../hooks.py draininventory
+        windows:
+          shell: pwsh
+          run: uv run python ../hooks.py draininventory
+  inventorymcp:
+    project: ..
+    language: docker
+    host: containerapp
+    apiVersion: '2024-03-01'
+    condition: ${WORKSHOP_DEPLOY_INVENTORY_APPS=true}
+    docker:
+      path: setup-foundry/inventory-mcp/Dockerfile
+      context: .
+      remoteBuild: true
+    hooks:
+      predeploy:
+        posix:
+          shell: sh
+          run: uv run python setup-foundry/hooks.py drainmcp
+        windows:
+          shell: pwsh
+          run: uv run python setup-foundry/hooks.py drainmcp
+hooks:
+  preprovision:
+    posix:
+      shell: sh
+      interactive: true
+      run: uv run python hooks.py preprovision
+    windows:
+      shell: pwsh
+      interactive: true
+      run: uv run python hooks.py preprovision
+  postprovision:
+    posix:
+      shell: sh
+      interactive: true
+      run: uv run python hooks.py postprovision
+    windows:
+      shell: pwsh
+      interactive: true
+      run: uv run python hooks.py postprovision
+  postup:
+    posix:
+      shell: sh
+      interactive: true
+      run: uv run python hooks.py deployinventory
+    windows:
+      shell: pwsh
+      interactive: true
+      run: uv run python hooks.py deployinventory
+workflows:
+  up:
+    steps:
+      - azd: provision

@@ -1,0 +1,35 @@
+name: Docs check
+
+on:
+  # Every pull request, so the ruleset on main can require this check.
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "labs/**/*.md"
+      - ".github/scripts/check_docs.py"
+      - ".github/workflows/docs-check.yml"
+  schedule:
+    # Weekly, because external pages and preview features change without a commit here.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Check tables, links, and cross-references
+        run: python .github/scripts/check_docs.py
+      - name: Check external links
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python .github/scripts/check_docs.py --external

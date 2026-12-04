@@ -1,0 +1,14 @@
+{% from "templates/icons.html" import icon with context %}
+<footer class="workshop-footer">
+  <div class="footer-inner">
+    <div>
+      <span class="footer-brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ 'assets/foundry.svg#foundry-mark' | url }}"></use></svg>{{ config.site_name }}</span>
+      <p class="footer-note">Intended capabilities, not a deployed assistant.</p>
+    </div>
+    <nav class="footer-links" aria-label="Workshop resources">
+      <a href="{{ nav.homepage.url | url }}#core-journey">Core labs</a>
+      <a href="{{ config.extra.documentation_url }}" target="_blank" rel="noopener noreferrer">Microsoft Foundry docs <span aria-hidden="true">&#8599;</span></a>
+      <a href="{{ config.repo_url }}">Repository <span aria-hidden="true">&#8599;</span></a>
+    </nav>
+  </div>
+</footer>

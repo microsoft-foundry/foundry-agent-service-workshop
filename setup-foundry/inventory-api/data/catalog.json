@@ -1,0 +1,1298 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "outdoor-demo-v1",
+  "products": [
+    {
+      "sku": "BOOT-SUMMIT-BRN-07",
+      "productId": "BOOT-SUMMIT",
+      "name": "Summit Waterproof Hiking Boot",
+      "brand": "SummitPeak",
+      "category": "footwear",
+      "description": "Summit Waterproof Hiking Boot by SummitPeak. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "size": "7",
+        "color": "Brown",
+        "waterproof": "true"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "150.00",
+        "current": "119.00"
+      },
+      "promotion": {
+        "type": "OVERSTOCK_MARKDOWN",
+        "label": "Seasonal clearance"
+      },
+      "inventory": {
+        "onHand": 6,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/footwear.png"
+      ]
+    },
+    {
+      "sku": "BOOT-SUMMIT-BRN-08",
+      "productId": "BOOT-SUMMIT",
+      "name": "Summit Waterproof Hiking Boot",
+      "brand": "SummitPeak",
+      "category": "footwear",
+      "description": "Summit Waterproof Hiking Boot by SummitPeak. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "size": "8",
+        "color": "Brown",
+        "waterproof": "true"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "150.00",
+        "current": "119.00"
+      },
+      "promotion": {
+        "type": "OVERSTOCK_MARKDOWN",
+        "label": "Seasonal clearance"
+      },
+      "inventory": {
+        "onHand": 6,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/footwear.png"
+      ]
+    },
+    {
+      "sku": "BOOT-SUMMIT-BRN-09",
+      "productId": "BOOT-SUMMIT",
+      "name": "Summit Waterproof Hiking Boot",
+      "brand": "SummitPeak",
+      "category": "footwear",
+      "description": "Summit Waterproof Hiking Boot by SummitPeak. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "size": "9",
+        "color": "Brown",
+        "waterproof": "true"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "150.00",
+        "current": "119.00"
+      },
+      "promotion": {
+        "type": "OVERSTOCK_MARKDOWN",
+        "label": "Seasonal clearance"
+      },
+      "inventory": {
+        "onHand": 12,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/footwear.png"
+      ]
+    },
+    {
+      "sku": "BOOT-SUMMIT-BRN-10",
+      "productId": "BOOT-SUMMIT",
+      "name": "Summit Waterproof Hiking Boot",
+      "brand": "SummitPeak",
+      "category": "footwear",
+      "description": "Summit Waterproof Hiking Boot by SummitPeak. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "size": "10",
+        "color": "Brown",
+        "waterproof": "true"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "150.00",
+        "current": "119.00"
+      },
+      "promotion": {
+        "type": "OVERSTOCK_MARKDOWN",
+        "label": "Seasonal clearance"
+      },
+      "inventory": {
+        "onHand": 6,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/footwear.png"
+      ]
+    },
+    {
+      "sku": "BOOT-SUMMIT-BRN-11",
+      "productId": "BOOT-SUMMIT",
+      "name": "Summit Waterproof Hiking Boot",
+      "brand": "SummitPeak",
+      "category": "footwear",
+      "description": "Summit Waterproof Hiking Boot by SummitPeak. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "size": "11",
+        "color": "Brown",
+        "waterproof": "true"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "150.00",
+        "current": "119.00"
+      },
+      "promotion": {
+        "type": "OVERSTOCK_MARKDOWN",
+        "label": "Seasonal clearance"
+      },
+      "inventory": {
+        "onHand": 6,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/footwear.png"
+      ]
+    },
+    {
+      "sku": "BOOT-RIDGE-GRY-07",
+      "productId": "BOOT-RIDGE",
+      "name": "Ridge Lightweight Hiking Boot",
+      "brand": "TrailForge",
+      "category": "footwear",
+      "description": "Ridge Lightweight Hiking Boot by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "size": "7",
+        "color": "Gray",
+        "waterproof": "false"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "110.00",
+        "current": "110.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 5,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/footwear.png"
+      ]
+    },
+    {
+      "sku": "BOOT-RIDGE-GRY-08",
+      "productId": "BOOT-RIDGE",
+      "name": "Ridge Lightweight Hiking Boot",
+      "brand": "TrailForge",
+      "category": "footwear",
+      "description": "Ridge Lightweight Hiking Boot by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "size": "8",
+        "color": "Gray",
+        "waterproof": "false"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "110.00",
+        "current": "110.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 5,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/footwear.png"
+      ]
+    },
+    {
+      "sku": "BOOT-RIDGE-GRY-09",
+      "productId": "BOOT-RIDGE",
+      "name": "Ridge Lightweight Hiking Boot",
+      "brand": "TrailForge",
+      "category": "footwear",
+      "description": "Ridge Lightweight Hiking Boot by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "size": "9",
+        "color": "Gray",
+        "waterproof": "false"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "110.00",
+        "current": "110.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 5,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/footwear.png"
+      ]
+    },
+    {
+      "sku": "BOOT-RIDGE-GRY-10",
+      "productId": "BOOT-RIDGE",
+      "name": "Ridge Lightweight Hiking Boot",
+      "brand": "TrailForge",
+      "category": "footwear",
+      "description": "Ridge Lightweight Hiking Boot by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "size": "10",
+        "color": "Gray",
+        "waterproof": "false"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "110.00",
+        "current": "110.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 5,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/footwear.png"
+      ]
+    },
+    {
+      "sku": "BOOT-RIDGE-GRY-11",
+      "productId": "BOOT-RIDGE",
+      "name": "Ridge Lightweight Hiking Boot",
+      "brand": "TrailForge",
+      "category": "footwear",
+      "description": "Ridge Lightweight Hiking Boot by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "size": "11",
+        "color": "Gray",
+        "waterproof": "false"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "110.00",
+        "current": "110.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 0,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/footwear.png"
+      ]
+    },
+    {
+      "sku": "PACK-DAY18",
+      "productId": "PACK-DAY18",
+      "name": "Day Hike Pack",
+      "brand": "TrailForge",
+      "category": "backpacks",
+      "description": "Day Hike Pack by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "18L",
+        "color": "Forest"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "49.00",
+        "current": "49.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 10,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/backpacks.png"
+      ]
+    },
+    {
+      "sku": "PACK-DAY25",
+      "productId": "PACK-DAY25",
+      "name": "Trail Daypack",
+      "brand": "TrailForge",
+      "category": "backpacks",
+      "description": "Trail Daypack by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "25L",
+        "color": "Forest"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "69.00",
+        "current": "69.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 10,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/backpacks.png"
+      ]
+    },
+    {
+      "sku": "PACK-TRK40",
+      "productId": "PACK-TRK40",
+      "name": "Trekking Backpack",
+      "brand": "TrailForge",
+      "category": "backpacks",
+      "description": "Trekking Backpack by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "40L",
+        "color": "Forest"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "129.00",
+        "current": "129.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 10,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/backpacks.png"
+      ]
+    },
+    {
+      "sku": "PACK-TRK55",
+      "productId": "PACK-TRK55",
+      "name": "Expedition Backpack",
+      "brand": "TrailForge",
+      "category": "backpacks",
+      "description": "Expedition Backpack by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "55L",
+        "color": "Forest"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "179.00",
+        "current": "139.00"
+      },
+      "promotion": {
+        "type": "OVERSTOCK_MARKDOWN",
+        "label": "Seasonal clearance"
+      },
+      "inventory": {
+        "onHand": 35,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/backpacks.png"
+      ]
+    },
+    {
+      "sku": "PACK-KID12",
+      "productId": "PACK-KID12",
+      "name": "Junior Adventure Pack",
+      "brand": "TrailForge",
+      "category": "backpacks",
+      "description": "Junior Adventure Pack by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "12L",
+        "color": "Forest"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "39.00",
+        "current": "39.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 10,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/backpacks.png"
+      ]
+    },
+    {
+      "sku": "PACK-DRY30",
+      "productId": "PACK-DRY30",
+      "name": "Waterproof Rolltop Pack",
+      "brand": "TrailForge",
+      "category": "backpacks",
+      "description": "Waterproof Rolltop Pack by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "30L",
+        "color": "Forest"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "99.00",
+        "current": "99.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 10,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/backpacks.png"
+      ]
+    },
+    {
+      "sku": "TENT-TREK2",
+      "productId": "TENT-TREK2",
+      "name": "Trek Two-Person Tent",
+      "brand": "CampHaven",
+      "category": "tents",
+      "description": "Trek Two-Person Tent by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "2",
+        "season": "3-season",
+        "color": "Green"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "199.00",
+        "current": "149.00"
+      },
+      "promotion": {
+        "type": "OVERSTOCK_MARKDOWN",
+        "label": "Seasonal clearance"
+      },
+      "inventory": {
+        "onHand": 40,
+        "safetyStock": 2
+      },
+      "imageUris": [
+        "/images/tents.png"
+      ]
+    },
+    {
+      "sku": "TENT-TREK3",
+      "productId": "TENT-TREK3",
+      "name": "Trek Three-Person Tent",
+      "brand": "CampHaven",
+      "category": "tents",
+      "description": "Trek Three-Person Tent by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "3",
+        "season": "3-season",
+        "color": "Green"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "249.00",
+        "current": "249.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 8,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/tents.png"
+      ]
+    },
+    {
+      "sku": "TENT-FAM4",
+      "productId": "TENT-FAM4",
+      "name": "Family Dome Tent",
+      "brand": "CampHaven",
+      "category": "tents",
+      "description": "Family Dome Tent by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "4",
+        "season": "3-season",
+        "color": "Green"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "299.00",
+        "current": "299.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 8,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/tents.png"
+      ]
+    },
+    {
+      "sku": "TENT-FAM6",
+      "productId": "TENT-FAM6",
+      "name": "Family Cabin Tent",
+      "brand": "CampHaven",
+      "category": "tents",
+      "description": "Family Cabin Tent by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "6",
+        "season": "3-season",
+        "color": "Green"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "399.00",
+        "current": "399.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 8,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/tents.png"
+      ]
+    },
+    {
+      "sku": "TENT-ULTRA1",
+      "productId": "TENT-ULTRA1",
+      "name": "Ultralight Solo Tent",
+      "brand": "CampHaven",
+      "category": "tents",
+      "description": "Ultralight Solo Tent by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "1",
+        "season": "3-season",
+        "color": "Green"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "279.00",
+        "current": "279.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 8,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/tents.png"
+      ]
+    },
+    {
+      "sku": "TENT-SHADE",
+      "productId": "TENT-SHADE",
+      "name": "Camp Shade Shelter",
+      "brand": "CampHaven",
+      "category": "tents",
+      "description": "Camp Shade Shelter by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "6",
+        "season": "3-season",
+        "color": "Green"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "149.00",
+        "current": "149.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 8,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/tents.png"
+      ]
+    },
+    {
+      "sku": "BAG-SUMMER",
+      "productId": "BAG-SUMMER",
+      "name": "Summer Sleeping Bag",
+      "brand": "CampHaven",
+      "category": "sleeping-bags",
+      "description": "Summer Sleeping Bag by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "temperatureRating": "10C",
+        "size": "Regular"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "59.00",
+        "current": "39.00"
+      },
+      "promotion": {
+        "type": "OVERSTOCK_MARKDOWN",
+        "label": "Seasonal clearance"
+      },
+      "inventory": {
+        "onHand": 55,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/sleeping-bags.png"
+      ]
+    },
+    {
+      "sku": "BAG-TRAIL",
+      "productId": "BAG-TRAIL",
+      "name": "Trail Sleeping Bag",
+      "brand": "CampHaven",
+      "category": "sleeping-bags",
+      "description": "Trail Sleeping Bag by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "temperatureRating": "0C",
+        "size": "Regular"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "99.00",
+        "current": "99.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 9,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/sleeping-bags.png"
+      ]
+    },
+    {
+      "sku": "BAG-ALPINE",
+      "productId": "BAG-ALPINE",
+      "name": "Alpine Sleeping Bag",
+      "brand": "CampHaven",
+      "category": "sleeping-bags",
+      "description": "Alpine Sleeping Bag by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "temperatureRating": "-10C",
+        "size": "Regular"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "179.00",
+        "current": "179.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 9,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/sleeping-bags.png"
+      ]
+    },
+    {
+      "sku": "BAG-DOUBLE",
+      "productId": "BAG-DOUBLE",
+      "name": "Double Sleeping Bag",
+      "brand": "CampHaven",
+      "category": "sleeping-bags",
+      "description": "Double Sleeping Bag by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "temperatureRating": "5C",
+        "size": "Regular"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "129.00",
+        "current": "129.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 9,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/sleeping-bags.png"
+      ]
+    },
+    {
+      "sku": "BAG-JUNIOR",
+      "productId": "BAG-JUNIOR",
+      "name": "Junior Sleeping Bag",
+      "brand": "CampHaven",
+      "category": "sleeping-bags",
+      "description": "Junior Sleeping Bag by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "temperatureRating": "10C",
+        "size": "Junior"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "49.00",
+        "current": "49.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 9,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/sleeping-bags.png"
+      ]
+    },
+    {
+      "sku": "BAG-DOWN",
+      "productId": "BAG-DOWN",
+      "name": "Down Expedition Bag",
+      "brand": "CampHaven",
+      "category": "sleeping-bags",
+      "description": "Down Expedition Bag by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "temperatureRating": "-15C",
+        "size": "Regular"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "299.00",
+        "current": "299.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 9,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/sleeping-bags.png"
+      ]
+    },
+    {
+      "sku": "MAT-FOAM",
+      "productId": "MAT-FOAM",
+      "name": "Foldable Foam Sleeping Pad",
+      "brand": "CampHaven",
+      "category": "mattresses",
+      "description": "Foldable Foam Sleeping Pad by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "type": "Foam",
+        "size": "Single"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "29.00",
+        "current": "29.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 8,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/mattresses.png"
+      ]
+    },
+    {
+      "sku": "MAT-AIR",
+      "productId": "MAT-AIR",
+      "name": "Insulated Air Sleeping Pad",
+      "brand": "CampHaven",
+      "category": "mattresses",
+      "description": "Insulated Air Sleeping Pad by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "type": "Inflatable",
+        "size": "Single"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "89.00",
+        "current": "89.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 8,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/mattresses.png"
+      ]
+    },
+    {
+      "sku": "MAT-SELF",
+      "productId": "MAT-SELF",
+      "name": "Self Inflating Camping Mattress",
+      "brand": "CampHaven",
+      "category": "mattresses",
+      "description": "Self Inflating Camping Mattress by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "type": "Self-inflating",
+        "size": "Single"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "79.00",
+        "current": "79.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 8,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/mattresses.png"
+      ]
+    },
+    {
+      "sku": "MAT-DOUBLE",
+      "productId": "MAT-DOUBLE",
+      "name": "Double Camping Air Mattress",
+      "brand": "CampHaven",
+      "category": "mattresses",
+      "description": "Double Camping Air Mattress by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "type": "Inflatable",
+        "size": "Double"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "119.00",
+        "current": "119.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 8,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/mattresses.png"
+      ]
+    },
+    {
+      "sku": "CHAIR-COMPACT",
+      "productId": "CHAIR-COMPACT",
+      "name": "Compact Folding Camp Chair",
+      "brand": "CampHaven",
+      "category": "chairs",
+      "description": "Compact Folding Camp Chair by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "weight": "1.1kg",
+        "color": "Navy"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "49.00",
+        "current": "49.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 7,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/chairs.png"
+      ]
+    },
+    {
+      "sku": "CHAIR-LOUNGE",
+      "productId": "CHAIR-LOUNGE",
+      "name": "Reclining Camp Lounge Chair",
+      "brand": "CampHaven",
+      "category": "chairs",
+      "description": "Reclining Camp Lounge Chair by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "weight": "4kg",
+        "color": "Navy"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "89.00",
+        "current": "59.00"
+      },
+      "promotion": {
+        "type": "OVERSTOCK_MARKDOWN",
+        "label": "Seasonal clearance"
+      },
+      "inventory": {
+        "onHand": 30,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/chairs.png"
+      ]
+    },
+    {
+      "sku": "CHAIR-KIDS",
+      "productId": "CHAIR-KIDS",
+      "name": "Junior Folding Chair",
+      "brand": "CampHaven",
+      "category": "chairs",
+      "description": "Junior Folding Chair by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "weight": "1kg",
+        "color": "Navy"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "25.00",
+        "current": "25.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 7,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/chairs.png"
+      ]
+    },
+    {
+      "sku": "CHAIR-ROCKER",
+      "productId": "CHAIR-ROCKER",
+      "name": "Portable Camp Rocker",
+      "brand": "CampHaven",
+      "category": "chairs",
+      "description": "Portable Camp Rocker by CampHaven. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "weight": "5kg",
+        "color": "Navy"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "109.00",
+        "current": "109.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 7,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/chairs.png"
+      ]
+    },
+    {
+      "sku": "BOTTLE-STEEL750",
+      "productId": "BOTTLE-STEEL750",
+      "name": "Insulated Steel Water Bottle",
+      "brand": "ClearCreek",
+      "category": "hydration",
+      "description": "Insulated Steel Water Bottle by ClearCreek. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "750ml",
+        "color": "Blue"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "29.00",
+        "current": "29.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 1,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/hydration.png"
+      ]
+    },
+    {
+      "sku": "BOTTLE-STEEL1000",
+      "productId": "BOTTLE-STEEL1000",
+      "name": "Insulated Steel Water Bottle",
+      "brand": "ClearCreek",
+      "category": "hydration",
+      "description": "Insulated Steel Water Bottle by ClearCreek. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "1000ml",
+        "color": "Blue"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "35.00",
+        "current": "35.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 20,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/hydration.png"
+      ]
+    },
+    {
+      "sku": "BOTTLE-TRITAN500",
+      "productId": "BOTTLE-TRITAN500",
+      "name": "Lightweight Water Bottle",
+      "brand": "ClearCreek",
+      "category": "hydration",
+      "description": "Lightweight Water Bottle by ClearCreek. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "500ml",
+        "color": "Blue"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "12.00",
+        "current": "12.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 20,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/hydration.png"
+      ]
+    },
+    {
+      "sku": "BOTTLE-TRITAN1000",
+      "productId": "BOTTLE-TRITAN1000",
+      "name": "Lightweight Water Bottle",
+      "brand": "ClearCreek",
+      "category": "hydration",
+      "description": "Lightweight Water Bottle by ClearCreek. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "1000ml",
+        "color": "Blue"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "16.00",
+        "current": "16.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 20,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/hydration.png"
+      ]
+    },
+    {
+      "sku": "BOTTLE-FILTER650",
+      "productId": "BOTTLE-FILTER650",
+      "name": "Filter Water Bottle",
+      "brand": "ClearCreek",
+      "category": "hydration",
+      "description": "Filter Water Bottle by ClearCreek. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "650ml",
+        "color": "Blue"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "49.00",
+        "current": "49.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 20,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/hydration.png"
+      ]
+    },
+    {
+      "sku": "BOTTLE-BLADDER2000",
+      "productId": "BOTTLE-BLADDER2000",
+      "name": "Hydration Reservoir",
+      "brand": "ClearCreek",
+      "category": "hydration",
+      "description": "Hydration Reservoir by ClearCreek. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "capacity": "2000ml",
+        "color": "Blue"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "39.00",
+        "current": "39.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 20,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/hydration.png"
+      ]
+    },
+    {
+      "sku": "LIGHT-LANTERN",
+      "productId": "LIGHT-LANTERN",
+      "name": "Rechargeable Camp Lantern",
+      "brand": "GlowTrail",
+      "category": "lighting",
+      "description": "Rechargeable Camp Lantern by GlowTrail. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "lumens": "600",
+        "power": "Rechargeable"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "49.00",
+        "current": "49.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 12,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/lighting.png"
+      ]
+    },
+    {
+      "sku": "LIGHT-HEAD",
+      "productId": "LIGHT-HEAD",
+      "name": "Trail Headlamp",
+      "brand": "GlowTrail",
+      "category": "lighting",
+      "description": "Trail Headlamp by GlowTrail. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "lumens": "350",
+        "power": "Rechargeable"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "35.00",
+        "current": "35.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 12,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/lighting.png"
+      ]
+    },
+    {
+      "sku": "LIGHT-STRING",
+      "productId": "LIGHT-STRING",
+      "name": "Camp String Lights",
+      "brand": "GlowTrail",
+      "category": "lighting",
+      "description": "Camp String Lights by GlowTrail. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "lumens": "200",
+        "power": "Rechargeable"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "29.00",
+        "current": "19.00"
+      },
+      "promotion": {
+        "type": "OVERSTOCK_MARKDOWN",
+        "label": "Seasonal clearance"
+      },
+      "inventory": {
+        "onHand": 45,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/lighting.png"
+      ]
+    },
+    {
+      "sku": "LIGHT-SOLAR",
+      "productId": "LIGHT-SOLAR",
+      "name": "Solar Camping Lamp",
+      "brand": "GlowTrail",
+      "category": "lighting",
+      "description": "Solar Camping Lamp by GlowTrail. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "lumens": "250",
+        "power": "Solar"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "39.00",
+        "current": "39.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 12,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/lighting.png"
+      ]
+    },
+    {
+      "sku": "COOK-STOVE",
+      "productId": "COOK-STOVE",
+      "name": "Compact Backpacking Stove",
+      "brand": "TrailForge",
+      "category": "cooking",
+      "description": "Compact Backpacking Stove by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "material": "Steel"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "45.00",
+        "current": "45.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 10,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/cooking.png"
+      ]
+    },
+    {
+      "sku": "COOK-DUAL",
+      "productId": "COOK-DUAL",
+      "name": "Two Burner Camping Stove",
+      "brand": "TrailForge",
+      "category": "cooking",
+      "description": "Two Burner Camping Stove by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "material": "Steel"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "129.00",
+        "current": "129.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 10,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/cooking.png"
+      ]
+    },
+    {
+      "sku": "COOK-POT",
+      "productId": "COOK-POT",
+      "name": "Nesting Cookware Set",
+      "brand": "TrailForge",
+      "category": "cooking",
+      "description": "Nesting Cookware Set by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "material": "Aluminum"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "59.00",
+        "current": "59.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 10,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/cooking.png"
+      ]
+    },
+    {
+      "sku": "COOK-MUG",
+      "productId": "COOK-MUG",
+      "name": "Camping Mug",
+      "brand": "TrailForge",
+      "category": "cooking",
+      "description": "Camping Mug by TrailForge. Designed for outdoor trips and camping adventures.",
+      "attributes": {
+        "material": "Titanium"
+      },
+      "price": {
+        "currency": "USD",
+        "original": "25.00",
+        "current": "25.00"
+      },
+      "promotion": null,
+      "inventory": {
+        "onHand": 10,
+        "safetyStock": 0
+      },
+      "imageUris": [
+        "/images/cooking.png"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Keep PDFs byte-for-byte: never treat them as text or normalize line endings.
+*.pdf binary
+
+# Preserve generated product images as binary assets.
+*.webp binary
+
+# Shell scripts must keep LF endings, or Bash fails on Windows checkouts.
+*.sh text eol=lf

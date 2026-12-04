@@ -1,0 +1,1002 @@
+[
+  {
+    "customer_id": "SA-CUST-0001",
+    "name": "Maya Lin",
+    "email": "maya.lin@example.invalid",
+    "phone": "+1-415-555-0100",
+    "city": "San Francisco",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-09-17T19:45:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0002",
+    "name": "Jordan Alvarez",
+    "email": "jordan.alvarez@example.invalid",
+    "phone": "+1-713-555-0101",
+    "city": "Houston",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-07-21T11:07:18Z"
+  },
+  {
+    "customer_id": "SA-CUST-0003",
+    "name": "Elena Mercer",
+    "email": "elena.mercer@example.invalid",
+    "phone": "+1-212-555-0102",
+    "city": "New York",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-05-07T04:04:04Z"
+  },
+  {
+    "customer_id": "SA-CUST-0004",
+    "name": "Marcus Okafor",
+    "email": "marcus.okafor@example.invalid",
+    "phone": "+1-202-555-0103",
+    "city": "Washington",
+    "state": "DC",
+    "account_type": "registered",
+    "created_at": "2026-04-11T14:20:19Z"
+  },
+  {
+    "customer_id": "SA-CUST-0005",
+    "name": "Hannah Kowalski",
+    "email": "hannah.kowalski@example.invalid",
+    "phone": "+1-312-555-0104",
+    "city": "Chicago",
+    "state": "IL",
+    "account_type": "guest",
+    "created_at": "2026-11-13T22:14:38Z"
+  },
+  {
+    "customer_id": "SA-CUST-0006",
+    "name": "Devon Bennett",
+    "email": "devon.bennett@example.invalid",
+    "phone": "+1-415-555-0105",
+    "city": "San Francisco",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-03-21T15:42:30Z"
+  },
+  {
+    "customer_id": "SA-CUST-0007",
+    "name": "Priya Patel",
+    "email": "priya.patel@example.invalid",
+    "phone": "+1-305-555-0106",
+    "city": "Miami",
+    "state": "FL",
+    "account_type": "registered",
+    "created_at": "2026-08-27T20:51:35Z"
+  },
+  {
+    "customer_id": "SA-CUST-0008",
+    "name": "Caleb Whitaker",
+    "email": "caleb.whitaker@example.invalid",
+    "phone": "+1-602-555-0107",
+    "city": "Phoenix",
+    "state": "AZ",
+    "account_type": "registered",
+    "created_at": "2026-10-08T17:50:32Z"
+  },
+  {
+    "customer_id": "SA-CUST-0009",
+    "name": "Sofia Reyes",
+    "email": "sofia.reyes@example.invalid",
+    "phone": "+1-716-555-0108",
+    "city": "Buffalo",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-09-07T02:11:08Z"
+  },
+  {
+    "customer_id": "SA-CUST-0010",
+    "name": "Nolan Callahan",
+    "email": "nolan.callahan@example.invalid",
+    "phone": "+1-214-555-0109",
+    "city": "Dallas",
+    "state": "TX",
+    "account_type": "guest",
+    "created_at": "2026-11-12T09:45:03Z"
+  },
+  {
+    "customer_id": "SA-CUST-0011",
+    "name": "Nadia Haddad",
+    "email": "nadia.haddad@example.invalid",
+    "phone": "+1-212-555-0110",
+    "city": "New York",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-06-12T12:00:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0012",
+    "name": "Owen Vance",
+    "email": "owen.vance@example.invalid",
+    "phone": "+1-703-555-0111",
+    "city": "Arlington",
+    "state": "VA",
+    "account_type": "registered",
+    "created_at": "2026-10-04T01:58:39Z"
+  },
+  {
+    "customer_id": "SA-CUST-0013",
+    "name": "Camila Delgado",
+    "email": "camila.delgado@example.invalid",
+    "phone": "+1-415-555-0112",
+    "city": "San Francisco",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-09-12T01:22:08Z"
+  },
+  {
+    "customer_id": "SA-CUST-0014",
+    "name": "Miles Takahashi",
+    "email": "miles.takahashi@example.invalid",
+    "phone": "+1-213-555-0113",
+    "city": "Los Angeles",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-06-30T02:30:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0015",
+    "name": "Tessa Brooks",
+    "email": "tessa.brooks@example.invalid",
+    "phone": "+1-415-555-0114",
+    "city": "San Francisco",
+    "state": "CA",
+    "account_type": "guest",
+    "created_at": "2026-11-04T00:23:32Z"
+  },
+  {
+    "customer_id": "SA-CUST-0016",
+    "name": "Julian Sato",
+    "email": "julian.sato@example.invalid",
+    "phone": "+1-303-555-0115",
+    "city": "Denver",
+    "state": "CO",
+    "account_type": "registered",
+    "created_at": "2026-07-15T02:10:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0017",
+    "name": "Amara Mensah",
+    "email": "amara.mensah@example.invalid",
+    "phone": "+1-713-555-0116",
+    "city": "Houston",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-05-23T14:22:01Z"
+  },
+  {
+    "customer_id": "SA-CUST-0018",
+    "name": "Leo Castillo",
+    "email": "leo.castillo@example.invalid",
+    "phone": "+1-312-555-0117",
+    "city": "Chicago",
+    "state": "IL",
+    "account_type": "registered",
+    "created_at": "2026-07-28T07:10:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0019",
+    "name": "Claire Lindholm",
+    "email": "claire.lindholm@example.invalid",
+    "phone": "+1-415-555-0118",
+    "city": "San Francisco",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-06-09T04:15:02Z"
+  },
+  {
+    "customer_id": "SA-CUST-0020",
+    "name": "Mateo Navarro",
+    "email": "mateo.navarro@example.invalid",
+    "phone": "+1-212-555-0119",
+    "city": "New York",
+    "state": "NY",
+    "account_type": "guest",
+    "created_at": "2026-11-16T15:40:10Z"
+  },
+  {
+    "customer_id": "SA-CUST-0021",
+    "name": "Iris Cho",
+    "email": "iris.cho@example.invalid",
+    "phone": "+1-916-555-0120",
+    "city": "Sacramento",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-05-01T14:15:43Z"
+  },
+  {
+    "customer_id": "SA-CUST-0022",
+    "name": "Gavin Holloway",
+    "email": "gavin.holloway@example.invalid",
+    "phone": "+1-585-555-0121",
+    "city": "Rochester",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-06-03T02:06:03Z"
+  },
+  {
+    "customer_id": "SA-CUST-0023",
+    "name": "Naomi Bautista",
+    "email": "naomi.bautista@example.invalid",
+    "phone": "+1-704-555-0122",
+    "city": "Charlotte",
+    "state": "NC",
+    "account_type": "registered",
+    "created_at": "2026-06-10T06:35:50Z"
+  },
+  {
+    "customer_id": "SA-CUST-0024",
+    "name": "Eli Fletcher",
+    "email": "eli.fletcher@example.invalid",
+    "phone": "+1-512-555-0123",
+    "city": "Austin",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-06-24T21:05:14Z"
+  },
+  {
+    "customer_id": "SA-CUST-0025",
+    "name": "Simone Nouri",
+    "email": "simone.nouri@example.invalid",
+    "phone": "+1-215-555-0124",
+    "city": "Philadelphia",
+    "state": "PA",
+    "account_type": "guest",
+    "created_at": "2026-11-26T03:57:40Z"
+  },
+  {
+    "customer_id": "SA-CUST-0026",
+    "name": "Isaac Sinclair",
+    "email": "isaac.sinclair@example.invalid",
+    "phone": "+1-206-555-0125",
+    "city": "Seattle",
+    "state": "WA",
+    "account_type": "registered",
+    "created_at": "2026-09-18T14:12:51Z"
+  },
+  {
+    "customer_id": "SA-CUST-0027",
+    "name": "Lucia Morales",
+    "email": "lucia.morales@example.invalid",
+    "phone": "+1-619-555-0126",
+    "city": "San Diego",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-11-18T21:42:31Z"
+  },
+  {
+    "customer_id": "SA-CUST-0028",
+    "name": "Adrian Bergman",
+    "email": "adrian.bergman@example.invalid",
+    "phone": "+1-206-555-0127",
+    "city": "Seattle",
+    "state": "WA",
+    "account_type": "registered",
+    "created_at": "2026-09-10T09:18:54Z"
+  },
+  {
+    "customer_id": "SA-CUST-0029",
+    "name": "Zoe Peralta",
+    "email": "zoe.peralta@example.invalid",
+    "phone": "+1-213-555-0128",
+    "city": "Los Angeles",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-09-08T17:07:25Z"
+  },
+  {
+    "customer_id": "SA-CUST-0030",
+    "name": "Felix Abbott",
+    "email": "felix.abbott@example.invalid",
+    "phone": "+1-201-555-0129",
+    "city": "Jersey City",
+    "state": "NJ",
+    "account_type": "guest",
+    "created_at": "2026-10-28T20:38:26Z"
+  },
+  {
+    "customer_id": "SA-CUST-0031",
+    "name": "Sienna Khoury",
+    "email": "sienna.khoury@example.invalid",
+    "phone": "+1-510-555-0130",
+    "city": "Oakland",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-04-14T23:24:21Z"
+  },
+  {
+    "customer_id": "SA-CUST-0032",
+    "name": "Xavier Harper",
+    "email": "xavier.harper@example.invalid",
+    "phone": "+1-512-555-0131",
+    "city": "Austin",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-08-21T17:16:34Z"
+  },
+  {
+    "customer_id": "SA-CUST-0033",
+    "name": "Lydia Solis",
+    "email": "lydia.solis@example.invalid",
+    "phone": "+1-215-555-0132",
+    "city": "Philadelphia",
+    "state": "PA",
+    "account_type": "registered",
+    "created_at": "2026-06-29T04:28:39Z"
+  },
+  {
+    "customer_id": "SA-CUST-0034",
+    "name": "Wesley Donovan",
+    "email": "wesley.donovan@example.invalid",
+    "phone": "+1-718-555-0133",
+    "city": "Brooklyn",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-03-26T16:01:09Z"
+  },
+  {
+    "customer_id": "SA-CUST-0035",
+    "name": "Keiko Yamamoto",
+    "email": "keiko.yamamoto@example.invalid",
+    "phone": "+1-312-555-0134",
+    "city": "Chicago",
+    "state": "IL",
+    "account_type": "guest",
+    "created_at": "2026-11-12T03:16:15Z"
+  },
+  {
+    "customer_id": "SA-CUST-0036",
+    "name": "Diego Garrison",
+    "email": "diego.garrison@example.invalid",
+    "phone": "+1-617-555-0135",
+    "city": "Boston",
+    "state": "MA",
+    "account_type": "registered",
+    "created_at": "2026-04-04T21:27:01Z"
+  },
+  {
+    "customer_id": "SA-CUST-0037",
+    "name": "Avery Brennan",
+    "email": "avery.brennan@example.invalid",
+    "phone": "+1-718-555-0136",
+    "city": "Brooklyn",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-06-07T07:06:32Z"
+  },
+  {
+    "customer_id": "SA-CUST-0038",
+    "name": "Micah Salazar",
+    "email": "micah.salazar@example.invalid",
+    "phone": "+1-212-555-0137",
+    "city": "New York",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-09-27T02:54:54Z"
+  },
+  {
+    "customer_id": "SA-CUST-0039",
+    "name": "Clara Mcbride",
+    "email": "clara.mcbride@example.invalid",
+    "phone": "+1-602-555-0138",
+    "city": "Phoenix",
+    "state": "AZ",
+    "account_type": "registered",
+    "created_at": "2026-06-25T10:13:58Z"
+  },
+  {
+    "customer_id": "SA-CUST-0040",
+    "name": "Theo Ikeda",
+    "email": "theo.ikeda@example.invalid",
+    "phone": "+1-614-555-0139",
+    "city": "Columbus",
+    "state": "OH",
+    "account_type": "guest",
+    "created_at": "2026-11-13T09:11:16Z"
+  },
+  {
+    "customer_id": "SA-CUST-0041",
+    "name": "Mina Vargas",
+    "email": "mina.vargas@example.invalid",
+    "phone": "+1-617-555-0140",
+    "city": "Boston",
+    "state": "MA",
+    "account_type": "registered",
+    "created_at": "2026-11-10T02:27:05Z"
+  },
+  {
+    "customer_id": "SA-CUST-0042",
+    "name": "Roman Ellison",
+    "email": "roman.ellison@example.invalid",
+    "phone": "+1-404-555-0141",
+    "city": "Atlanta",
+    "state": "GA",
+    "account_type": "registered",
+    "created_at": "2026-09-03T07:03:52Z"
+  },
+  {
+    "customer_id": "SA-CUST-0043",
+    "name": "Phoebe Park",
+    "email": "phoebe.park@example.invalid",
+    "phone": "+1-713-555-0142",
+    "city": "Houston",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-10-01T00:46:10Z"
+  },
+  {
+    "customer_id": "SA-CUST-0044",
+    "name": "Cole Keller",
+    "email": "cole.keller@example.invalid",
+    "phone": "+1-212-555-0143",
+    "city": "New York",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-03-16T22:03:47Z"
+  },
+  {
+    "customer_id": "SA-CUST-0045",
+    "name": "Yara Ibrahim",
+    "email": "yara.ibrahim@example.invalid",
+    "phone": "+1-303-555-0144",
+    "city": "Denver",
+    "state": "CO",
+    "account_type": "guest",
+    "created_at": "2026-12-04T20:49:56Z"
+  },
+  {
+    "customer_id": "SA-CUST-0046",
+    "name": "Reid Steele",
+    "email": "reid.steele@example.invalid",
+    "phone": "+1-718-555-0145",
+    "city": "Brooklyn",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-05-21T00:31:43Z"
+  },
+  {
+    "customer_id": "SA-CUST-0047",
+    "name": "Audrey Cardenas",
+    "email": "audrey.cardenas@example.invalid",
+    "phone": "+1-619-555-0146",
+    "city": "San Diego",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-07-13T09:01:50Z"
+  },
+  {
+    "customer_id": "SA-CUST-0048",
+    "name": "Evan Langley",
+    "email": "evan.langley@example.invalid",
+    "phone": "+1-512-555-0147",
+    "city": "Austin",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-06-15T19:04:35Z"
+  },
+  {
+    "customer_id": "SA-CUST-0049",
+    "name": "Fatima Amin",
+    "email": "fatima.amin@example.invalid",
+    "phone": "+1-212-555-0148",
+    "city": "New York",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-08-16T13:46:44Z"
+  },
+  {
+    "customer_id": "SA-CUST-0050",
+    "name": "Jonah Sullivan",
+    "email": "jonah.sullivan@example.invalid",
+    "phone": "+1-716-555-0149",
+    "city": "Buffalo",
+    "state": "NY",
+    "account_type": "guest",
+    "created_at": "2026-11-27T10:47:14Z"
+  },
+  {
+    "customer_id": "SA-CUST-0051",
+    "name": "Helena Fontaine",
+    "email": "helena.fontaine@example.invalid",
+    "phone": "+1-213-555-0150",
+    "city": "Los Angeles",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-07-27T03:11:18Z"
+  },
+  {
+    "customer_id": "SA-CUST-0052",
+    "name": "Quinn Wheeler",
+    "email": "quinn.wheeler@example.invalid",
+    "phone": "+1-210-555-0151",
+    "city": "San Antonio",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-10-15T00:37:59Z"
+  },
+  {
+    "customer_id": "SA-CUST-0053",
+    "name": "Serena Nakamura",
+    "email": "serena.nakamura@example.invalid",
+    "phone": "+1-415-555-0152",
+    "city": "San Francisco",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-09-09T04:03:56Z"
+  },
+  {
+    "customer_id": "SA-CUST-0054",
+    "name": "Dante Ortega",
+    "email": "dante.ortega@example.invalid",
+    "phone": "+1-619-555-0153",
+    "city": "San Diego",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-11-24T15:22:02Z"
+  },
+  {
+    "customer_id": "SA-CUST-0055",
+    "name": "Valerie Baines",
+    "email": "valerie.baines@example.invalid",
+    "phone": "+1-713-555-0154",
+    "city": "Houston",
+    "state": "TX",
+    "account_type": "guest",
+    "created_at": "2026-10-20T10:52:23Z"
+  },
+  {
+    "customer_id": "SA-CUST-0056",
+    "name": "Noah Chandra",
+    "email": "noah.chandra@example.invalid",
+    "phone": "+1-503-555-0155",
+    "city": "Portland",
+    "state": "OR",
+    "account_type": "registered",
+    "created_at": "2026-10-08T09:30:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0057",
+    "name": "Celeste Conway",
+    "email": "celeste.conway@example.invalid",
+    "phone": "+1-518-555-0156",
+    "city": "Albany",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-09-13T14:46:50Z"
+  },
+  {
+    "customer_id": "SA-CUST-0058",
+    "name": "Grant Estrada",
+    "email": "grant.estrada@example.invalid",
+    "phone": "+1-702-555-0157",
+    "city": "Las Vegas",
+    "state": "NV",
+    "account_type": "registered",
+    "created_at": "2026-07-27T19:55:15Z"
+  },
+  {
+    "customer_id": "SA-CUST-0059",
+    "name": "Anika Merritt",
+    "email": "anika.merritt@example.invalid",
+    "phone": "+1-585-555-0158",
+    "city": "Rochester",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-04-19T23:19:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0060",
+    "name": "Liam Osei",
+    "email": "liam.osei@example.invalid",
+    "phone": "+1-512-555-0159",
+    "city": "Austin",
+    "state": "TX",
+    "account_type": "guest",
+    "created_at": "2026-10-05T00:50:14Z"
+  },
+  {
+    "customer_id": "SA-CUST-0061",
+    "name": "Estelle Zimmerman",
+    "email": "estelle.zimmerman@example.invalid",
+    "phone": "+1-916-555-0160",
+    "city": "Sacramento",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-03-29T22:23:38Z"
+  },
+  {
+    "customer_id": "SA-CUST-0062",
+    "name": "Trevor Cortez",
+    "email": "trevor.cortez@example.invalid",
+    "phone": "+1-214-555-0161",
+    "city": "Dallas",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-08-17T00:22:26Z"
+  },
+  {
+    "customer_id": "SA-CUST-0063",
+    "name": "Dahlia Aldrich",
+    "email": "dahlia.aldrich@example.invalid",
+    "phone": "+1-206-555-0162",
+    "city": "Seattle",
+    "state": "WA",
+    "account_type": "registered",
+    "created_at": "2026-06-27T07:38:22Z"
+  },
+  {
+    "customer_id": "SA-CUST-0064",
+    "name": "Omar Farah",
+    "email": "omar.farah@example.invalid",
+    "phone": "+1-202-555-0163",
+    "city": "Washington",
+    "state": "DC",
+    "account_type": "registered",
+    "created_at": "2026-06-03T20:27:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0065",
+    "name": "Laurel Rojas",
+    "email": "laurel.rojas@example.invalid",
+    "phone": "+1-213-555-0164",
+    "city": "Los Angeles",
+    "state": "CA",
+    "account_type": "guest",
+    "created_at": "2026-10-02T15:46:16Z"
+  },
+  {
+    "customer_id": "SA-CUST-0066",
+    "name": "Seth Prescott",
+    "email": "seth.prescott@example.invalid",
+    "phone": "+1-214-555-0165",
+    "city": "Dallas",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-03-02T04:09:46Z"
+  },
+  {
+    "customer_id": "SA-CUST-0067",
+    "name": "Bianca Kang",
+    "email": "bianca.kang@example.invalid",
+    "phone": "+1-214-555-0166",
+    "city": "Dallas",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-07-11T02:45:48Z"
+  },
+  {
+    "customer_id": "SA-CUST-0068",
+    "name": "Arlo Duval",
+    "email": "arlo.duval@example.invalid",
+    "phone": "+1-512-555-0167",
+    "city": "Austin",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-04-01T23:15:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0069",
+    "name": "Ruth Lowell",
+    "email": "ruth.lowell@example.invalid",
+    "phone": "+1-718-555-0168",
+    "city": "Brooklyn",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-10-09T02:47:40Z"
+  },
+  {
+    "customer_id": "SA-CUST-0070",
+    "name": "Kiara Quintero",
+    "email": "kiara.quintero@example.invalid",
+    "phone": "+1-212-555-0169",
+    "city": "New York",
+    "state": "NY",
+    "account_type": "guest",
+    "created_at": "2026-12-08T16:02:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0071",
+    "name": "Bennett Soriano",
+    "email": "bennett.soriano@example.invalid",
+    "phone": "+1-213-555-0170",
+    "city": "Los Angeles",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-04-18T09:07:42Z"
+  },
+  {
+    "customer_id": "SA-CUST-0072",
+    "name": "Sylvie Tate",
+    "email": "sylvie.tate@example.invalid",
+    "phone": "+1-713-555-0171",
+    "city": "Houston",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-06-02T02:54:47Z"
+  },
+  {
+    "customer_id": "SA-CUST-0073",
+    "name": "Victor Hassan",
+    "email": "victor.hassan@example.invalid",
+    "phone": "+1-718-555-0172",
+    "city": "Brooklyn",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-08-28T19:33:24Z"
+  },
+  {
+    "customer_id": "SA-CUST-0074",
+    "name": "Esme Holm",
+    "email": "esme.holm@example.invalid",
+    "phone": "+1-718-555-0173",
+    "city": "Brooklyn",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-09-18T12:13:26Z"
+  },
+  {
+    "customer_id": "SA-CUST-0075",
+    "name": "Malcolm Ramirez",
+    "email": "malcolm.ramirez@example.invalid",
+    "phone": "+1-213-555-0174",
+    "city": "Los Angeles",
+    "state": "CA",
+    "account_type": "guest",
+    "created_at": "2026-10-16T19:50:01Z"
+  },
+  {
+    "customer_id": "SA-CUST-0076",
+    "name": "Cora Kirkland",
+    "email": "cora.kirkland@example.invalid",
+    "phone": "+1-716-555-0175",
+    "city": "Buffalo",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-04-01T05:21:46Z"
+  },
+  {
+    "customer_id": "SA-CUST-0077",
+    "name": "Tomas Das",
+    "email": "tomas.das@example.invalid",
+    "phone": "+1-415-555-0176",
+    "city": "San Francisco",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-03-18T16:44:41Z"
+  },
+  {
+    "customer_id": "SA-CUST-0078",
+    "name": "Niamh Beaumont",
+    "email": "niamh.beaumont@example.invalid",
+    "phone": "+1-212-555-0177",
+    "city": "New York",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-04-15T00:59:47Z"
+  },
+  {
+    "customer_id": "SA-CUST-0079",
+    "name": "Kieran Gomez",
+    "email": "kieran.gomez@example.invalid",
+    "phone": "+1-619-555-0178",
+    "city": "San Diego",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-10-06T22:19:38Z"
+  },
+  {
+    "customer_id": "SA-CUST-0080",
+    "name": "Freya Voss",
+    "email": "freya.voss@example.invalid",
+    "phone": "+1-214-555-0179",
+    "city": "Dallas",
+    "state": "TX",
+    "account_type": "guest",
+    "created_at": "2026-11-05T16:04:33Z"
+  },
+  {
+    "customer_id": "SA-CUST-0081",
+    "name": "Hassan Malik",
+    "email": "hassan.malik@example.invalid",
+    "phone": "+1-512-555-0180",
+    "city": "Austin",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-09-23T06:25:20Z"
+  },
+  {
+    "customer_id": "SA-CUST-0082",
+    "name": "Maren Archer",
+    "email": "maren.archer@example.invalid",
+    "phone": "+1-305-555-0181",
+    "city": "Miami",
+    "state": "FL",
+    "account_type": "registered",
+    "created_at": "2026-02-24T08:38:38Z"
+  },
+  {
+    "customer_id": "SA-CUST-0083",
+    "name": "Andre Valencia",
+    "email": "andre.valencia@example.invalid",
+    "phone": "+1-313-555-0182",
+    "city": "Detroit",
+    "state": "MI",
+    "account_type": "registered",
+    "created_at": "2026-03-28T13:19:10Z"
+  },
+  {
+    "customer_id": "SA-CUST-0084",
+    "name": "June Rowan",
+    "email": "june.rowan@example.invalid",
+    "phone": "+1-510-555-0183",
+    "city": "Oakland",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-04-08T21:06:54Z"
+  },
+  {
+    "customer_id": "SA-CUST-0085",
+    "name": "Kenji Choi",
+    "email": "kenji.choi@example.invalid",
+    "phone": "+1-213-555-0184",
+    "city": "Los Angeles",
+    "state": "CA",
+    "account_type": "guest",
+    "created_at": "2026-11-24T00:53:06Z"
+  },
+  {
+    "customer_id": "SA-CUST-0086",
+    "name": "Ada Pena",
+    "email": "ada.pena@example.invalid",
+    "phone": "+1-612-555-0185",
+    "city": "Minneapolis",
+    "state": "MN",
+    "account_type": "registered",
+    "created_at": "2026-10-07T06:59:59Z"
+  },
+  {
+    "customer_id": "SA-CUST-0087",
+    "name": "Spencer Winslow",
+    "email": "spencer.winslow@example.invalid",
+    "phone": "+1-615-555-0186",
+    "city": "Nashville",
+    "state": "TN",
+    "account_type": "registered",
+    "created_at": "2026-09-02T11:29:11Z"
+  },
+  {
+    "customer_id": "SA-CUST-0088",
+    "name": "Talia Barlow",
+    "email": "talia.barlow@example.invalid",
+    "phone": "+1-214-555-0187",
+    "city": "Dallas",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-07-01T04:54:39Z"
+  },
+  {
+    "customer_id": "SA-CUST-0089",
+    "name": "Desmond Mendoza",
+    "email": "desmond.mendoza@example.invalid",
+    "phone": "+1-617-555-0188",
+    "city": "Boston",
+    "state": "MA",
+    "account_type": "registered",
+    "created_at": "2026-09-05T04:18:22Z"
+  },
+  {
+    "customer_id": "SA-CUST-0090",
+    "name": "Inez Levy",
+    "email": "inez.levy@example.invalid",
+    "phone": "+1-817-555-0189",
+    "city": "Fort Worth",
+    "state": "TX",
+    "account_type": "guest",
+    "created_at": "2026-11-10T17:43:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0091",
+    "name": "Gideon Sorensen",
+    "email": "gideon.sorensen@example.invalid",
+    "phone": "+1-503-555-0190",
+    "city": "Portland",
+    "state": "OR",
+    "account_type": "registered",
+    "created_at": "2026-06-29T06:30:00Z"
+  },
+  {
+    "customer_id": "SA-CUST-0092",
+    "name": "Leona Padilla",
+    "email": "leona.padilla@example.invalid",
+    "phone": "+1-404-555-0191",
+    "city": "Atlanta",
+    "state": "GA",
+    "account_type": "registered",
+    "created_at": "2026-05-12T01:59:46Z"
+  },
+  {
+    "customer_id": "SA-CUST-0093",
+    "name": "Cyrus Ashford",
+    "email": "cyrus.ashford@example.invalid",
+    "phone": "+1-704-555-0192",
+    "city": "Charlotte",
+    "state": "NC",
+    "account_type": "registered",
+    "created_at": "2026-10-14T10:08:14Z"
+  },
+  {
+    "customer_id": "SA-CUST-0094",
+    "name": "Opal Miranda",
+    "email": "opal.miranda@example.invalid",
+    "phone": "+1-916-555-0193",
+    "city": "Sacramento",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-09-09T08:25:02Z"
+  },
+  {
+    "customer_id": "SA-CUST-0095",
+    "name": "Rafael Tran",
+    "email": "rafael.tran@example.invalid",
+    "phone": "+1-817-555-0194",
+    "city": "Fort Worth",
+    "state": "TX",
+    "account_type": "guest",
+    "created_at": "2026-11-09T22:22:39Z"
+  },
+  {
+    "customer_id": "SA-CUST-0096",
+    "name": "Vera Keane",
+    "email": "vera.keane@example.invalid",
+    "phone": "+1-510-555-0195",
+    "city": "Oakland",
+    "state": "CA",
+    "account_type": "registered",
+    "created_at": "2026-10-14T10:53:54Z"
+  },
+  {
+    "customer_id": "SA-CUST-0097",
+    "name": "Alec Rubio",
+    "email": "alec.rubio@example.invalid",
+    "phone": "+1-512-555-0196",
+    "city": "Austin",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-10-17T10:48:38Z"
+  },
+  {
+    "customer_id": "SA-CUST-0098",
+    "name": "Nadine Hollis",
+    "email": "nadine.hollis@example.invalid",
+    "phone": "+1-518-555-0197",
+    "city": "Albany",
+    "state": "NY",
+    "account_type": "registered",
+    "created_at": "2026-07-08T14:54:32Z"
+  },
+  {
+    "customer_id": "SA-CUST-0099",
+    "name": "Hugo Parekh",
+    "email": "hugo.parekh@example.invalid",
+    "phone": "+1-210-555-0198",
+    "city": "San Antonio",
+    "state": "TX",
+    "account_type": "registered",
+    "created_at": "2026-08-22T22:49:40Z"
+  },
+  {
+    "customer_id": "SA-CUST-0100",
+    "name": "Elise Bisset",
+    "email": "elise.bisset@example.invalid",
+    "phone": "+1-212-555-0199",
+    "city": "New York",
+    "state": "NY",
+    "account_type": "guest",
+    "created_at": "2026-10-21T16:51:04Z"
+  }
+]
