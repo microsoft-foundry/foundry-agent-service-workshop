@@ -232,8 +232,7 @@ The target ruleset should block force pushes and branch deletion, require an
 approval from someone other than the last person to push, and require these
 seven checks: `validate`, `dependencies`, `docs`, `python`, `node`, `bicep`,
 and `shellcheck`. It should also block merges for new high or critical CodeQL
-alerts and secret-scanning findings. Once a `CODEOWNERS` file exists, require
-code-owner approval for the files it lists.
+alerts and secret-scanning findings.
 
 The repository policy requires every GitHub Action to be pinned to a full
 commit SHA. The dependency check enforces `action-pin`, but checks are not
