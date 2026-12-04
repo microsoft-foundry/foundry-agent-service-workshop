@@ -1,0 +1,25 @@
+# Settings for the Azure template scan workflow (.github/workflows/psrule.yml).
+# PSRule for Azure docs: https://azure.github.io/PSRule.Rules.Azure/
+configuration:
+  AZURE_BICEP_FILE_EXPANSION: true
+  AZURE_BICEP_FILE_EXPANSION_TIMEOUT: 60
+  # Placeholders for the parameters that azd fills in from the learner's environment.
+  AZURE_PARAMETER_DEFAULTS:
+    location: eastus2
+    environmentName: psrule
+    principalId: 00000000-0000-0000-0000-000000000000
+  # The owner token is a label the templates write into a resource tag, so it isn't
+  # a secret, even though its name contains "token".
+  AZURE_DEPLOYMENT_NONSENSITIVE_PARAMETER_NAMES:
+    - ownerToken
+    - ownerTokenOverride
+
+input:
+  pathIgnore:
+    # Scan only the entry point. PSRule follows the modules it uses.
+    - '**'
+    - '!setup-foundry/infra/main.bicep'
+
+output:
+  culture:
+    - en-US
