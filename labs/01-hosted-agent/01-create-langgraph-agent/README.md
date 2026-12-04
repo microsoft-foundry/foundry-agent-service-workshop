@@ -28,7 +28,9 @@ agent tools and knowledge.
 <!-- Keep this image in sync with website/overrides/diagrams/local-agent.html. -->
 ![Local LangGraph request flow: You chat with the assistant in your terminal without signing in to an agent endpoint. The local graph sends model requests to a Foundry deployment using an Entra token from your az login session, runs local Python tools against hardcoded sample orders when needed, and keeps conversation checkpoints in MemorySaver until the app stops.](images/local-agent-flow.svg)
 
-## Before we start
+## Before you start
+
+Complete the [Getting ready](../../00-getting-ready/) setup, then check that you have:
 
 - Python and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 - Sign in with `az login`.
