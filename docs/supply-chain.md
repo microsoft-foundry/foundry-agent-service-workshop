@@ -130,7 +130,11 @@ the first command with
   registry they set up.
 - `--ignore-scripts` stops packages from running install scripts on your machine.
 - `npm audit signatures` checks each package's registry signature, plus its
-  provenance when the package publishes one.
+  provenance when the package publishes one. If it flags one package with an
+  invalid attestation, run it again. A known bug in npm's checks
+  ([sigstore-js#1752](https://github.com/sigstore/sigstore-js/issues/1752)) can
+  flag a random package on a fresh machine, but a tampered package fails every
+  time.
 
 Dependabot also proposes npm updates for the web chat once a release is seven
 days old. Review its pull requests the same way as your own. See
