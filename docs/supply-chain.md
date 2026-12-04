@@ -232,8 +232,7 @@ The target ruleset should block force pushes and branch deletion, require an
 approval from someone other than the last person to push, and require these
 seven checks: `validate`, `dependencies`, `docs`, `python`, `node`, `bicep`,
 and `shellcheck`. It should also block merges for new high or critical CodeQL
-alerts and secret-scanning findings. Once a `CODEOWNERS` file exists, require
-code-owner approval for the files it lists.
+alerts and secret-scanning findings.
 
 The repository policy requires every GitHub Action to be pinned to a full
 commit SHA. The dependency check enforces `action-pin`, but checks are not
@@ -257,9 +256,7 @@ secret scanning and push protection before relying on them.
 - **Foundry's remote build and hashes.** Verify that the build honors
   `--require-hashes` and `--only-binary :all:` before changing hosted-agent
   requirements to use them.
-- **Allowed actions.** Review the repository's effective GitHub Actions policy
-  and restrict it to the actions the project needs where supported.
 - **Release readiness.** Confirm the root `LICENSE` covers the project and its
-  assets; add a `SECURITY.md` file, any required third-party notices, and a
+  assets. Add any required third-party notices and a
   release tag for each delivery. Verify provenance and usage rights for
   generated illustrations, category images, screenshots, and other assets.
