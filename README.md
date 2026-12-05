@@ -137,5 +137,24 @@ website/         Source for the workshop's documentation site
 
 ## Contributing
 
-To preview the documentation site locally, follow the
-[site instructions](website/README.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and review instructions.
+To preview the documentation site locally, follow the [site instructions](website/README.md).
+
+## Code of conduct
+
+This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
+See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for more information.
+
+## Security
+
+Please do not report security vulnerabilities through public GitHub issues.
+See [SECURITY.md](SECURITY.md) for reporting instructions.
+
+## Trademarks
+
+This project may contain trademarks or logos for projects, products, or services.
+Authorized use of Microsoft trademarks or logos is subject to and must follow
+[Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
+Use of Microsoft trademarks or logos in modified versions of this project must not
+cause confusion or imply Microsoft sponsorship. Any use of third-party trademarks
+or logos is subject to those third parties' policies.
