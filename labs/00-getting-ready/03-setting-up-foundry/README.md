@@ -479,7 +479,7 @@ it to the repository.
 
 Setup can't give roles to the hosted agent's own identity, because that identity
 doesn't exist until you deploy. Later labs have you add those roles.
-[Security in this workshop](../../05-basic-security-and-governance/01-security-in-this-workshop/#the-roles-youll-need)
+[Security in this workshop](../../05-security-and-governance/01-security-in-this-workshop/#the-roles-youll-need)
 lists every role and who sets it up.
 
 If you don't have permission to assign roles, turn off automatic grants before

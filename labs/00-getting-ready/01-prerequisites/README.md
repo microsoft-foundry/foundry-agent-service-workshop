@@ -89,7 +89,7 @@ the inventory registration and services, which the
 the [web chat lesson](../../06-user-interface/) needs.
 
 Later steps add a few more roles, and setup assigns most of them.
-[Security in this workshop](../../05-basic-security-and-governance/01-security-in-this-workshop/#the-roles-youll-need)
+[Security in this workshop](../../05-security-and-governance/01-security-in-this-workshop/#the-roles-youll-need)
 lists every role and who sets it up.
 
 ## Check your local tools

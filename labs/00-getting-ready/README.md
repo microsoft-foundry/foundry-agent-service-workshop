@@ -78,7 +78,7 @@ time after your agent is deployed. Clean up is optional.
 | [Tracing and evaluations](../02-observability-and-evals/) | See what the assistant did and test how well it answers |
 | [Tools and knowledge](../03-tools-toolbox/) | Look up order details and return rules instead of guessing |
 | [Memory](../04-memory/) | Remember useful details so the customer doesn't have to repeat them |
-| [Security and governance](../05-basic-security-and-governance/) | See the security you got by following each lab's practices |
+| [Security and governance](../05-security-and-governance/) | See the security you got by following each lab's practices |
 | [Web chat](../06-user-interface/) | Give the customer a web page where they can chat with the assistant |
 | [Latency diagnostics](../07-latency/) | Measure the memory-enabled agent's sessions, prompts, snapshots, and slow requests |
 | [Clean up](../08-clean-up/) | Optional: remove your agent and its access when you're done |

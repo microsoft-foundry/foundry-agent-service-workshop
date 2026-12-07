@@ -3,10 +3,11 @@
 The Lab 06 local web chat uses the delegated-token flow shown below. Other arrows
 describe intended relationships, not connected or verified components.
 
-The core workshop uses web chat with required observability/evals and basic
-security. Teams, advanced governance (including AI Gateway and fine-grained MCP
-denial), and infrastructure-as-code exercises are optional extensions. The diagram
-shows the broader solution, not prerequisites for completing the core labs.
+The core workshop uses web chat with required observability/evals and security
+best practices. Teams, advanced governance (including AI Gateway and
+fine-grained MCP denial), and infrastructure-as-code exercises are optional
+extensions. The diagram shows the broader solution, not prerequisites for
+completing the core labs.
 
 ```mermaid
 flowchart TD
@@ -64,7 +65,7 @@ diagram does not assert a deployment topology or automatic compatibility.
   financial action is authorized by this architecture.
 
 For how the labs handle identity, roles, and security risks, see
-[Security in this workshop](../labs/05-basic-security-and-governance/01-security-in-this-workshop/)
+[Security in this workshop](../labs/05-security-and-governance/01-security-in-this-workshop/)
 and the more detailed [security reference](security.md).
 
 ## References

@@ -36,7 +36,7 @@ The workshop follows a few simple rules:
 | [02 Observability and evaluation](../../02-observability-and-evals/) | Traces go to your own Application Insights, sent with Entra ID instead of a key. You give the agent's identity one role so it can send them, and reading traces takes a separate role. Evaluations run with your sign-in. | Traces can hold what customers type, so only the right people should read them. |
 | [03 Tools and integrations](../../03-tools-toolbox/) | The agent reads the policy documents with its own identity, which you give a read-only role. It checks stock through an inventory server that only lets in callers with its Inventory.Read role, and through an outdoor catalog API that checks a shared key. The toolbox lesson reaches the same tools through the project's connections, and asks the customer before each web search, because the search leaves Azure. | Tools are where an agent takes action or sends data out. Read-only tools and approvals keep that risk small. |
 | [04 Memory](../../04-memory/) | Each shopper's memories live in their own space, picked from the signed-in user, never from what someone types. The agent gets Foundry User on the project. New stores use 30-day default retention, and Lab 08 shows you how to delete your own memories. | One customer should never see another customer's preferences or past conversations. |
-| [05 Basic security and governance](../) | You review this page: the identities, roles, and risks from every lab so far. | Security came from following each lab's practices, not from extra code. |
+| [05 Security and governance](../) | You review this page: the identities, roles, and risks from every lab so far. | Security came from following each lab's practices, not from extra code. |
 | [06 Web chat experience](../../06-user-interface/) | You sign in to a local web chat with your Entra account. It passes your own token to the agent, so the app needs no secret and no identity of its own. It shows the agent's replies as plain text. When you rate an answer, the app saves your review to its trace as you. | A web app is where real customers would first meet the agent. They'd need their own sign-in, and a narrower role than yours. |
 | [07 Hosted Agent latency deep dive](../../07-latency/) | The test runner signs in with Entra ID and deletes every session it creates. Its result files leave out answer text. Foundry still keeps each request in your conversation history for 60 days, and other users can't read it. The runs also add to your memories. | Leftover sessions and results can hold data you didn't mean to keep. |
 | [08 Clean up](../../08-clean-up/) | Removes the agent identity's roles and deletes your own memories. Then it deletes the agent and all its versions. It never touches shared resources. | Old agent versions stay callable, and their identity keeps its access, until someone deletes them. |
@@ -155,7 +155,7 @@ The [security reference](../../../docs/security.md) is written for reviewers and
 administrators. It has the full identity flow, every role with its scope, a threat
 model mapped to OWASP, and commands to check your own setup.
 
-[Back to Basic security and governance](../)
+[Back to Security and governance](../)
 
 <details>
 <summary>Optional: Do this lab with a coding agent</summary>

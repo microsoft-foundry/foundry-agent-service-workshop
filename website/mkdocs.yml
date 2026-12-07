@@ -67,9 +67,9 @@ nav:
           - Toolbox: labs/03-tools-toolbox/04-toolbox/index.md
       - Memory:
           - Memory: labs/04-memory/index.md
-      - Basic security and governance:
-          - Basic security and governance: labs/05-basic-security-and-governance/index.md
-          - Security in this workshop: labs/05-basic-security-and-governance/01-security-in-this-workshop/index.md
+      - Security and governance:
+          - Security and governance: labs/05-security-and-governance/index.md
+          - Security in this workshop: labs/05-security-and-governance/01-security-in-this-workshop/index.md
       - Web chat experience:
           - Web chat experience: labs/06-user-interface/index.md
       - Hosted Agent latency:

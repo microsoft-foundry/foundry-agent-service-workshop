@@ -215,11 +215,11 @@ LESSON_DIAGRAMS = {
     "labs/03-tools-toolbox/03-web-api/README.md": ("web-api.html", "web-api-flow.svg"),
     "labs/03-tools-toolbox/04-toolbox/README.md": ("toolbox.html", "toolbox-flow.svg"),
     "labs/04-memory/README.md": ("memory.html", "memory-flow.svg"),
-    "labs/05-basic-security-and-governance/README.md": (
+    "labs/05-security-and-governance/README.md": (
         "security-overview.html",
         "security-overview.svg",
     ),
-    "labs/05-basic-security-and-governance/01-security-in-this-workshop/README.md": (
+    "labs/05-security-and-governance/01-security-in-this-workshop/README.md": (
         "identity-flow.html",
         "identity-flow.svg",
     ),

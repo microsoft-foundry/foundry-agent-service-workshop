@@ -3,7 +3,7 @@
 This is the detailed security reference for the refund shopping assistant. It's
 written for reviewers, administrators, and lab owners. If you're working through the
 labs, start with
-[Security in this workshop](../labs/05-basic-security-and-governance/01-security-in-this-workshop/)
+[Security in this workshop](../labs/05-security-and-governance/01-security-in-this-workshop/)
 instead.
 
 This page shows how each identity moves through the solution and which role each one
@@ -447,7 +447,7 @@ The [threat model](#threat-model) shows which threats each one addresses.
 
 ## Threat model
 
-This threat model covers the basic threats to the refund assistant. It follows
+This threat model covers the main threats to the refund assistant. It follows
 Microsoft's
 [guidance for threat modeling AI systems](https://learn.microsoft.com/security/engineering/threat-modeling-aiml)
 and groups the threats by the

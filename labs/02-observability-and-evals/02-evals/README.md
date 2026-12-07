@@ -47,7 +47,7 @@ find responses worth reviewing, not as proof that the answer is right.
 
 These evaluators measure quality, not safety. They won't tell you whether the
 assistant resists a prompt injection or refuses to share another customer's
-order. [Lab 05](../../05-basic-security-and-governance/01-security-in-this-workshop/)
+order. [Lab 05](../../05-security-and-governance/01-security-in-this-workshop/)
 points to
 [risk and safety evaluators](https://learn.microsoft.com/azure/foundry/concepts/evaluation-evaluators/risk-safety-evaluators)
 for that. You can also add a few adversarial questions to your own dataset.

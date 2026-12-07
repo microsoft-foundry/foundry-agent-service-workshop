@@ -1,4 +1,4 @@
-# Lab 05 - Basic security and governance
+# Lab 05 - Security and governance
 
 **Prerequisite:** [Lab 04](../04-memory/).
 

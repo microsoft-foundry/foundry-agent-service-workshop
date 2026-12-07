@@ -39,8 +39,8 @@ LESSON_ROUTES = [
     "labs/03-tools-toolbox/03-web-api/",
     "labs/03-tools-toolbox/04-toolbox/",
     "labs/04-memory/",
-    "labs/05-basic-security-and-governance/",
-    "labs/05-basic-security-and-governance/01-security-in-this-workshop/",
+    "labs/05-security-and-governance/",
+    "labs/05-security-and-governance/01-security-in-this-workshop/",
     "labs/06-user-interface/",
     "labs/07-latency/",
     "labs/08-clean-up/",
@@ -352,7 +352,7 @@ class PreviewAcceptance(unittest.TestCase):
                 PREFIX + "labs/02-observability-and-evals/",
                 PREFIX + "labs/03-tools-toolbox/",
                 PREFIX + "labs/04-memory/",
-                PREFIX + "labs/05-basic-security-and-governance/",
+                PREFIX + "labs/05-security-and-governance/",
                 PREFIX + "labs/06-user-interface/",
                 PREFIX + "labs/07-latency/",
                 PREFIX + "labs/08-clean-up/",
@@ -887,12 +887,12 @@ class PreviewAcceptance(unittest.TestCase):
         dialog = self.page.get_by_role("dialog", name="Workshop navigation")
         learning = dialog.get_by_role("navigation", name="Learning path")
         expect(learning.get_by_text("Optional extensions", exact=True)).to_have_count(0)
-        learning.locator("summary").filter(has_text="Basic security and governance").click()
+        learning.locator("summary").filter(has_text="Security and governance").click()
         learning.get_by_role("link", name="Security in this workshop", exact=True).click()
         expect(dialog).not_to_be_visible()
         self.assertEqual(
             self.page.url,
-            self.base + "labs/05-basic-security-and-governance/01-security-in-this-workshop/",
+            self.base + "labs/05-security-and-governance/01-security-in-this-workshop/",
         )
         expect(self.page.get_by_role("heading", level=1)).to_have_text("Security in this workshop")
         expect(self.page.locator(".page-eyebrow")).to_contain_text("Core subtopic")
@@ -1270,7 +1270,7 @@ class PreviewAcceptance(unittest.TestCase):
     def test_new_diagrams_fit_their_cards_and_adapt_to_dark_mode(self):
         for route in (
             "labs/02-observability-and-evals/",
-            "labs/05-basic-security-and-governance/",
+            "labs/05-security-and-governance/",
             "labs/06-user-interface/",
             "labs/07-latency/",
         ):
@@ -1395,7 +1395,7 @@ class PreviewAcceptance(unittest.TestCase):
             ("Observability and evaluation", "labs/02-observability-and-evals/"),
             ("Tools and integrations", "labs/03-tools-toolbox/"),
             ("Memory", "labs/04-memory/"),
-            ("Basic security and governance", "labs/05-basic-security-and-governance/"),
+            ("Security and governance", "labs/05-security-and-governance/"),
             ("Web chat experience", "labs/06-user-interface/"),
         ]
         for title, route in labs:
@@ -1874,7 +1874,7 @@ class PreviewAcceptance(unittest.TestCase):
             *ROUTES,
             "labs/02-observability-and-evals/",
             "labs/01-hosted-agent/01-create-langgraph-agent/",
-            "labs/05-basic-security-and-governance/01-security-in-this-workshop/",
+            "labs/05-security-and-governance/01-security-in-this-workshop/",
             "labs/02-observability-and-evals/01-observability/",
             "labs/02-observability-and-evals/02-evals/",
         ]
