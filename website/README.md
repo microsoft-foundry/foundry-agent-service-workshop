@@ -40,7 +40,7 @@ available in your terminal; it does not run a separate service or require Azure
 credentials. Without activation, use
 `uv run --project website --no-sync mkdocs serve` from the repository root.
 
-The lockfile pins the tested toolchain, including `mkdocs-shadcn==0.10.7`.
+The lockfile pins the tested toolchain, including `mkdocs-shadcn==0.13.0`.
 Package proxies are build-time only. All browser resources are served
 locally; there is no CDN or analytics dependency.
 

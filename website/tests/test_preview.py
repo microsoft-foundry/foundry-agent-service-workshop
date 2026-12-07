@@ -1423,7 +1423,15 @@ class PreviewAcceptance(unittest.TestCase):
         expect(current.get_by_role("link", name="Your first hosted agent")).not_to_be_visible()
         current.get_by_text("Core labs", exact=True).click()
         outline = self.page.locator("#toc")
-        outline.get_by_role("link", name="Next steps", exact=True).click()
+        self.page.locator("#meet-your-shopping-assistant").evaluate(
+            "(heading) => heading.scrollIntoView({block: 'start'})"
+        )
+        expect(outline.get_by_role("link", name="Meet your shopping assistant")).to_have_attribute(
+            "data-active", "true"
+        )
+        next_steps = outline.get_by_role("link", name="Next steps", exact=True)
+        next_steps.click()
+        expect(next_steps).to_have_attribute("data-active", "true")
         self.assertTrue(self.page.url.endswith("#next-steps"))
         pager = self.page.get_by_role("navigation", name="Previous and next lessons")
         pager.get_by_role("link", name="Next").click()
