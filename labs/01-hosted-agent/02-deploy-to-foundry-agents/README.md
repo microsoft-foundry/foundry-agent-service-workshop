@@ -49,7 +49,7 @@ project. The rest of the workshop picks up the other questions: tracing and
 evaluations in [Lab 02](../../02-observability-and-evals/), shared tools in
 [Lab 03](../../03-tools-toolbox/), memory in
 [Lab 04](../../04-memory/), and security and governance in
-[Lab 05](../../05-basic-security-and-governance/).
+[Lab 05](../../05-security-and-governance/).
 
 ## Architecture
 

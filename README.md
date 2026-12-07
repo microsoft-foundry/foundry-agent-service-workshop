@@ -27,7 +27,7 @@ pieces, so you can keep the framework you already use and focus on the agent.
 | **Observability and evals** | Tracing, evaluations, and insights show how answers change and where time goes. | Stitching together a telemetry stack | [02](labs/02-observability-and-evals/) |
 | **Tools** | A Toolbox puts APIs, MCP servers, and search indexes behind one governed endpoint. | Per-tool sign-in plumbing | [03](labs/03-tools-toolbox/) |
 | **Memory** | Foundry Memory remembers what matters about each customer and recalls it next time. | Designing a memory pipeline | [04](labs/04-memory/) |
-| **Identity** | The agent gets its own Microsoft Entra identity, and Foundry checks every caller's access. | Keys in your code | [05](labs/05-basic-security-and-governance/) |
+| **Identity** | The agent gets its own Microsoft Entra identity, and Foundry checks every caller's access. | Keys in your code | [05](labs/05-security-and-governance/) |
 
 You keep your agent code. Foundry takes care of what surrounds it.
 
@@ -111,7 +111,7 @@ Observability and evaluations are required from Lab 02 onward.
 | [02 · Observability and evals](labs/02-observability-and-evals/) | Add tracing, an evaluation baseline, and agent insights |
 | [03 · Tools and integrations](labs/03-tools-toolbox/) | Connect Foundry IQ, an MCP server, an existing API, and a Toolbox |
 | [04 · Memory](labs/04-memory/) | Remember customers across conversations with Foundry Memory |
-| [05 · Basic security and governance](labs/05-basic-security-and-governance/) | Review the security you get by following each lab's best practices |
+| [05 · Security and governance](labs/05-security-and-governance/) | Review the security you get by following each lab's best practices |
 | [06 · Web chat experience](labs/06-user-interface/) | Bring the assistant into a customer-facing web chat |
 | [07 · Latency diagnostics](labs/07-latency/) | Diagnose slow requests in the memory-enabled assistant |
 | [08 · Clean up](labs/08-clean-up/) | Optional: remove your agent, its access, and its memories |
@@ -129,7 +129,7 @@ website/         Source for the workshop's documentation site
 ## Learn more
 
 - [Architecture](docs/architecture.md): how the pieces fit together
-- [Security in this workshop](labs/05-basic-security-and-governance/01-security-in-this-workshop/)
+- [Security in this workshop](labs/05-security-and-governance/01-security-in-this-workshop/)
   and the [security reference](docs/security.md) for identity flow, roles, and
   threat model
 - [Sample datasets](data/synthetic/README.md)

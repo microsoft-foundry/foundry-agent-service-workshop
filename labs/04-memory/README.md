@@ -512,7 +512,7 @@ a new version of the same agent.
 - [Use Foundry Memory with LangChain and LangGraph](https://learn.microsoft.com/azure/foundry/how-to/develop/langchain-memory)
 - [LangChain middleware](https://docs.langchain.com/oss/python/langchain/middleware)
 
-[Next: Lab 05 - Basic security and governance](../05-basic-security-and-governance/)
+[Next: Lab 05 - Security and governance](../05-security-and-governance/)
 
 <details>
 <summary>Optional: Do this lab with a coding agent</summary>

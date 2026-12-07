@@ -61,7 +61,7 @@ class PublishingContract(unittest.TestCase):
             "labs/00-getting-ready/03-setting-up-foundry/",
             "labs/01-hosted-agent/",
             "labs/03-tools-toolbox/01-foundry-iq/",
-            "labs/05-basic-security-and-governance/01-security-in-this-workshop/",
+            "labs/05-security-and-governance/01-security-in-this-workshop/",
         ):
             content = (output / route / "index.html").read_text()
             self.assertNotIn("Draft for review", content)

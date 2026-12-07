@@ -13,7 +13,7 @@ SMOKE_ROUTES = (
     "labs/00-getting-ready/",
     "labs/01-hosted-agent/",
     "labs/03-tools-toolbox/01-foundry-iq/",
-    "labs/05-basic-security-and-governance/01-security-in-this-workshop/",
+    "labs/05-security-and-governance/01-security-in-this-workshop/",
     "labs/02-observability-and-evals/01-observability/",
     "labs/02-observability-and-evals/02-evals/",
     "labs/04-memory/",
