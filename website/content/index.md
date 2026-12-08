@@ -5,8 +5,6 @@ heading: Bringing your agent<br><span>to production</span>
 intro: "Get started with Microsoft Foundry Agent Service by taking a LangGraph application from your laptop to a hosted endpoint, then building out the tools, checks, and user experience around it."
 ---
 
-# Bring your agent to production
-
 <section class="landing-section production-gap" id="production-gap" markdown="1">
 
 ## From prototype to production, without the plumbing

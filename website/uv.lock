@@ -49,7 +49,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "mkdocs", specifier = "==1.6.1" },
-    { name = "mkdocs-shadcn", specifier = "==0.10.7" },
+    { name = "mkdocs-shadcn", specifier = "==0.13.0" },
     { name = "pygments", specifier = "==2.21.0" },
     { name = "pymdown-extensions", specifier = "==11.0.1" },
 ]
@@ -371,7 +371,7 @@ wheels = [
 
 [[package]]
 name = "mkdocs-shadcn"
-version = "0.10.7"
+version = "0.13.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bottle" },
@@ -379,9 +379,9 @@ dependencies = [
     { name = "mkdocs" },
     { name = "pymdown-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/24/ea/bb98b0ed4c19effb9d0cb1f6c7a91a02d4c5fed2636e3a86e6cddd2de281/mkdocs_shadcn-0.10.7.tar.gz", hash = "sha256:fffff1fbab02413b4f3f7e9aa4cc3d1d6a59fa41ea80c6e2c86848e1a18e4f87", size = 3462274, upload-time = "2026-05-20T12:50:18.747Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d5/2f/702cf0a53c34251998925ed6f895ea692615cac06ccef9c6857c31de0c4d/mkdocs_shadcn-0.13.0.tar.gz", hash = "sha256:875c206a90d70a8f0ba2e2afe5b38495b896961aaaa03e98838f76e11a1f93f1", size = 3539237, upload-time = "2026-11-17T15:27:34.855Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ff/91/06c0fce1cf6b33ffe76dee3cedfe05c2022cd40d5dc76b52c923566883a2/mkdocs_shadcn-0.10.7-py3-none-any.whl", hash = "sha256:1a2f678d9e964b8fbfdc98efed23b1433c943767c16ba26466cb5182ebef62ee", size = 1785917, upload-time = "2026-05-20T12:50:17.033Z" },
+    { url = "https://files.pythonhosted.org/packages/50/80/762a23b570745a2f840ce284db441498b1f9dd99354e185859666fd267a8/mkdocs_shadcn-0.13.0-py3-none-any.whl", hash = "sha256:8455cd2ec37dc46093e786396f95498951a90af5800a98f3f867103509518a0f", size = 1798971, upload-time = "2026-11-17T15:27:32.851Z" },
 ]
 
 [[package]]
