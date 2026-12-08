@@ -1651,7 +1651,7 @@ class PreviewAcceptance(unittest.TestCase):
         challenges = self.page.locator("#production-gap .challenge-grid > li")
         self.assertEqual(
             challenges.locator("h3").all_inner_texts(),
-            ["Hosting", "Sessions", "Memory", "Identity", "Tools", "Evaluation"],
+            ["Hosting", "Sessions", "Memory", "Security and governance", "Tools", "Evaluation"],
         )
         expect(challenges.first).to_contain_text("No cluster to provision or manage")
         for index in range(challenges.count()):
