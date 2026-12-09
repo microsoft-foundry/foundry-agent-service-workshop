@@ -2509,8 +2509,11 @@ class InventoryMcpAccessTests(unittest.TestCase):
         output = io.StringIO()
         with mock.patch.object(
             hooks, "setting", side_effect=lambda name, fallback=None: settings.get(name, fallback)
-        ), mock.patch.object(hooks, "current_principal_id", return_value=PRINCIPAL_ID), \
-                mock.patch.object(hooks, "az_rest", side_effect=az_rest) as rest, \
+        ), mock.patch.object(
+            hooks,
+            "resolve_learner_identity",
+            return_value=shared.LearnerIdentity(principal_id=PRINCIPAL_ID, source="env"),
+        ), mock.patch.object(hooks, "az_rest", side_effect=az_rest) as rest, \
                 mock.patch.object(hooks.time, "sleep"), contextlib.redirect_stdout(output):
             hooks.grant_inventory_mcp_access()
         return output.getvalue(), rest
@@ -2949,7 +2952,14 @@ class ChatModelSyncLifecycleTests(unittest.TestCase):
             ),
             mock.patch.object(hooks, "set_settings", side_effect=save_settings),
             mock.patch.object(hooks, "current_subscription", return_value=SUBSCRIPTION),
-            mock.patch.object(hooks, "current_principal_id", return_value=PRINCIPAL_ID),
+            mock.patch.object(
+                hooks,
+                "resolve_learner_identity",
+                return_value=shared.LearnerIdentity(
+                    principal_id=PRINCIPAL_ID, source="env"
+                ),
+            ),
+            mock.patch.object(hooks, "check_az_azd_account_match", return_value=None),
             mock.patch.object(hooks, "subscription_name", return_value="Workshop Test"),
             mock.patch.object(
                 hooks, "az_json",
@@ -3459,3 +3469,234 @@ class ChatModelSyncTests(unittest.TestCase):
             ):
                 with self.assertRaises(RuntimeError):
                     hooks.update_root_model_setting("old", "new", repo)
+
+
+def _fake_jwt(claims: dict, signature: str = "FAKE-TOKEN-SIG-SENTINEL") -> str:
+    import base64
+
+    def b64(obj: dict) -> str:
+        raw = json.dumps(obj, separators=(",", ":")).encode("utf-8")
+        return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+    return f"{b64({'alg': 'RS256', 'typ': 'JWT'})}.{b64(claims)}.{signature}"
+
+
+class LearnerIdentityResolutionTests(unittest.TestCase):
+    def _completed(self, returncode: int = 0, stdout: str = "", stderr: str = ""):
+        return subprocess.CompletedProcess(
+            args=["az"], returncode=returncode, stdout=stdout, stderr=stderr
+        )
+
+    def test_graph_blocked_falls_back_to_arm_token_without_printing_token(self):
+        token = _fake_jwt({"oid": PRINCIPAL_ID, "upn": "learner@contoso.example"})
+
+        def run_side_effect(cmd, **kwargs):
+            if cmd[1:3] == ["account", "get-access-token"]:
+                return self._completed(0, json.dumps({"accessToken": token}))
+            if cmd[1:4] == ["ad", "signed-in-user", "show"]:
+                return self._completed(
+                    1,
+                    stderr="AADSTS530084: Token Protection required for Microsoft Graph",
+                )
+            return self._completed(1)
+
+        output = io.StringIO()
+        env = {k: v for k, v in os.environ.items() if k != "AZURE_PRINCIPAL_ID"}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(
+            shared.subprocess, "run", side_effect=run_side_effect
+        ), contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            identity = shared.resolve_learner_identity(subscription=SUBSCRIPTION)
+
+        self.assertTrue(identity.ok)
+        self.assertEqual(identity.principal_id, PRINCIPAL_ID)
+        self.assertEqual(identity.source, "arm-token")
+        self.assertIsNone(identity.failure_category)
+        self.assertNotIn(token, output.getvalue())
+        self.assertNotIn("FAKE-TOKEN-SIG-SENTINEL", output.getvalue())
+
+    def test_preprovision_prints_distinct_sanitized_messages_per_failure_category(self):
+        cases = [
+            (
+                shared.IDENTITY_NOT_SIGNED_IN,
+                "Run az login and azd auth login",
+                "user@private.example",
+            ),
+            (
+                shared.IDENTITY_DIRECTORY_LOOKUP_BLOCKED,
+                "Microsoft Graph directory lookup was blocked",
+                "AADSTS530084",
+            ),
+            (
+                shared.IDENTITY_SERVICE_PRINCIPAL,
+                "service principal",
+                "sp-secret-tenant",
+            ),
+            (
+                shared.IDENTITY_INVALID_PRINCIPAL_ID,
+                "not a valid GUID",
+                "raw-cli-output",
+            ),
+            (
+                shared.IDENTITY_ACCOUNT_MISMATCH,
+                "different accounts",
+                "other@private.example",
+            ),
+        ]
+        seen_messages = set()
+        for category, expected_phrase, sensitive_marker in cases:
+            with self.subTest(category=category):
+                output = io.StringIO()
+                env = {
+                    "AZURE_ENV_NAME": "workshop-test",
+                    "AZURE_SUBSCRIPTION_ID": SUBSCRIPTION,
+                    "AZURE_LOCATION": "swedencentral",
+                }
+                if category == shared.IDENTITY_ACCOUNT_MISMATCH:
+                    identity = shared.LearnerIdentity(
+                        principal_id=PRINCIPAL_ID, source="arm-token"
+                    )
+                    mismatch = category
+                else:
+                    identity = shared.LearnerIdentity(failure_category=category)
+                    mismatch = None
+                with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(
+                    hooks, "setting", side_effect=lambda name, default=None: default
+                ), mock.patch.object(
+                    hooks, "current_subscription", return_value=SUBSCRIPTION
+                ), mock.patch.object(
+                    hooks, "resolve_learner_identity", return_value=identity
+                ), mock.patch.object(
+                    hooks, "check_az_azd_account_match", return_value=mismatch
+                ), contextlib.redirect_stdout(output):
+                    rc = hooks.preprovision()
+                text = output.getvalue().strip()
+                self.assertEqual(rc, 1)
+                self.assertIn(expected_phrase, text)
+                self.assertNotIn(sensitive_marker, text)
+                seen_messages.add(text)
+
+        # Subscription resolution failure is also distinct from sign-in failures.
+        sub_output = io.StringIO()
+        with mock.patch.dict(
+            os.environ, {"AZURE_ENV_NAME": "workshop-test"}, clear=True
+        ), mock.patch.object(
+            hooks, "setting", side_effect=lambda name, default=None: default
+        ), mock.patch.object(
+            hooks, "current_subscription", return_value=None
+        ), mock.patch.object(
+            hooks,
+            "diagnose_subscription_failure",
+            return_value=shared.IDENTITY_SUBSCRIPTION_NOT_RESOLVED,
+        ), contextlib.redirect_stdout(sub_output):
+            rc = hooks.preprovision()
+        sub_text = sub_output.getvalue().strip()
+        self.assertEqual(rc, 1)
+        self.assertIn("subscription", sub_text.lower())
+        seen_messages.add(sub_text)
+        self.assertEqual(len(seen_messages), len(cases) + 1)
+
+    def test_preprovision_detects_mismatched_az_and_azd_accounts_without_leaking_tokens(
+        self,
+    ):
+        az_token = _fake_jwt(
+            {"oid": PRINCIPAL_ID, "upn": "alice@contoso.example"},
+            signature="AZ-TOKEN-SENTINEL",
+        )
+        azd_token = _fake_jwt(
+            {
+                "oid": "00000000-0000-0000-0000-000000000099",
+                "upn": "bob@contoso.example",
+            },
+            signature="AZD-TOKEN-SENTINEL",
+        )
+
+        def run_side_effect(cmd, **kwargs):
+            if cmd[1:3] == ["account", "get-access-token"]:
+                return self._completed(0, json.dumps({"accessToken": az_token}))
+            if cmd[1:3] == ["auth", "token"]:
+                return self._completed(0, json.dumps({"token": azd_token}))
+            return self._completed(1)
+
+        output = io.StringIO()
+        env = {
+            "AZURE_ENV_NAME": "workshop-test",
+            "AZURE_SUBSCRIPTION_ID": SUBSCRIPTION,
+            "AZURE_LOCATION": "swedencentral",
+        }
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(
+            hooks, "setting", side_effect=lambda name, default=None: default
+        ), mock.patch.object(
+            hooks, "current_subscription", return_value=SUBSCRIPTION
+        ), mock.patch.object(
+            shared.subprocess, "run", side_effect=run_side_effect
+        ), contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            rc = hooks.preprovision()
+
+        text = output.getvalue()
+        self.assertEqual(rc, 1)
+        self.assertIn("different accounts", text)
+        self.assertNotIn(az_token, text)
+        self.assertNotIn(azd_token, text)
+        self.assertNotIn("AZ-TOKEN-SENTINEL", text)
+        self.assertNotIn("AZD-TOKEN-SENTINEL", text)
+        self.assertNotIn("alice@contoso.example", text)
+        self.assertNotIn("bob@contoso.example", text)
+
+    def test_directory_blocked_error_is_sanitized(self):
+        raw_stderr = (
+            "ERROR: AADSTS530084: Token Protection required for user "
+            "alice@contoso.example in tenant 11111111-2222-3333-4444-555555555555"
+        )
+
+        def run_side_effect(cmd, **kwargs):
+            if cmd[1:3] == ["account", "get-access-token"]:
+                return self._completed(1, stderr="")
+            if cmd[1:4] == ["ad", "signed-in-user", "show"]:
+                return self._completed(1, stderr=raw_stderr)
+            return self._completed(1)
+
+        env = {k: v for k, v in os.environ.items() if k != "AZURE_PRINCIPAL_ID"}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(
+            shared.subprocess, "run", side_effect=run_side_effect
+        ):
+            identity = shared.resolve_learner_identity(subscription=SUBSCRIPTION)
+
+        self.assertFalse(identity.ok)
+        self.assertEqual(
+            identity.failure_category, shared.IDENTITY_DIRECTORY_LOOKUP_BLOCKED
+        )
+        msg = shared.identity_failure_message(identity.failure_category)
+        self.assertIn("Microsoft Graph directory lookup was blocked", msg)
+        self.assertNotIn("alice@contoso.example", msg)
+        self.assertNotIn("11111111-2222-3333-4444-555555555555", msg)
+
+    def test_service_principal_token_is_rejected(self):
+        sp_token = _fake_jwt(
+            {"oid": PRINCIPAL_ID, "idtyp": "app"},
+            signature="SP-TOKEN-SENTINEL",
+        )
+
+        def run_side_effect(cmd, **kwargs):
+            if cmd[1:3] == ["account", "get-access-token"]:
+                return self._completed(0, json.dumps({"accessToken": sp_token}))
+            return self._completed(1)
+
+        env = {k: v for k, v in os.environ.items() if k != "AZURE_PRINCIPAL_ID"}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(
+            shared.subprocess, "run", side_effect=run_side_effect
+        ):
+            identity = shared.resolve_learner_identity(subscription=SUBSCRIPTION)
+
+        self.assertFalse(identity.ok)
+        self.assertEqual(identity.failure_category, shared.IDENTITY_SERVICE_PRINCIPAL)
+
+    def test_invalid_azure_principal_id_is_rejected(self):
+        with mock.patch.dict(
+            os.environ, {"AZURE_PRINCIPAL_ID": "not-a-guid"}, clear=False
+        ):
+            identity = shared.resolve_learner_identity(subscription=SUBSCRIPTION)
+
+        self.assertFalse(identity.ok)
+        self.assertEqual(
+            identity.failure_category, shared.IDENTITY_INVALID_PRINCIPAL_ID
+        )

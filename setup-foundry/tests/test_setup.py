@@ -2675,5 +2675,134 @@ class SetupCommandTests(unittest.TestCase):
         self.assertNotIn("https://private-value.example", first.stdout + second.stdout)
 
 
+class SetupIdentityResolutionTests(unittest.TestCase):
+    def _load_setup(self):
+        import importlib.util
+
+        sys.path.insert(0, str(SETUP.parent))
+        spec = importlib.util.spec_from_file_location("workshop_setup_test", SETUP)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_setup_respects_azure_principal_id_without_graph_call(self):
+        import argparse
+        import contextlib
+        import io
+        from unittest import mock
+
+        setup = self._load_setup()
+        learner_id = "00000000-0000-0000-0000-000000000042"
+        args = argparse.Namespace(
+            subscription="00000000-0000-0000-0000-000000000001",
+            resource_group="rg-workshop-test",
+            account="workshop-test-account",
+            project="workshop-test-project",
+        )
+        output = io.StringIO()
+        with mock.patch.dict(
+            os.environ, {"AZURE_PRINCIPAL_ID": learner_id}, clear=False
+        ), mock.patch.object(
+            setup, "ensure_role_assignment", return_value=True
+        ) as ensure_role, mock.patch(
+            "setup_foundry.shared.subprocess.run",
+            side_effect=AssertionError("CLI should not be called when AZURE_PRINCIPAL_ID is valid"),
+        ), contextlib.redirect_stdout(output):
+            ready = setup.verify_agent_deployment_access(
+                args, {}, Path("unused-state.json"), "run-1"
+            )
+
+        self.assertTrue(ready)
+        ensure_role.assert_called_once()
+        self.assertEqual(ensure_role.call_args.args[1], learner_id)
+        self.assertIn("Agent deployment access: ready", output.getvalue())
+
+    def test_setup_uses_arm_token_when_graph_lookup_is_blocked(self):
+        import argparse
+        import base64
+        import contextlib
+        import io
+        from unittest import mock
+
+        setup = self._load_setup()
+        learner_id = "00000000-0000-0000-0000-000000000043"
+        header = (
+            base64.urlsafe_b64encode(b'{"alg":"RS256","typ":"JWT"}')
+            .decode("ascii")
+            .rstrip("=")
+        )
+        payload = (
+            base64.urlsafe_b64encode(
+                json.dumps({"oid": learner_id}).encode("utf-8")
+            )
+            .decode("ascii")
+            .rstrip("=")
+        )
+        fake_token = f"{header}.{payload}.SETUP-TOKEN-SENTINEL"
+
+        def run_side_effect(cmd, **kwargs):
+            if cmd[1:3] == ["account", "get-access-token"]:
+                return subprocess.CompletedProcess(
+                    cmd, 0, stdout=json.dumps({"accessToken": fake_token}), stderr=""
+                )
+            if cmd[1:4] == ["ad", "signed-in-user", "show"]:
+                return subprocess.CompletedProcess(
+                    cmd,
+                    1,
+                    stdout="",
+                    stderr="AADSTS530084: Token Protection required for Microsoft Graph",
+                )
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="")
+
+        args = argparse.Namespace(
+            subscription="00000000-0000-0000-0000-000000000001",
+            resource_group="rg-workshop-test",
+            account="workshop-test-account",
+            project="workshop-test-project",
+        )
+        output = io.StringIO()
+        env = {k: v for k, v in os.environ.items() if k != "AZURE_PRINCIPAL_ID"}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch(
+            "setup_foundry.shared.subprocess.run", side_effect=run_side_effect
+        ), mock.patch.object(
+            setup, "ensure_role_assignment", return_value=True
+        ) as ensure_role, contextlib.redirect_stdout(output), contextlib.redirect_stderr(
+            output
+        ):
+            ready = setup.verify_agent_deployment_access(
+                args, {}, Path("unused-state.json"), "run-1"
+            )
+
+        self.assertTrue(ready)
+        ensure_role.assert_called_once()
+        self.assertEqual(ensure_role.call_args.args[1], learner_id)
+        self.assertNotIn(fake_token, output.getvalue())
+        self.assertNotIn("SETUP-TOKEN-SENTINEL", output.getvalue())
+
+    def test_setup_reports_sanitized_message_for_invalid_azure_principal_id(self):
+        import argparse
+        import contextlib
+        import io
+        from unittest import mock
+
+        setup = self._load_setup()
+        args = argparse.Namespace(
+            subscription="00000000-0000-0000-0000-000000000001",
+            resource_group="rg-workshop-test",
+            account="workshop-test-account",
+            project="workshop-test-project",
+        )
+        output = io.StringIO()
+        with mock.patch.dict(
+            os.environ, {"AZURE_PRINCIPAL_ID": "bad-value"}, clear=False
+        ), contextlib.redirect_stdout(output):
+            ready = setup.verify_agent_deployment_access(
+                args, {}, Path("unused-state.json"), "run-1"
+            )
+
+        self.assertFalse(ready)
+        self.assertIn("AZURE_PRINCIPAL_ID is not a valid GUID", output.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

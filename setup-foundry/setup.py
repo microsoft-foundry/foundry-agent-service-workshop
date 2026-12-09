@@ -31,7 +31,9 @@ from setup_foundry.shared import (
     ensure_role_assignment,
     get_setting,
     has_role_assignment as shared_has_role_assignment,
+    identity_failure_message,
     monitoring_names,
+    resolve_learner_identity,
     search_name,
     validate_model_and_search,
 )
@@ -1465,19 +1467,15 @@ def verify_monitoring(
     if not workspace_mode_known:
         print("The Log Analytics workspace access mode could not be verified.")
         ready = False
-    user = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if user.returncode or not user.stdout.strip():
-        print("Could not resolve the signed-in learner identity for Log Analytics Reader.")
+    identity = resolve_learner_identity(subscription=args.subscription)
+    if not identity.ok:
+        print(identity_failure_message(identity.failure_category))
         ready = False
     else:
+        learner = identity.principal_id
         try:
             UUID(project_identity)
-            UUID(user.stdout.strip())
+            UUID(learner)
         except ValueError:
             print("A project or learner identity could not be verified.")
             return False
@@ -1490,14 +1488,14 @@ def verify_monitoring(
                 app_insights_id,
             ),
             (
-                user.stdout.strip(),
+                learner,
                 "User",
                 "Log Analytics Reader",
                 "73c42c96-874c-492b-b04d-ab87d138a893",
                 app_insights_id,
             ),
             (
-                user.stdout.strip(),
+                learner,
                 "User",
                 "Monitoring Metrics Publisher",
                 "3913510d-42f4-4e42-8a64-420c390055eb",
@@ -1507,7 +1505,7 @@ def verify_monitoring(
         if workspace_mode_known and not resource_context:
             assignments.append(
                 (
-                    user.stdout.strip(),
+                    learner,
                     "User",
                     "Log Analytics Reader",
                     "73c42c96-874c-492b-b04d-ab87d138a893",
@@ -1732,13 +1730,11 @@ def verify_knowledge(
     if not (search_ready and deployment_ready):
         return False
 
-    user = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    learner = user.stdout.strip()
+    identity = resolve_learner_identity(subscription=args.subscription)
+    if not identity.ok:
+        print(identity_failure_message(identity.failure_category))
+        return False
+    learner = identity.principal_id
     try:
         UUID(learner)
         UUID(search_identity)
@@ -2150,13 +2146,11 @@ def verify_evaluation(
     if not judge_ready:
         return False
 
-    user = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    learner = user.stdout.strip()
+    identity = resolve_learner_identity(subscription=args.subscription)
+    if not identity.ok:
+        print(identity_failure_message(identity.failure_category))
+        return False
+    learner = identity.principal_id
     project_identity = settings["AZURE_AI_PROJECT_IDENTITY_PRINCIPAL_ID"]
     try:
         UUID(learner)
@@ -2224,13 +2218,11 @@ def verify_agent_deployment_access(
     create_missing_roles: bool = True,
 ) -> bool:
     """Check the role that deploying the hosted agent from source needs."""
-    user = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    learner = user.stdout.strip()
+    identity = resolve_learner_identity(subscription=args.subscription)
+    if not identity.ok:
+        print(identity_failure_message(identity.failure_category))
+        return False
+    learner = identity.principal_id
     try:
         UUID(learner)
     except ValueError:

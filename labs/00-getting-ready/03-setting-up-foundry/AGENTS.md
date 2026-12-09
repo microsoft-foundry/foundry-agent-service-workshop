@@ -103,6 +103,10 @@ azd is non-interactive, have the learner run cleanup in an interactive terminal.
 | Symptom | Fix |
 |---|---|
 | `AZURE_ENV_NAME is missing` | From the repository root, run `azd -C setup-foundry up` and create or select the setup environment. |
+| `Azure sign-in is required` or `az`/`azd` signed in as different accounts | Have the learner run `az login` and `azd auth login` with the same Entra user account, then retry. |
+| `Could not resolve your Azure subscription` | Have the learner select the subscription with `az account set --subscription <id>` or `azd -C setup-foundry env set AZURE_SUBSCRIPTION_ID <id>`, then retry. |
+| `Microsoft Graph directory lookup was blocked` (or `AADSTS530084` on WSL/Linux) | Setup resolves the learner's Entra object ID from an ARM token before falling back to Microsoft Graph. In tenants with Entra Token Protection (`AADSTS530084`) on Microsoft Graph, WSL/Linux browser `az login` fails Graph lookups while ARM tokens or Windows PowerShell WAM sign-in succeed. If both fail, run from Windows PowerShell (WAM) or set `AZURE_PRINCIPAL_ID` to the learner's Entra object ID GUID. |
+| `Signed in as a service principal` or `AZURE_PRINCIPAL_ID is not a valid GUID` | Sign in with a user account (not a service principal) and unset or fix `AZURE_PRINCIPAL_ID` to a valid GUID. |
 | Availability or quota check fails | Ask the learner to pick another chat model or lower capacity (rerun interactively, or set `WORKSHOP_MODEL*` as in the README); do not choose a model or switch regions for them. If the output suggests another embedding model, show the learner the setting command with `azd -C setup-foundry env set` and run it only after they agree. |
 | A global resource name is unavailable | Choose a different environment name before provisioning. |
 | Role access is not ready | Use the printed administrator commands, then retry in the same environment. |

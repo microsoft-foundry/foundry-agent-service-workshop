@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import json
 import os
@@ -6,8 +7,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 
 HOSTED_AGENT_REGIONS = {
@@ -45,10 +47,365 @@ SEARCH_API_VERSION = "2025-05-01"
 DEPLOYMENT_API_VERSION = "2025-06-01"
 FOUNDRY_USER_ROLE_ID = "53ca6127-db72-4b80-b1b0-d745d6d5456d"
 FOUNDRY_PROJECT_MANAGER_ROLE_ID = "eadc314b-1a2d-4efa-be10-5d325db5065e"
+ARM_RESOURCE = "https://management.azure.com"
+ARM_SCOPE = "https://management.azure.com/.default"
 AZ = shutil.which("az.cmd" if os.name == "nt" else "az") or (
     "az.cmd" if os.name == "nt" else "az"
 )
 AZD = shutil.which("azd") or "azd"
+
+IDENTITY_NOT_SIGNED_IN = "not_signed_in"
+IDENTITY_SUBSCRIPTION_NOT_RESOLVED = "subscription_not_resolved"
+IDENTITY_DIRECTORY_LOOKUP_BLOCKED = "directory_lookup_blocked"
+IDENTITY_SERVICE_PRINCIPAL = "service_principal"
+IDENTITY_INVALID_PRINCIPAL_ID = "invalid_principal_id"
+IDENTITY_ACCOUNT_MISMATCH = "account_mismatch"
+
+IDENTITY_FAILURE_MESSAGES = {
+    IDENTITY_NOT_SIGNED_IN: (
+        "Azure sign-in is required. Run az login and azd auth login with the same "
+        "account, then try again."
+    ),
+    IDENTITY_SUBSCRIPTION_NOT_RESOLVED: (
+        "Could not resolve your Azure subscription. Select or set the intended "
+        "subscription (for example with az account set or "
+        "azd -C setup-foundry env set AZURE_SUBSCRIPTION_ID <subscription-id>), "
+        "then try again."
+    ),
+    IDENTITY_DIRECTORY_LOOKUP_BLOCKED: (
+        "Azure sign-in succeeded, but the Microsoft Graph directory lookup was "
+        "blocked. Setup can use the Azure Resource Manager token oid claim or "
+        "AZURE_PRINCIPAL_ID as a fallback, or ask a tenant administrator for "
+        "directory access."
+    ),
+    IDENTITY_SERVICE_PRINCIPAL: (
+        "Signed in as a service principal instead of a user account. "
+        "Sign in as a user account with az login and azd auth login, then try again."
+    ),
+    IDENTITY_INVALID_PRINCIPAL_ID: (
+        "AZURE_PRINCIPAL_ID is not a valid GUID. Correct or remove "
+        "AZURE_PRINCIPAL_ID, then try again."
+    ),
+    IDENTITY_ACCOUNT_MISMATCH: (
+        "Azure CLI (az) and Azure Developer CLI (azd) are signed in as different "
+        "accounts. Run az login and azd auth login with the same user account, "
+        "then try again."
+    ),
+}
+
+
+@dataclass(frozen=True)
+class LearnerIdentity:
+    principal_id: str | None = None
+    source: str | None = None
+    failure_category: str | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.principal_id is not None and self.failure_category is None
+
+
+def identity_failure_message(category: str | None) -> str:
+    if category and category in IDENTITY_FAILURE_MESSAGES:
+        return IDENTITY_FAILURE_MESSAGES[category]
+    return IDENTITY_FAILURE_MESSAGES[IDENTITY_NOT_SIGNED_IN]
+
+
+def _is_valid_guid(value: str | None) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        UUID(value.strip())
+    except ValueError:
+        return False
+    return True
+
+
+def _decode_jwt_payload(token: str | None) -> dict | None:
+    """Decode a JWT payload in memory only; never print, log, or store the token."""
+    if not isinstance(token, str):
+        return None
+    parts = token.split(".")
+    if len(parts) != 3 or not parts[1]:
+        return None
+    payload = parts[1]
+    padding = "=" * (-len(payload) % 4)
+    try:
+        decoded = base64.urlsafe_b64decode(payload + padding)
+        claims = json.loads(decoded.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    return claims if isinstance(claims, dict) else None
+
+
+def _is_service_principal_claims(claims: dict) -> bool:
+    return str(claims.get("idtyp") or "").strip().lower() == "app"
+
+
+def _claim_username(claims: dict) -> str | None:
+    for key in ("upn", "preferred_username", "unique_name"):
+        value = claims.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip().lower()
+    return None
+
+
+def _classify_az_error(stderr: str | None) -> str | None:
+    text = (stderr or "").lower()
+    if not text:
+        return None
+    if any(
+        marker in text
+        for marker in (
+            "service principal",
+            "serviceprincipal",
+            "managed identity",
+            "managedidentity",
+        )
+    ):
+        return IDENTITY_SERVICE_PRINCIPAL
+    if any(
+        marker in text
+        for marker in (
+            "aadsts530084",
+            "token protection",
+            "device bound",
+            "conditional access",
+            "aadsts5300",
+            "authorization_requestdenied",
+            "insufficient privileges",
+            "graph.microsoft.com",
+            "microsoft graph",
+            "directory lookup",
+            "access denied",
+            "forbidden",
+            "403",
+        )
+    ):
+        return IDENTITY_DIRECTORY_LOOKUP_BLOCKED
+    if any(
+        marker in text
+        for marker in (
+            "az login",
+            "not logged in",
+            "no accounts",
+            "refresh token",
+            "interactionrequired",
+            "aadsts700082",
+            "aadsts50076",
+            "aadsts50079",
+            "aadsts70043",
+            "token has expired",
+            "re-authenticate",
+        )
+    ):
+        return IDENTITY_NOT_SIGNED_IN
+    return None
+
+
+def _run_quiet(command: list[str]) -> subprocess.CompletedProcess[str] | None:
+    try:
+        return subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+
+
+def _arm_token_claims(
+    subscription: str | None = None,
+) -> tuple[dict | None, str | None]:
+    command = [
+        AZ,
+        "account",
+        "get-access-token",
+        "--resource",
+        ARM_RESOURCE,
+        "--output",
+        "json",
+    ]
+    if subscription:
+        command.extend(["--subscription", subscription])
+    result = _run_quiet(command)
+    if result is None:
+        return None, IDENTITY_NOT_SIGNED_IN
+    if result.returncode != 0:
+        return None, _classify_az_error(result.stderr)
+    try:
+        data = json.loads(result.stdout)
+    except ValueError:
+        return None, None
+    token = data.get("accessToken") if isinstance(data, dict) else None
+    claims = _decode_jwt_payload(token)
+    return claims, None
+
+
+def _az_account_info(subscription: str | None = None) -> tuple[dict | None, str | None]:
+    command = [AZ, "account", "show", "--output", "json"]
+    if subscription:
+        command.extend(["--subscription", subscription])
+    result = _run_quiet(command)
+    if result is None:
+        return None, IDENTITY_NOT_SIGNED_IN
+    if result.returncode != 0:
+        return None, _classify_az_error(result.stderr)
+    try:
+        data = json.loads(result.stdout)
+    except ValueError:
+        return None, None
+    return (data if isinstance(data, dict) else None), None
+
+
+def diagnose_subscription_failure() -> str:
+    result = _run_quiet([AZ, "account", "show", "--query", "id", "--output", "tsv"])
+    if result is None:
+        return IDENTITY_NOT_SIGNED_IN
+    if result.returncode != 0:
+        category = _classify_az_error(result.stderr)
+        if category == IDENTITY_NOT_SIGNED_IN:
+            return IDENTITY_NOT_SIGNED_IN
+    return IDENTITY_SUBSCRIPTION_NOT_RESOLVED
+
+
+def resolve_learner_identity(subscription: str | None = None) -> LearnerIdentity:
+    """Resolve the signed-in learner's Entra object ID without printing secrets.
+
+    Tries sources in order:
+    1. AZURE_PRINCIPAL_ID (must be a valid GUID if set)
+    2. oid claim from an Azure Resource Manager token (decoded in memory only)
+    3. az ad signed-in-user show (final fallback)
+    """
+    raw_principal_id = os.environ.get("AZURE_PRINCIPAL_ID")
+    if raw_principal_id is not None and raw_principal_id != "":
+        candidate = raw_principal_id.strip()
+        if not _is_valid_guid(candidate):
+            return LearnerIdentity(failure_category=IDENTITY_INVALID_PRINCIPAL_ID)
+        if (
+            os.environ.get("AZURE_PRINCIPAL_TYPE", "").strip().lower()
+            == "serviceprincipal"
+        ):
+            return LearnerIdentity(failure_category=IDENTITY_SERVICE_PRINCIPAL)
+        return LearnerIdentity(principal_id=candidate, source="env")
+
+    claims, token_error = _arm_token_claims(subscription=subscription)
+    if claims:
+        if _is_service_principal_claims(claims):
+            return LearnerIdentity(failure_category=IDENTITY_SERVICE_PRINCIPAL)
+        oid = claims.get("oid")
+        if isinstance(oid, str) and _is_valid_guid(oid):
+            return LearnerIdentity(principal_id=oid.strip(), source="arm-token")
+
+    graph_result = _run_quiet(
+        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"]
+    )
+    if graph_result is not None and graph_result.returncode == 0:
+        candidate = graph_result.stdout.strip()
+        if _is_valid_guid(candidate):
+            return LearnerIdentity(principal_id=candidate, source="graph")
+
+    graph_error = (
+        _classify_az_error(graph_result.stderr)
+        if graph_result is not None
+        else IDENTITY_NOT_SIGNED_IN
+    )
+    if graph_error in (
+        IDENTITY_SERVICE_PRINCIPAL,
+        IDENTITY_DIRECTORY_LOOKUP_BLOCKED,
+        IDENTITY_NOT_SIGNED_IN,
+    ):
+        return LearnerIdentity(failure_category=graph_error)
+    if token_error == IDENTITY_NOT_SIGNED_IN:
+        return LearnerIdentity(failure_category=IDENTITY_NOT_SIGNED_IN)
+
+    account, account_error = _az_account_info(subscription=subscription)
+    if account is None:
+        return LearnerIdentity(
+            failure_category=account_error or IDENTITY_NOT_SIGNED_IN
+        )
+    user_type = str(((account.get("user") or {}).get("type") or "")).strip().lower()
+    if user_type in {"serviceprincipal", "managedidentity"}:
+        return LearnerIdentity(failure_category=IDENTITY_SERVICE_PRINCIPAL)
+    return LearnerIdentity(failure_category=IDENTITY_DIRECTORY_LOOKUP_BLOCKED)
+
+
+def check_az_azd_account_match(subscription: str | None = None) -> str | None:
+    """Return a failure category if az and azd are signed in as different accounts."""
+    az_oid: str | None = None
+    az_name: str | None = None
+    claims, _ = _arm_token_claims(subscription=subscription)
+    if claims:
+        if _is_service_principal_claims(claims):
+            return IDENTITY_SERVICE_PRINCIPAL
+        oid = claims.get("oid")
+        if isinstance(oid, str) and _is_valid_guid(oid):
+            az_oid = oid.strip().lower()
+        az_name = _claim_username(claims)
+    if az_oid is None:
+        account, _ = _az_account_info(subscription=subscription)
+        if account:
+            user = account.get("user") or {}
+            user_type = str(user.get("type") or "").strip().lower()
+            if user_type in {"serviceprincipal", "managedidentity"}:
+                return IDENTITY_SERVICE_PRINCIPAL
+            name = user.get("name")
+            if isinstance(name, str) and name.strip():
+                az_name = name.strip().lower()
+
+    azd_oid: str | None = None
+    azd_name: str | None = None
+    azd_token_result = _run_quiet(
+        [AZD, "auth", "token", "--scope", ARM_SCOPE, "--output", "json"]
+    )
+    if azd_token_result is not None:
+        if azd_token_result.returncode == 0:
+            try:
+                data = json.loads(azd_token_result.stdout)
+            except ValueError:
+                data = None
+            token = data.get("token") if isinstance(data, dict) else None
+            azd_claims = _decode_jwt_payload(token)
+            if azd_claims:
+                if _is_service_principal_claims(azd_claims):
+                    return IDENTITY_SERVICE_PRINCIPAL
+                oid = azd_claims.get("oid")
+                if isinstance(oid, str) and _is_valid_guid(oid):
+                    azd_oid = oid.strip().lower()
+                azd_name = _claim_username(azd_claims)
+        else:
+            stderr_lower = (azd_token_result.stderr or "").lower()
+            if "not logged in" in stderr_lower or "azd auth login" in stderr_lower:
+                return IDENTITY_NOT_SIGNED_IN
+
+    if azd_oid is None:
+        status_result = _run_quiet([AZD, "auth", "status", "--output", "json"])
+        if status_result is not None and status_result.returncode == 0:
+            try:
+                status_data = json.loads(status_result.stdout)
+            except ValueError:
+                status_data = None
+            if isinstance(status_data, dict):
+                status_value = str(status_data.get("status") or "").strip().lower()
+                if status_value in {"notloggedin", "not logged in"}:
+                    return IDENTITY_NOT_SIGNED_IN
+                if str(status_data.get("type") or "").strip().lower() == "serviceprincipal":
+                    return IDENTITY_SERVICE_PRINCIPAL
+                email = status_data.get("email")
+                if isinstance(email, str) and email.strip():
+                    azd_name = email.strip().lower()
+
+    if azd_oid is None:
+        env_principal = os.environ.get("AZURE_PRINCIPAL_ID", "").strip()
+        if _is_valid_guid(env_principal):
+            azd_oid = env_principal.lower()
+
+    if az_oid and azd_oid:
+        return IDENTITY_ACCOUNT_MISMATCH if az_oid != azd_oid else None
+    if az_name and azd_name:
+        return IDENTITY_ACCOUNT_MISMATCH if az_name != azd_name else None
+    return None
 
 DEFAULTS = {
     "WORKSHOP_MODEL_NAME": "gpt-6-luna",

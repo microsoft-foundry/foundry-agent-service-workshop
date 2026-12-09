@@ -29,9 +29,12 @@ from setup_foundry.shared import (
     az_json,
     az_rest,
     chat_model_options,
+    check_az_azd_account_match,
+    diagnose_subscription_failure,
     embedding_model_options,
     get_setting,
     has_role_assignment,
+    identity_failure_message,
     monitoring_names,
     quick_account_name,
     quick_monitoring_names,
@@ -41,6 +44,7 @@ from setup_foundry.shared import (
     quick_project_name,
     quick_resource_group,
     quick_search_name,
+    resolve_learner_identity,
     search_name,
     valid_name_id,
     model_offered,
@@ -212,16 +216,7 @@ def subscription_name(subscription: str) -> str | None:
 
 
 def current_principal_id() -> str | None:
-    principal_id = os.environ.get("AZURE_PRINCIPAL_ID")
-    if principal_id:
-        return principal_id
-    result = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return result.stdout.strip() if result.returncode == 0 else None
+    return resolve_learner_identity().principal_id
 
 
 def quick_preexisting_resources(plan: Namespace, owner_token: str) -> set[str] | None:
@@ -625,8 +620,13 @@ def grant_inventory_mcp_access() -> bool:
     """Give you and the project identity, which the Toolbox uses, Inventory.Read."""
     resource_id = setting("INVENTORY_MCP_SP_ID")
     role_id = setting("INVENTORY_MCP_READ_ROLE_ID")
+    identity = resolve_learner_identity()
+    if not identity.ok:
+        print(identity_failure_message(identity.failure_category))
+        print("Inventory MCP access: not ready; learner identity could not be resolved.")
+        return False
     principals = {
-        "you": current_principal_id(),
+        "you": identity.principal_id,
         "the project identity": setting("AZURE_AI_PROJECT_IDENTITY_PRINCIPAL_ID"),
     }
     if not resource_id or not role_id or not all(principals.values()):
@@ -1208,13 +1208,18 @@ def preprovision() -> int:
 
     subscription = current_subscription()
     location = os.environ.get("AZURE_LOCATION") or setting("AZURE_LOCATION")
-    principal_id = current_principal_id()
-    if not subscription or not principal_id:
-        print(
-            "Could not resolve your subscription or signed-in user. "
-            "Run az login and azd auth login with the same account, then try again."
-        )
+    if not subscription:
+        print(identity_failure_message(diagnose_subscription_failure()))
         return 1
+    identity = resolve_learner_identity(subscription=subscription)
+    if not identity.ok:
+        print(identity_failure_message(identity.failure_category))
+        return 1
+    mismatch = check_az_azd_account_match(subscription=subscription)
+    if mismatch:
+        print(identity_failure_message(mismatch))
+        return 1
+    principal_id = identity.principal_id
     if not location:
         # azd runs this hook before it prompts for a region, so a new
         # environment has none yet. Ask here and save it for this run.
@@ -1677,13 +1682,15 @@ def preprovision() -> int:
 
 def postprovision() -> int:
     environment = os.environ.get("AZURE_ENV_NAME", "").strip()
-    principal_id = current_principal_id()
     if not environment:
         print("AZURE_ENV_NAME is missing; cannot verify the provisioned setup.")
         return 1
-    if not principal_id:
-        print("Could not identify the signed-in principal; check az login.")
+    subscription = os.environ.get("AZURE_SUBSCRIPTION_ID") or current_subscription()
+    identity = resolve_learner_identity(subscription=subscription)
+    if not identity.ok:
+        print(identity_failure_message(identity.failure_category))
         return 1
+    principal_id = identity.principal_id
     if setting("WORKSHOP_SETUP_MODE") == "advanced" or (
         ROOT / ".azure" / environment / "foundation.json"
     ).exists():
@@ -1712,7 +1719,6 @@ def postprovision() -> int:
         return 1
     setup = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(setup)
-    subscription = os.environ.get("AZURE_SUBSCRIPTION_ID") or current_subscription()
     args = Namespace(
         environment=environment,
         subscription=subscription,

@@ -520,7 +520,12 @@ section if something goes wrong.
 | What you see | What to do |
 | --- | --- |
 | `No supported region was chosen` | Run `azd -C setup-foundry env set AZURE_LOCATION <region>` with a region from the list, then run `azd -C setup-foundry up` again. |
-| `Could not resolve your subscription or signed-in user` | Run `az login` and `azd auth login` with the same account, then try again. |
+| `Azure sign-in is required` | Run `az login` and `azd auth login` with the same user account, then try again. |
+| `Could not resolve your Azure subscription` | Select your subscription with `az account set --subscription <subscription-id>` or `azd -C setup-foundry env set AZURE_SUBSCRIPTION_ID <subscription-id>`, then try again. |
+| `Microsoft Graph directory lookup was blocked` | Setup first tries to read your Entra object ID from an Azure Resource Manager token, then falls back to Microsoft Graph. On WSL or Linux in tenants with Entra Token Protection (`AADSTS530084`) on Microsoft Graph, browser-based `az login` fails Graph lookups like `az ad signed-in-user show` while ARM tokens or Windows PowerShell WAM sign-in succeed. If both lookups are blocked, run setup from Windows PowerShell (with WAM sign-in), or set `AZURE_PRINCIPAL_ID` to your Entra object ID GUID (from **Microsoft Entra ID** > **Users** > your user > **Object ID** in the Azure portal) for the current shell session and try again. |
+| `Signed in as a service principal` | Sign in as a user account with `az login` and `azd auth login` (and clear `AZURE_PRINCIPAL_TYPE` if set), then try again. |
+| `AZURE_PRINCIPAL_ID is not a valid GUID` | Set `AZURE_PRINCIPAL_ID` to a valid GUID (your Entra user object ID) or unset it so setup can resolve your signed-in user automatically. |
+| `Azure CLI (az) and Azure Developer CLI (azd) are signed in as different accounts` | Run `az login` and `azd auth login` with the same Entra user account, then try again. |
 | `AZURE_ENV_NAME is missing` | From the repository root, run `azd -C setup-foundry up` again and enter an environment name, or run `azd -C setup-foundry env select <name>` to reuse one. |
 | The plan shows the wrong subscription | Answer no, run `azd -C setup-foundry env set AZURE_SUBSCRIPTION_ID <subscription-id>`, then run `azd -C setup-foundry up` again. |
 | A region, model, quota, or Search check fails | Choose a region that supports all of them, or [change the defaults](#customize-supported-settings). The setup won't switch regions for you. |
