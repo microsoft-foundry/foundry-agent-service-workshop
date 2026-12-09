@@ -451,6 +451,63 @@ You call the agent with Foundry User, which can also change agents. People
 and apps that only call the agent need just **Foundry Agent Consumer**, the
 least-privilege role for invoking agent endpoints.
 
+### Optional: Call the agent from Python (Responses API)
+
+Real applications call the deployed agent through the OpenAI Responses API
+rather than the CLI. `AIProjectClient.get_openai_client(agent_name=...)`
+returns a standard OpenAI Python client pointed at the agent's dedicated
+Responses endpoint and authenticated with Microsoft Entra ID through
+`DefaultAzureCredential` — no API keys required:
+
+```python
+with (
+    DefaultAzureCredential() as credential,
+    AIProjectClient(endpoint=endpoint, credential=credential) as project,
+    project.get_openai_client(agent_name=agent_name) as client,
+):
+    first = client.responses.create(
+        input="What did I buy in order ORD-1001?",
+    )
+    print(f"Turn 1> {first.output_text}")
+
+    session_id = (first.model_extra or {}).get("agent_session_id")
+    extra_body = {"agent_session_id": session_id} if session_id else None
+    follow_up = client.responses.create(
+        input="How much did I pay for it?",
+        previous_response_id=first.id,
+        extra_body=extra_body,
+    )
+    print(f"Turn 2> {follow_up.output_text}")
+```
+
+Pass `previous_response_id` on follow-up turns to continue the conversation,
+and pass `agent_session_id` in `extra_body` to stay on the same hosted
+session. The supplied [`invoke_agent.py`](invoke_agent.py) runs this two-turn
+exchange using the Python environment created in Lab 01.1 (no extra packages
+needed):
+
+=== "macOS / Linux (bash)"
+
+    ```bash
+    agent_name="shopping-assistant-$(azd env get-value LAB_ID)"
+    FOUNDRY_PROJECT_ENDPOINT="$(azd env get-value FOUNDRY_PROJECT_ENDPOINT)" \
+      uv run python labs/01-hosted-agent/02-deploy-to-foundry-agents/invoke_agent.py "$agent_name"
+    ```
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    $agentName = "shopping-assistant-$(azd env get-value LAB_ID)"
+    $env:FOUNDRY_PROJECT_ENDPOINT = azd env get-value FOUNDRY_PROJECT_ENDPOINT
+    uv run python labs\01-hosted-agent\02-deploy-to-foundry-agents\invoke_agent.py $agentName
+    ```
+
+**Check:** Turn 1 names the Trail Daypack, and Turn 2 returns its $69 price
+without repeating the order number. Later in the workshop,
+[Lab 03.4](../../03-tools-toolbox/04-toolbox/) extends this same pattern in
+[`approve.py`](../../03-tools-toolbox/04-toolbox/approve.py) to handle
+human-in-the-loop tool approvals.
+
 ## Troubleshooting
 
 ### No deployed agent is recorded
@@ -474,6 +531,8 @@ which later labs can extend.
 - [Initialize a hosted agent project with azd](https://learn.microsoft.com/azure/foundry/agents/how-to/init-agent-project)
 - [Hosted-agent runtime contract and protocols](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-contract)
 - [Hosted-agent permissions](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions)
+- [Manage hosted agent sessions](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-sessions?pivots=python)
+- [Foundry Agent Service runtime components](https://learn.microsoft.com/azure/foundry/agents/concepts/runtime-components)
 
 [Next: Observability and evaluation](../../02-observability-and-evals/)
 

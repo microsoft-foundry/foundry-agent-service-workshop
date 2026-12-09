@@ -26,7 +26,7 @@ Explore the Lab 01.1 shopping assistant with a Responses host, then run it local
 3. Before the first local run, create the app's Python 3.14 environment with `uv venv --python 3.14 labs/01-hosted-agent/02-deploy-to-foundry-agents/shopping-assistant/.venv` (PowerShell or Bash). This recreates that environment; skip it if already correct. Run `azd ai agent run <agent-name> --no-client`, let azd install requirements, and wait for port 8088 to be ready. Invoke from another terminal with `azd ai agent invoke <agent-name> --local --protocol responses "..."`
 4. Ask the learner to review the project and cost note before deploying. Deploy with `azd deploy <agent-name>` only after they confirm.
 5. Check status and guide the learner through the Playground return flow.
-6. Follow README step 5 using only Responses. Start with `--new-session --new-conversation`, then send the price follow-up with neither flag.
+6. Follow README step 5 using only Responses. Start with `--new-session --new-conversation`, then send the price follow-up with neither flag. Optionally run `invoke_agent.py` to demonstrate calling the deployed agent programmatically via the OpenAI Python client (Responses API) with Entra ID.
 
 ## Human steps
 - At init, explain that an azd project-name prompt is for the local `azure.yaml` project label; `--project-id` selects the existing Foundry project.
