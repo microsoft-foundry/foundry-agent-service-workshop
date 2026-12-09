@@ -129,7 +129,7 @@ model connection and passes it to the LangGraph agent.
 
 The project endpoint and model deployment name come from `.env`.
 `DefaultAzureCredential` uses our `az login` session to authenticate, so we
-don't store an API key. [`main.py`](shopping-assistant/main.py) passes these
+don't store an API key. `main.py` passes these
 settings to LangChain's `ChatOpenAI`:
 
 ```python
