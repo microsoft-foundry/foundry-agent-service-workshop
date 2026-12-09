@@ -104,6 +104,7 @@ azd is non-interactive, have the learner run cleanup in an interactive terminal.
 |---|---|
 | `AZURE_ENV_NAME is missing` | From the repository root, run `azd -C setup-foundry up` and create or select the setup environment. |
 | Availability or quota check fails | Ask the learner to pick another chat model or lower capacity (rerun interactively, or set `WORKSHOP_MODEL*` as in the README); do not choose a model or switch regions for them. If the output suggests another embedding model, show the learner the setting command with `azd -C setup-foundry env set` and run it only after they agree. |
+| Search region check fails or conflicts with an existing Search service | If Basic tier or semantic ranker is unavailable in the Foundry region, show the learner `azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION <region>` (for example `eastus2`) and let them choose the region; never pick one for them. If a setup-owned Search service already exists in another region, ask whether to keep that region or run `azd -C setup-foundry down --purge` first (after separate confirmation). |
 | A global resource name is unavailable | Choose a different environment name before provisioning. |
 | Role access is not ready | Use the printed administrator commands, then retry in the same environment. |
 | Container Registry Tasks refuses the build | Ask an administrator or Azure support to check Tasks availability; don't fall back to a local build. |

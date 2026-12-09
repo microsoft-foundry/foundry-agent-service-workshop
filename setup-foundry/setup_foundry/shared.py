@@ -453,8 +453,76 @@ def embedding_model_options(models, usage) -> list[tuple[str, str, str, int]]:
     return options
 
 
+def _search_region_capabilities(region: object) -> tuple[bool, bool]:
+    if not isinstance(region, dict):
+        return False, False
+    basic = any(
+        isinstance(item, dict)
+        and (item.get("sku") or {}).get("name", "").lower() == "basic"
+        for item in region.get("skus", [])
+    )
+    semantic = any(
+        isinstance(item, dict) and item.get("name") == "SemanticSearch"
+        for item in region.get("features", [])
+    )
+    return basic, semantic
+
+
+def validate_search_region(search_location: str) -> bool:
+    offerings = az_rest("post", SEARCH_OFFERINGS_URL)
+    try:
+        regions = offerings["regions"]
+        if not isinstance(regions, list):
+            raise TypeError
+        target = search_location.replace(" ", "").lower()
+        region = next(
+            (
+                item
+                for item in regions
+                if isinstance(item, dict)
+                and str(item.get("regionName") or "").replace(" ", "").lower() == target
+            ),
+            None,
+        )
+        basic, semantic = _search_region_capabilities(region)
+        available_regions = sorted(
+            {
+                name
+                for item in regions
+                if isinstance(item, dict)
+                and all(_search_region_capabilities(item))
+                and (name := str(item.get("regionName") or "").replace(" ", "").lower())
+            }
+        )
+    except (TypeError, KeyError, AttributeError):
+        print("Cannot check Azure AI Search availability; no resources were changed.")
+        return False
+    if not basic or not semantic:
+        reason = (
+            f"Azure AI Search Basic tier is not available in {search_location} "
+            "right now."
+            if not basic
+            else f"Semantic ranker is not available in {search_location}."
+        )
+        print(
+            f"{reason} Setup does not choose a different region for you; "
+            "no Azure resources were changed.\n"
+            "To place Azure AI Search in another region (for example eastus2) "
+            "while keeping your Foundry region, set WORKSHOP_SEARCH_LOCATION "
+            "and rerun setup:\n"
+            "  azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION <region>"
+        )
+        if available_regions:
+            print(
+                "Regions currently offering Basic tier and semantic ranker: "
+                + ", ".join(available_regions)
+            )
+        return False
+    return True
+
+
 def validate_model_and_search(
-    args, preexisting: set[str] | None = None
+    args, preexisting: set[str] | None = None, *, check_search_region: bool = True
 ) -> bool:
     preexisting = preexisting or set()
     group_id = (
@@ -574,37 +642,7 @@ def validate_model_and_search(
                         "in the setup-foundry azd environment, then rerun setup."
                     )
             return False
-    offerings = az_rest("post", SEARCH_OFFERINGS_URL)
-    try:
-        region = next(
-            item
-            for item in offerings["regions"]
-            if item.get("regionName", "").replace(" ", "").lower()
-            == args.search_location.lower()
-        )
-        basic = any(
-            (item.get("sku") or {}).get("name", "").lower() == "basic"
-            for item in region.get("skus", [])
-        )
-        semantic = any(
-            item.get("name") == "SemanticSearch" for item in region.get("features", [])
-        )
-    except StopIteration:
-        basic = semantic = False
-    except (TypeError, KeyError, AttributeError):
-        print("Cannot check Azure AI Search availability; no resources were changed.")
-        return False
-    if not basic:
-        print(
-            f"Azure AI Search Basic tier is not available in {args.search_location} "
-            "right now. Choose a different Search region; setup does not substitute one."
-        )
-        return False
-    if not semantic:
-        print(
-            f"Semantic ranker is not available in {args.search_location}. Choose a "
-            "different Search region."
-        )
+    if check_search_region and not validate_search_region(args.search_location):
         return False
     search_service_name = getattr(args, "search_service_name", None) or search_name(
         args.account
