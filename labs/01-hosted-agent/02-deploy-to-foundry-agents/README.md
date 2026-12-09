@@ -472,22 +472,16 @@ packages such as `tiktoken` and `cryptography` don't publish compatible Windows
 Arm64 wheels.
 
 Create (or replace an existing Arm64) app environment with x64 Python 3.14 from
-the repository root, then verify its architecture before running
+the repository root in PowerShell, then verify its architecture before running
 `azd ai agent run`. This leaves the repository-root `.venv` unchanged and keeps
 wheel-only installs intact:
 
-=== "macOS / Linux (bash)"
-
-    This workaround is only needed on Windows on Arm.
-
-=== "Windows (PowerShell)"
-
-    ```powershell
-    $env:UV_PYTHON_ARCH = 'x86_64'
-    $venv = 'labs\01-hosted-agent\02-deploy-to-foundry-agents\shopping-assistant\.venv'
-    uv venv --clear --python cpython-3.14-windows-x86_64 $venv
-    & "$venv\Scripts\python.exe" -c "import sys, sysconfig; print(sys.version, sysconfig.get_platform())"
-    ```
+```powershell
+$env:UV_PYTHON_ARCH = 'x86_64'
+$venv = 'labs\01-hosted-agent\02-deploy-to-foundry-agents\shopping-assistant\.venv'
+uv venv --clear --python cpython-3.14-windows-x86_64 $venv
+& "$venv\Scripts\python.exe" -c "import sys, sysconfig; print(sys.version, sysconfig.get_platform())"
+```
 
 With `$env:UV_PYTHON_ARCH = 'x86_64'` set in the same terminal,
 `uv venv --clear --python 3.14 $venv` also selects x64 Python 3.14. Passing
