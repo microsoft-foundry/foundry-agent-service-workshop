@@ -26,7 +26,7 @@ Read root `AGENTS.md` and this folder's README.
 ## Steps
 1. Run README step 1 to copy the three settings. Report each as set or missing.
 2. Stop at step 2 while the learner explores the knowledge base playground. Ask for predictions first.
-3. Walk through the step 3 code changes in `shopping-assistant/`. Don't change earlier lessons' code.
+3. Walk through the step 3 code changes in `shopping-assistant/` (optionally run `uv pip install -r` on `labs/03-tools-toolbox/01-foundry-iq/shopping-assistant/requirements.txt` if the learner wants local VS Code IntelliSense). Don't change earlier lessons' code.
 4. Ask before running step 4, which assigns Search Index Data Reader to the agent identity and waits two minutes.
 5. Run the step 5 command to update root `azure.yaml`. Don't hand-edit it. Confirm the `project:` path and both `AZURE_AI_SEARCH_*` env lines.
 6. Run `azd ai agent doctor --local-only`, then ask before `azd deploy "$agent_name"`. Deploy only that service; don't run `azd up`, `agent init`, or root `azd provision`.

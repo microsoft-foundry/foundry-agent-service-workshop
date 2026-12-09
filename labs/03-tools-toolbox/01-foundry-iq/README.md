@@ -43,6 +43,27 @@ The policy documents:
 - [California, New York, and Texas supplement](../../../data/synthetic/knowledge/refunds/customer/street-archive-us-ca-ny-tx-state-supplement-v1.0.pdf) (`SA-RET-LEG-001`)
 - [Return request forms](../../../data/synthetic/knowledge/refunds/customer/street-archive-us-return-request-forms-v1.0.pdf)
 
+### How setup built this knowledge base
+
+During [Setting up Foundry](../../00-getting-ready/03-setting-up-foundry/),
+[`setup-foundry/setup.py`](../../../setup-foundry/setup.py)
+(`ensure_policy_knowledge_base`) created the knowledge source and knowledge base
+against the Azure AI Search REST API:
+
+1. **Create the knowledge source (`refund-policies-source`)** as a `file` source
+   with `contentExtractionMode: "minimal"` and an `azureOpenAI` embedding model
+   pointing at your Foundry account's embedding deployment.
+2. **Upload the five customer policy PDFs** from
+   `data/synthetic/knowledge/refunds/customer/` to the source's `/files`
+   endpoint (`upload_policy_document`). Azure AI Search automatically extracts,
+   chunks, embeds, and indexes each PDF.
+3. **Create the knowledge base (`refund-policies`)** linked to
+   `refund-policies-source`, connected to your Foundry chat model deployment
+   using the Search service's managed identity (granted **Cognitive Services
+   OpenAI User** on the Foundry account), with `outputMode: "answerSynthesis"`,
+   `retrievalReasoningEffort: "low"`, and `answerInstructions` that require
+   grounding in the retrieved documents with document ID and section citations.
+
 ## Before you start
 
 - Have the shopping assistant from [Evaluations](../../02-observability-and-evals/02-evals/)
@@ -128,6 +149,24 @@ saw at least one answer that says the documents don't cover the question.
 The supplied [`shopping-assistant`](./shopping-assistant/main.py) folder
 continues the Evaluations version. The order tools and the rest of the agent
 are unchanged. There are three changes.
+
+**Optional (for VS Code IntelliSense):** This lab deploys directly to Foundry
+and doesn't require running the agent locally. If you want VS Code to resolve
+the `azure-search-documents` imports and provide IntelliSense while you explore
+`policy_tools.py`, install the lab's requirements into your local `uv`
+environment:
+
+=== "macOS / Linux (bash)"
+
+    ```bash
+    uv pip install -r labs/03-tools-toolbox/01-foundry-iq/shopping-assistant/requirements.txt
+    ```
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    uv pip install -r .\labs\03-tools-toolbox\01-foundry-iq\shopping-assistant\requirements.txt
+    ```
 
 **A new tool,** [`policy_tools.py`](./shopping-assistant/policy_tools.py). It
 sends the customer's question to the knowledge base and returns the
