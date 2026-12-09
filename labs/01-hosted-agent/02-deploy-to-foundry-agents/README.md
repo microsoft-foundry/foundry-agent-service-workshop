@@ -6,7 +6,7 @@
 
 **About 30 minutes** · **Deploys a hosted agent** · **Uses billable hosting and model usage**
 
-In Lab 01.1, we built the shopping assistant and tested it on our own computer.
+In Lab 01.1, we ran the shopping assistant and tested it on our own computer.
 That was enough to show the agent can handle a return conversation. It isn't
 enough to put it in front of customers. The agent runs only while our terminal
 is open, it talks to one person at a time, and it forgets the conversation as
@@ -151,12 +151,30 @@ azd auth login
 
 ## 1. Host your agent in Foundry Hosted Agents
 
-The [`shopping-assistant`](shopping-assistant/) uses the same prompt, tools,
-and model client as Lab 01.1. [`store_tools.py`](shopping-assistant/store_tools.py)
-hasn't changed.
+The [`shopping-assistant`](shopping-assistant/) app in this lab uses the same
+prompt, tools, and model client as Lab 01.1.
+[`store_tools.py`](shopping-assistant/store_tools.py) hasn't changed.
 
-We change the checkpointer and replace the terminal loop with a server that
-speaks the Responses protocol:
+To run the LangGraph app as a Foundry hosted agent without rewriting its graph
+logic, [`requirements.txt`](shopping-assistant/requirements.txt) adds
+[`langchain-azure-ai`](https://pypi.org/project/langchain-azure-ai/), the
+LangChain integration package for Azure AI and Microsoft Foundry, with its
+`[hosting]` extra:
+
+```text
+langchain-azure-ai[hosting]>=1.3.0,<2
+```
+
+The `[hosting]` extra installs the Foundry hosted-agent adapter dependencies
+and provides the two classes from `langchain_azure_ai.agents.hosting` that
+adapt the Lab 01.1 app for hosting:
+
+- **`ResponsesHostServer`** replaces the terminal chat loop with a web server
+  that speaks the Responses protocol and exposes Foundry's health check.
+- **`FoundryCheckpointSaver`** replaces `MemorySaver` so graph state is saved
+  in durable storage instead of disappearing when the process stops.
+
+Here is how [`main.py`](shopping-assistant/main.py) changes from Lab 01.1:
 
 ```diff
 - from dotenv import load_dotenv
@@ -181,18 +199,16 @@ speaks the Responses protocol:
 In Lab 01.1, `MemorySaver` kept the conversation in memory, so it was lost
 when you stopped the app. Here,
 [`FoundryCheckpointSaver`](https://pypi.org/project/langchain-azure-ai/#user-content-persisting-graph-state)
-from `langchain-azure-ai` saves the graph's checkpoints in Foundry State Store
-when the agent is hosted. State Store is durable storage managed by Foundry,
-so the saved state isn't lost when the agent process stops or restarts.
-Think of a checkpoint as a save point: it records the graph's state so the
-next turn can continue the conversation. When you run the app locally, the
-saver stores checkpoints in files on your computer instead.
+saves the graph's checkpoints in Foundry State Store when the agent is hosted.
+State Store is durable storage managed by Foundry, so the saved state isn't
+lost when the agent process stops or restarts. Think of a checkpoint as a save
+point: it records the graph's state so the next turn can continue the
+conversation. When you run the app locally, the saver stores checkpoints in
+files on your computer instead.
 
 The checkpoint is the graph's state, not the chat transcript or long-term
 memory. The Responses protocol handles the transcript; [Lab 04](../../04-memory/)
 covers long-term memory.
-In [`main.py`](shopping-assistant/main.py), we also replace `run_local_chat`
-with `ResponsesHostServer` and remove `.env` loading.
 
 `ResponsesHostServer` wraps your graph in a web server. It exposes the
 `/responses` endpoint and the health check that Foundry uses to know the
@@ -203,14 +219,8 @@ what gets deployed.
 
 The two settings changes come from `azd`. It supplies
 `FOUNDRY_PROJECT_ENDPOINT` and `AZURE_AI_MODEL_DEPLOYMENT_NAME` when it runs
-or deploys the app, so there's no `.env` file to load.
-
-[`requirements.txt`](shopping-assistant/requirements.txt) adds the
-`langchain-azure-ai` package with its hosting extra:
-
-```text
-langchain-azure-ai[hosting]>=1.3.0,<2
-```
+or deploys the app, so [`main.py`](shopping-assistant/main.py) removes `.env`
+loading.
 
 ## 2. Create the project configuration with azd
 
