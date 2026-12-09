@@ -23,7 +23,10 @@ Explore the Lab 01.1 shopping assistant with a Responses host, then run it local
 ## Steps
 1. Follow README steps 1-2: explain the prepared Responses host, then run `azd ai agent init` from the repository root. The command reads the existing project ID and model deployment from the `setup-foundry` azd environment and passes them to `init`; answer any remaining azd prompts. Don't create a Foundry project or model deployment.
 2. Verify the generated `azure.yaml` configures only Responses. Run `azd ai agent doctor --local-only`; stop if a local check fails.
-3. Before the first local run, create the app's Python 3.14 environment with `uv venv --python 3.14 labs/01-hosted-agent/02-deploy-to-foundry-agents/shopping-assistant/.venv` (PowerShell or Bash). This recreates that environment; skip it if already correct. Run `azd ai agent run <agent-name> --no-client`, let azd install requirements, and wait for port 8088 to be ready. Invoke from another terminal with `azd ai agent invoke <agent-name> --local --protocol responses "..."`
+3. Before the first local run, prepare the app's Python 3.14 environment at `labs/01-hosted-agent/02-deploy-to-foundry-agents/shopping-assistant/.venv` (separate from the repository-root `.venv`):
+   - On x64 / Apple Silicon: `uv venv --python 3.14 labs/01-hosted-agent/02-deploy-to-foundry-agents/shopping-assistant/.venv` (skip if already correct).
+   - On Windows on Arm (PowerShell): set `$env:UV_PYTHON_ARCH = 'x86_64'`, run `uv venv --clear --python cpython-3.14-windows-x86_64 labs\01-hosted-agent\02-deploy-to-foundry-agents\shopping-assistant\.venv`, and verify `& "labs\01-hosted-agent\02-deploy-to-foundry-agents\shopping-assistant\.venv\Scripts\python.exe" -c "import sys, sysconfig; print(sys.version, sysconfig.get_platform())"` prints `win-amd64`.
+   - Run `azd ai agent run <agent-name> --no-client` in the same terminal, let azd install requirements, and wait for port 8088 to be ready. Invoke from another terminal with `azd ai agent invoke <agent-name> --local --protocol responses "..."`
 4. Ask the learner to review the project and cost note before deploying. Deploy with `azd deploy <agent-name>` only after they confirm.
 5. Check status and guide the learner through the Playground return flow.
 6. Follow README step 5 using only Responses. Start with `--new-session --new-conversation`, then send the price follow-up with neither flag.
@@ -54,6 +57,7 @@ Keep the agent for later workshop labs. [Lab 08](../../08-clean-up/) covers clea
 - Authentication or access errors: verify `az login`, `azd auth login`, and the required project roles.
 - Missing model setting: reselect the existing model deployment through azd; never print environment values.
 - Dependency build errors: check the command output and `requirements.txt`.
+- Windows on Arm wheel errors (`tiktoken` or `cryptography` during `azd ai agent run`): `azd` uses `shopping-assistant\.venv`, not the repo-root `.venv`. Set `$env:UV_PYTHON_ARCH = 'x86_64'`, recreate `shopping-assistant\.venv` with `uv venv --clear --python cpython-3.14-windows-x86_64`, confirm `sysconfig.get_platform()` is `win-amd64`, and rerun `azd ai agent run` without disabling wheel-only installs. See [Windows on Arm](../../00-getting-ready/01-prerequisites/README.md#windows-on-arm).
 - Initial source deployment can take several minutes; wait for success before show/invoke.
 - `--new-session` alone can retain response history; also use `--new-conversation` for a fresh test.
 - `httpx.HTTPStatusError` import error: reinstall this lab's requirements with `uv`; the current LangGraph SDK needs HTTPX below 1.0.
