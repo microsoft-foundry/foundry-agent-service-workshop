@@ -2497,6 +2497,135 @@ class QuickPathInfrastructureTests(unittest.TestCase):
         )
 
 
+def fake_token(claims):
+    def encode(value):
+        raw = json.dumps(value).encode()
+        return shared.base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+    return {"accessToken": f"{encode({'alg': 'none'})}.{encode(claims)}.signature"}
+
+
+def completed(returncode=0, stdout=""):
+    return subprocess.CompletedProcess([], returncode, stdout=stdout, stderr="")
+
+
+class LearnerIdentityTests(unittest.TestCase):
+    USER_TOKEN = fake_token({"oid": PRINCIPAL_ID, "scp": "user_impersonation"})
+
+    def resolve(self, token, graph=None, account=None, configured=None):
+        def az_json(*args, **_):
+            if args[:2] == ("account", "get-access-token"):
+                return token
+            if args[:2] == ("account", "show"):
+                return account
+            return None
+
+        graph = graph or completed(1)
+        with mock.patch.object(shared, "az_json", side_effect=az_json), \
+                mock.patch.object(shared.subprocess, "run", return_value=graph) as run:
+            return shared.resolve_learner_identity(configured), run
+
+    def test_token_claim_is_used_when_the_directory_lookup_is_blocked(self):
+        identity, run = self.resolve(self.USER_TOKEN)
+
+        self.assertEqual(identity, shared.LearnerIdentity(PRINCIPAL_ID, "token", None))
+        run.assert_not_called()
+
+    def test_graph_is_the_last_fallback(self):
+        identity, _ = self.resolve({"accessToken": "opaque"}, completed(0, PRINCIPAL_ID + "\n"))
+
+        self.assertEqual(identity, shared.LearnerIdentity(PRINCIPAL_ID, "graph", None))
+
+    def test_configured_principal_id_wins_without_calling_azure_cli(self):
+        identity, run = self.resolve(None, configured=PRINCIPAL_ID)
+
+        self.assertEqual(identity.source, "AZURE_PRINCIPAL_ID")
+        run.assert_not_called()
+
+    def test_each_failure_has_its_own_message(self):
+        cases = {
+            "not_signed_in": self.resolve(None)[0],
+            "service_principal": self.resolve(fake_token({"oid": PRINCIPAL_ID, "idtyp": "app"}))[0],
+            "directory_lookup_blocked": self.resolve(fake_token({"scp": "user_impersonation"}))[0],
+            "invalid_principal_id": self.resolve(None, configured="someone@example.com")[0],
+        }
+        for failure, identity in cases.items():
+            with self.subTest(failure=failure):
+                self.assertIsNone(identity.principal_id)
+                self.assertEqual(identity.failure, failure)
+        self.assertEqual(len({identity.message for identity in cases.values()}), len(cases))
+
+    def test_service_principal_sign_in_is_detected_when_token_and_graph_fail(self):
+        identity, _ = self.resolve(None, account={"user": {"type": "servicePrincipal"}})
+
+        self.assertEqual(identity.failure, "service_principal")
+
+    def test_mismatched_az_and_azd_accounts_are_detected(self):
+        az_account = {"user": {"name": "Learner@Example.com", "type": "user"}}
+        cases = (
+            ("learner@example.com", 0, False),
+            ("other@example.com", 0, True),
+            ("other@example.com", 1, False),
+        )
+        for email, returncode, expected in cases:
+            status = json.dumps({"status": "authenticated", "type": "user", "email": email})
+            with self.subTest(email=email, returncode=returncode), \
+                    mock.patch.object(shared, "az_json", return_value=az_account), \
+                    mock.patch.object(
+                        shared.subprocess, "run", return_value=completed(returncode, status)
+                    ):
+                self.assertIs(shared.signed_in_accounts_differ(), expected)
+
+    def run_preprovision(self, identity=None, accounts_differ=False):
+        output = io.StringIO()
+        identity_patch = (
+            mock.patch.object(hooks, "learner_identity", return_value=identity)
+            if identity else contextlib.nullcontext()
+        )
+        with tempfile.TemporaryDirectory() as temp, \
+                mock.patch.object(hooks, "ROOT", Path(temp)), \
+                mock.patch.dict(os.environ, {"AZURE_ENV_NAME": "workshop-test"}), \
+                mock.patch.dict(os.environ, {"AZURE_PRINCIPAL_ID": ""}), \
+                mock.patch.object(hooks, "setting", side_effect=lambda name, fallback=None: fallback), \
+                mock.patch.object(hooks, "current_subscription", return_value=SUBSCRIPTION), \
+                identity_patch, \
+                mock.patch.object(hooks, "signed_in_accounts_differ", return_value=accounts_differ), \
+                mock.patch.object(hooks, "ask_for_location", return_value=None), \
+                contextlib.redirect_stdout(output):
+            code = hooks.preprovision()
+        return code, output.getvalue()
+
+    def test_preprovision_prints_the_specific_failure_without_token_values(self):
+        token = fake_token({"scp": "user_impersonation"})
+        with mock.patch.object(shared, "az_json", return_value=token), \
+                mock.patch.object(shared.subprocess, "run", return_value=completed(1)):
+            code, output = self.run_preprovision()
+
+        self.assertEqual(code, 1)
+        self.assertIn(shared.LEARNER_IDENTITY_MESSAGES["directory_lookup_blocked"], output)
+        self.assertNotIn(token["accessToken"], output)
+
+    def test_preprovision_stops_when_az_and_azd_accounts_differ(self):
+        identity = shared.LearnerIdentity(PRINCIPAL_ID, "token", None)
+        code, output = self.run_preprovision(identity, accounts_differ=True)
+
+        self.assertEqual(code, 1)
+        self.assertIn(shared.ACCOUNT_MISMATCH, output)
+
+    def test_setup_uses_the_configured_principal_id(self):
+        spec = importlib.util.spec_from_file_location("setup_under_test", HOOK.parent / "setup.py")
+        setup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(setup)
+        args = Namespace(environment="workshop-test")
+        with mock.patch.object(setup, "get_setting", return_value=PRINCIPAL_ID), \
+                mock.patch.dict(os.environ, {"AZURE_PRINCIPAL_ID": ""}), \
+                mock.patch.object(shared.subprocess, "run") as run:
+            identity = setup.learner_identity(args)
+
+        self.assertEqual(identity, shared.LearnerIdentity(PRINCIPAL_ID, "AZURE_PRINCIPAL_ID", None))
+        run.assert_not_called()
+
+
 class InventoryMcpAccessTests(unittest.TestCase):
     SETTINGS = {
         "INVENTORY_MCP_SP_ID": "resource-sp",

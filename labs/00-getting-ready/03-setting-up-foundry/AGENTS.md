@@ -67,6 +67,7 @@ the old model. Use `workshop-env` for later labs.
 - The normal setup creates the web chat app registration with delegated Foundry, Log Analytics, and Azure Monitor permissions by default; `WEBCHAT_CLIENT_ID` and `WEBCHAT_TENANT_ID` are `set` afterward. If opted out, the client ID is missing. Consent is handled at sign-in or by an authorized administrator.
 - If `Inventory MCP access: not ready`, follow its admin handoff: the learner sends the printed `az rest` command to the app owner or a Cloud Application Administrator, who runs it in Azure Cloud Shell (Bash). Don't run it yourself.
 - If client authorization cannot be updated, ask a Container App operator for help; don't overwrite the existing client list. Serialize setup reruns and client-list updates.
+- Sign-in errors are specific: subscription not chosen, not signed in, `az`/`azd` signed in as different accounts, a service principal sign-in, or a blocked directory lookup. For the last one, the learner sets `AZURE_PRINCIPAL_ID` (non-secret) to their user object ID from an administrator; don't look it up yourself.
 - If a service deployment fails, setup names it and reports both readiness checks as `not checked`; neither is verified.
 - The API check covers OpenAPI, not an authenticated operation. MCP discovery and `list_locations` use the learner's sign-in; a separate Toolbox inventory call checks the project identity. No hosted agent, or web chat is verified here.
 
