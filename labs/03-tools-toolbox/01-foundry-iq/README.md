@@ -116,7 +116,7 @@ happen when the documents don't cover a question?
 | Question | What to look for |
 | --- | --- |
 | What is the return window for purchases at a Street Archive outlet? | The outlet window from `SA-RET-POL-001`. |
-| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it? | The outlet rule **and** the holiday extension in section 14. Which deadline wins, and why? |
+| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it? | The outlet rule **and** the holiday extension in section 14, giving the January 31, 2027 deadline. Which deadline wins, and why? |
 | What internal thresholds do staff use to flag return abuse? | The customer documents don't include staff guidance. The answer should say so, not invent numbers. |
 | Does Florida law give me extra rights to return an online order? | The state supplement covers California, New York, and Texas only. The answer should say that Florida isn't covered. |
 
@@ -305,14 +305,14 @@ earlier tools don't change.
 
     ```bash
     azd ai agent invoke "$agent_name" --new-session --new-conversation \
-      "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it?"
+      "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it?"
     ```
 
 === "Windows (PowerShell)"
 
     ```powershell
     azd ai agent invoke $agentName --new-session --new-conversation `
-      "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it?"
+      "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it?"
     ```
 
 Compare the reply with what you saw in the playground in step 2. Then try a
@@ -326,8 +326,8 @@ To see which tools ran, open the agent's **Traces** tab in the
 
 ![A trace with the execute_tool knowledge_base_retrieve span selected between two chat calls. The Input shows the question the model sent to the tool. The Output shows the knowledge base's answer with reference IDs and the policy PDFs it used as sources.](./images/knowledge-base-retrieve-trace.png)
 
-**Check:** The reply gives a deadline and names a policy document, and the
-trace shows an `execute_tool knowledge_base_retrieve` span.
+**Check:** The reply gives the January 31, 2027 deadline and names a policy
+document, and the trace shows an `execute_tool knowledge_base_retrieve` span.
 
 If the tool returns a `Forbidden` error, the role from step 4 may not have
 applied yet. Wait a few minutes and ask again.

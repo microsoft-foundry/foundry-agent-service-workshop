@@ -44,7 +44,7 @@ Check azd exit codes before using captured settings; errors can appear on stdout
 - Step 6: learner opens the Foundry portal and inspects inventory and policy tool spans.
 
 ## Verify
-- Learner checks the deployed agent reports stock by location, does not invent an unknown SKU or claim a reservation, and still cites policy evidence.
+- Learner checks the deployed agent reports stock by location, does not invent an unknown SKU or claim a reservation, and still cites policy evidence (the January 31, 2027 deadline for the scarf question).
 - The trace shows `execute_tool get_stock` for the stock question.
 
 ## Teach-back

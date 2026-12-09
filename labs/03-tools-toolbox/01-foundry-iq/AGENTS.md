@@ -38,7 +38,7 @@ Read root `AGENTS.md` and this folder's README.
 
 ## Verify
 - The copied settings are present in the root environment and `azure.yaml` points to this lab with both Search settings.
-- The role assignment succeeds, and the deployed holiday-question reply gives a deadline and names a policy document.
+- The role assignment succeeds, and the deployed holiday-question reply gives the January 31, 2027 deadline (for the prompt's December 1, 2026 reference date) and names a policy document.
 - The learner finds the `execute_tool knowledge_base_retrieve` span in the trace.
 
 ## Teach-back

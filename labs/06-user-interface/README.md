@@ -247,7 +247,7 @@ tool cards and trace IDs are easy to tell apart.
 | Question | What to look for |
 | --- | --- |
 | What did I buy in order ORD-1001, and how much did I pay? | `lookup_order` with a **Local function** badge. |
-| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it? | `refund_policies___knowledge_base_retrieve` with a **Toolbox · Foundry IQ** badge; the reply names its sources. |
+| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it? | `refund_policies___knowledge_base_retrieve` with a **Toolbox · Foundry IQ** badge; the reply gives the January 31, 2027 deadline and names its sources. |
 | Do you have the Archive Cotton Crew Tee in Ink, size M? Which locations have it? | `inventory___` tools with a **Toolbox · MCP** badge. |
 | Do you have the Summit Waterproof Hiking Boot in brown, size 9, women's version? How much does it cost and how many are available? | `inventory_api___findProducts` and `inventory_api___getProduct` with a **Toolbox · API** badge. |
 | I bought the boots in ORD-1002 but they're outside the return window. Do you have them in size 10? | A **Local function** order lookup followed by **Toolbox · API** stock checks in the same answer. |

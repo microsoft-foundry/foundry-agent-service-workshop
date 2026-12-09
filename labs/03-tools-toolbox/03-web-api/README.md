@@ -431,7 +431,7 @@ Try these questions in fresh sessions and conversations:
 | Check Street Archive SKU SA-0001-INK-M by location. | The earlier MCP `get_stock` tool still works; it isn't sent to the outdoor API. |
 | What did I buy in order ORD-1001? | `lookup_order` still supplies order facts, without substituting a catalog item. |
 | I bought the boots in ORD-1002 but they're outside the return window. Do you have them in size 10? | It explains the return window and checks the outdoor catalog for the same boot in size 10, without showing a SKU. |
-| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it? | `knowledge_base_retrieve` still retrieves policy evidence and the reply names its sources. |
+| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it? | `knowledge_base_retrieve` still retrieves policy evidence, gives the January 31, 2027 deadline, and names its sources. |
 
 Use the same invocation pattern for each question:
 
