@@ -68,6 +68,8 @@ APP_REGISTRATION_ROLES = {
 # One ID, such as a Service Tree ID. The allowlist also keeps the value safe for
 # azd to substitute into main.parameters.json.
 SERVICE_REFERENCE = re.compile(r"[A-Za-z0-9._:/-]{1,128}")
+DEFAULT_WEBCHAT_ORIGIN = "http://localhost:5173"
+WEBCHAT_ORIGINS = (DEFAULT_WEBCHAT_ORIGIN, "https://localhost:5173")
 ROLE_SUMMARY = (
     "Foundry User (you and project identity), Foundry Project Manager (you), "
     "Search Service Contributor, Search Index Data Contributor, Search Index Data "
@@ -1197,6 +1199,15 @@ def preprovision() -> int:
     if deploy_webchat_auth not in {"true", "false"}:
         print("WORKSHOP_DEPLOY_WEBCHAT_AUTH must be true or false.")
         return 1
+    webchat_origin = (
+        setting("WORKSHOP_WEBCHAT_ORIGIN", DEFAULT_WEBCHAT_ORIGIN) or ""
+    ).strip().rstrip("/")
+    if webchat_origin not in WEBCHAT_ORIGINS:
+        print(
+            "WORKSHOP_WEBCHAT_ORIGIN must be http://localhost:5173 or "
+            "https://localhost:5173."
+        )
+        return 1
     service_reference = setting("WORKSHOP_SERVICE_MANAGEMENT_REFERENCE", "__none__")
     if service_reference != "__none__" and not SERVICE_REFERENCE.fullmatch(service_reference):
         print(
@@ -1360,6 +1371,7 @@ def preprovision() -> int:
             "WORKSHOP_SETUP_MODE": "quick",
             "WORKSHOP_DEPLOY_INVENTORY_APPS": deploy_inventory,
             "WORKSHOP_DEPLOY_WEBCHAT_AUTH": deploy_webchat_auth,
+            "WORKSHOP_WEBCHAT_ORIGIN": webchat_origin,
         }
     )
     owner_token = values["WORKSHOP_OWNER_TOKEN"]
@@ -1603,8 +1615,8 @@ def preprovision() -> int:
         print("  Inventory apps and their dedicated infrastructure: skipped")
     if deploy_webchat_auth == "true" and mode != "advanced":
         print(
-            "  Local web chat: single-tenant SPA app registration with a localhost "
-            "redirect URI, the Foundry delegated user_impersonation permission, and "
+            f"  Local web chat: single-tenant SPA app registration with redirect URI "
+            f"{webchat_origin}/, the Foundry delegated user_impersonation permission, and "
             "delegated Log Analytics Data.Read and Azure Monitor AMA.Ingest permissions "
             "for trace annotations; no client secret. Consent may require an administrator."
         )

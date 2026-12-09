@@ -2,7 +2,15 @@ import json
 import unittest
 
 import httpx
-from app import Settings, create_app, event_stream, require_bearer_token, tool_payload
+from app import (
+    Settings,
+    cors_origins_for,
+    create_app,
+    event_stream,
+    normalize_webchat_origin,
+    require_bearer_token,
+    tool_payload,
+)
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
@@ -304,6 +312,65 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertIn("try again", response.json()["detail"])
         self.assertEqual(len(calls), 2)
+
+    def test_cors_allowlist_matches_http_default_and_https_origin(self):
+        self.assertEqual(
+            cors_origins_for("http://localhost:5173/"),
+            ["http://localhost:5173", "http://127.0.0.1:5173"],
+        )
+        self.assertEqual(
+            cors_origins_for("https://localhost:5173/"),
+            ["https://localhost:5173", "https://127.0.0.1:5173"],
+        )
+
+        http_client = TestClient(create_app(SETTINGS))
+        allowed_http = http_client.get(
+            "/api/health", headers={"Origin": "http://localhost:5173"}
+        )
+        self.assertEqual(
+            allowed_http.headers.get("access-control-allow-origin"),
+            "http://localhost:5173",
+        )
+        blocked_https = http_client.get(
+            "/api/health", headers={"Origin": "https://localhost:5173"}
+        )
+        self.assertIsNone(blocked_https.headers.get("access-control-allow-origin"))
+
+        https_settings = Settings(
+            project_endpoint=SETTINGS.project_endpoint,
+            agent_name=SETTINGS.agent_name,
+            webchat_origin="https://localhost:5173",
+        )
+        https_client = TestClient(create_app(https_settings))
+        allowed_https = https_client.get(
+            "/api/health", headers={"Origin": "https://localhost:5173"}
+        )
+        self.assertEqual(
+            allowed_https.headers.get("access-control-allow-origin"),
+            "https://localhost:5173",
+        )
+        allowed_https_loopback = https_client.get(
+            "/api/health", headers={"Origin": "https://127.0.0.1:5173"}
+        )
+        self.assertEqual(
+            allowed_https_loopback.headers.get("access-control-allow-origin"),
+            "https://127.0.0.1:5173",
+        )
+        blocked_http = https_client.get(
+            "/api/health", headers={"Origin": "http://localhost:5173"}
+        )
+        self.assertIsNone(blocked_http.headers.get("access-control-allow-origin"))
+
+    def test_normalize_webchat_origin_rejects_non_local_origins(self):
+        for bad in (
+            "https://example.com",
+            "ftp://localhost:5173",
+            "http://localhost:5173/path",
+            "http://localhost:5173?x=1",
+        ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(RuntimeError):
+                    normalize_webchat_origin(bad)
 
 
 if __name__ == "__main__":
