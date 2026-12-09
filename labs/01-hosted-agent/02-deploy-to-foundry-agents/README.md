@@ -219,7 +219,7 @@ what gets deployed.
 
 The two settings changes come from `azd`. It supplies
 `FOUNDRY_PROJECT_ENDPOINT` and `AZURE_AI_MODEL_DEPLOYMENT_NAME` when it runs
-or deploys the app, so [`main.py`](shopping-assistant/main.py) removes `.env`
+or deploys the app, so `main.py` removes `.env`
 loading.
 
 ## 2. Create the project configuration with azd
