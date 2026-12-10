@@ -32,6 +32,7 @@ from setup_foundry.shared import (
     ensure_role_assignment,
     get_setting,
     has_role_assignment as shared_has_role_assignment,
+    list_role_assignments,
     monitoring_names,
     resolve_learner_identity,
     search_name,
@@ -2448,53 +2449,40 @@ def rollback_run(
     for assignment in state.get("role_assignments", []):
         if assignment.get("run_id") != run_id:
             continue
-        result = subprocess.run(
-            [
-                AZ,
-                "role",
-                "assignment",
-                "list",
-                "--scope",
-                assignment["scope"],
-                "--subscription",
-                args.subscription,
-                "--output",
-                "json",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        try:
-            assignments = json.loads(result.stdout)
-        except ValueError:
-            assignments = []
-        matching = (
-            next(
-                (
-                    item
-                    for item in assignments
-                    if item.get("id", "").lower() == assignment["id"].lower()
-                ),
-                None,
+        recorded_fields = ("id", "principal_id", "role_id", "scope")
+        assignments = (
+            list_role_assignments(args.subscription, assignment["scope"])
+            if all(
+                isinstance(assignment.get(field), str) and assignment[field].strip()
+                for field in recorded_fields
             )
-            if isinstance(assignments, list)
             else None
         )
-        if matching is None:
-            print("A run-created role assignment could not be verified and was retained.")
+        if assignments is None or any(
+            not isinstance(item.get("id"), str) or not item["id"].strip()
+            for item in assignments
+        ):
+            print(
+                "Role assignment verification was unavailable; "
+                "the recorded assignment was retained."
+            )
             failed = True
             retained_assignments.append(assignment)
             continue
-        role_id = matching.get("roleDefinitionId", "").rstrip("/").split("/")[-1]
+        matches = [
+            item for item in assignments if item["id"].lower() == assignment["id"].lower()
+        ]
         if (
-            result.returncode
-            or matching.get("principalId", "").lower()
-            != assignment.get("principal_id", "").lower()
-            or role_id.lower() != assignment.get("role_id", "").lower()
-            or matching.get("scope", "").lower() != assignment.get("scope", "").lower()
+            len(matches) != 1
+            or matches[0]["principalId"].lower() != assignment["principal_id"].lower()
+            or matches[0]["roleDefinitionId"].rstrip("/").split("/")[-1].lower()
+            != assignment["role_id"].lower()
+            or matches[0]["scope"].lower() != assignment["scope"].lower()
         ):
-            print("A run-created role assignment could not be verified and was retained.")
+            print(
+                "No unique role assignment matched the recorded details; "
+                "the recorded assignment was retained."
+            )
             failed = True
             retained_assignments.append(assignment)
             continue
