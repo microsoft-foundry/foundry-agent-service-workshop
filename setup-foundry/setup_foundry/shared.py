@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import NamedTuple
+from typing import Callable, NamedTuple
 from uuid import NAMESPACE_URL, uuid5
 
 
@@ -174,7 +174,12 @@ def project_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 
-def az_json(*args: str, allow_empty: bool = False, report_error: bool = False):
+def az_json(
+    *args: str,
+    allow_empty: bool = False,
+    report_error: bool = False,
+    on_error: Callable[[str], None] | None = None,
+):
     try:
         result = subprocess.run(
             [AZ, *args, "--output", "json"],
@@ -183,10 +188,14 @@ def az_json(*args: str, allow_empty: bool = False, report_error: bool = False):
             check=False,
         )
     except OSError as error:
+        if on_error:
+            on_error(str(error))
         if report_error:
             print(f"Azure CLI could not start: {error}", file=sys.stderr)
         return None
     if result.returncode:
+        if on_error:
+            on_error(result.stderr)
         if report_error:
             detail = result.stderr.strip() or "No error details were returned."
             print(
@@ -214,6 +223,7 @@ def az_rest(
     headers=None,
     allow_empty: bool = False,
     report_error: bool = False,
+    on_error: Callable[[str], None] | None = None,
 ):
     args = ["rest", "--method", method, "--url", url]
     if resource:
@@ -221,7 +231,12 @@ def az_rest(
     if headers:
         args += ["--headers", *headers]
     if body is None:
-        return az_json(*args, allow_empty=allow_empty, report_error=report_error)
+        return az_json(
+            *args,
+            allow_empty=allow_empty,
+            report_error=report_error,
+            on_error=on_error,
+        )
     with tempfile.NamedTemporaryFile(
         "w", suffix=".json", delete=False, encoding="utf-8"
     ) as handle:
@@ -233,6 +248,7 @@ def az_rest(
             f"@{handle.name}",
             allow_empty=allow_empty,
             report_error=report_error,
+            on_error=on_error,
         )
     finally:
         os.unlink(handle.name)

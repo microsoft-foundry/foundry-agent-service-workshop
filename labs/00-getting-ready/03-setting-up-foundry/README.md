@@ -450,11 +450,22 @@ The setup doesn't assign that role.
 | You | Inventory.Read app role, and owner of the app registration | Street Archive Inventory MCP app, when inventory is enabled |
 | Project identity | Inventory.Read app role, for the shopping Toolbox | Street Archive Inventory MCP app, when inventory is enabled |
 
+Who can assign `Inventory.Read` depends on the assignee:
+
+| Assignee | Who can assign the app role | Microsoft Learn |
+| --- | --- | --- |
+| User or group, including you | An owner of the service principal, or a Cloud Application Administrator, Application Administrator, or User Administrator | [Manage users and groups assignment to an application](https://learn.microsoft.com/entra/identity/enterprise-apps/assign-user-or-group-access-portal#prerequisites) |
+| Service principal, such as the project or agent identity | Assigning the role grants an application permission. For a custom API role such as `Inventory.Read`, use a Cloud Application Administrator or Application Administrator. Privileged Role Administrator is needed for Microsoft Graph app roles. | [Grant an appRoleAssignment for a service principal](https://learn.microsoft.com/graph/api/serviceprincipal-post-approleassignedto), [Grant tenant-wide admin consent](https://learn.microsoft.com/entra/identity/enterprise-apps/grant-admin-consent) |
+
 The inventory MCP and web chat app registrations are Microsoft Entra objects,
 not Azure resources. To create them, your account must be allowed to register
 applications. Setup stops before making any changes if it isn't. Because setup
-makes you the inventory app's owner, you can assign its role without an Entra
-administrator role. You'll use that in Lab 03.2 to give your agent access.
+makes you the inventory app's owner, you can assign `Inventory.Read` to
+yourself without an Entra administrator role. Assigning the role to the project
+or agent identity is different: those service-principal assignments need an
+Cloud Application Administrator or Application Administrator role, unless you
+already hold one of those roles.
+Lab 03.2 explains the agent identity handoff.
 The web chat registration requests Foundry's delegated `user_impersonation`
 permission. When you sign in to the chat, you or an administrator must consent
 according to your tenant's policy; setup doesn't grant tenant-wide consent.
@@ -491,10 +502,15 @@ azd -C setup-foundry env set WORKSHOP_GRANT_ROLES false -e "choose-a-unique-envi
 ```
 
 Provisioning still completes, but the access checks say **not ready** and print
-the commands an administrator needs to run. Have an authorized administrator
-run them, then run `azd -C setup-foundry up` again in the same environment to confirm
-access. Don't paste IDs or commands into a chat, and don't assign roles
-without approval.
+the commands needed for the missing assignments. If setup tried your user
+assignment and confirms you own the app, the role may still be replicating, so
+wait and rerun setup. If you aren't an owner, ask a current app owner or a
+Cloud Application Administrator to run the command. If automatic grants are
+disabled, you can run the command yourself when you own the app. For a
+service-principal assignment, send the command to a Cloud Application
+Administrator or Application Administrator. Then run `azd -C setup-foundry up`
+again in the same environment to confirm access. Don't paste IDs or commands
+into a chat, and don't assign roles without approval.
 
 For the API's AcrPull handoff, an authorized administrator can open the setup
 resource group in the Azure portal, select the Container Registry, then choose
@@ -503,10 +519,12 @@ resource group in the Azure portal, select the Container Registry, then choose
 whose name starts with `id-inventory-`. Review and assign the role, then retry
 setup. The services remain **not ready** until their access and readiness checks pass.
 
-For the MCP handoff, setup prints one `az rest` command that assigns you the
-**Read inventory** role. Send it to the app's owner or a Cloud Application
-Administrator to run in [Azure Cloud Shell](https://shell.azure.com) (Bash).
-It contains only IDs, no secrets.
+For the MCP handoff, setup prints an `az rest` command for each missing
+**Read inventory** assignment. For your user assignment, follow the ownership
+check above. For the project identity's service-principal assignment, send its
+command to a Cloud Application Administrator or Application Administrator to
+run in [Azure Cloud Shell](https://shell.azure.com) (Bash). The command contains
+only object and role IDs, no secrets; setup doesn't print raw Graph errors.
 
 </details>
 
