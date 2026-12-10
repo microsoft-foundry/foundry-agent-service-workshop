@@ -49,6 +49,11 @@ param deployInventoryApps string = 'true'
   'false'
 ])
 param deployWebChatAuth string = 'true'
+@allowed([
+  'http://localhost:5173'
+  'https://localhost:5173'
+])
+param webChatOrigin string = 'http://localhost:5173'
 param inventorySuffix string = '__auto__'
 @description('Service management reference, such as a Service Tree ID, for tenants that require one on new app registrations. __none__ leaves it unset.')
 param serviceManagementReference string = '__none__'
@@ -226,6 +231,7 @@ module foundation 'guarded-foundation.bicep' = {
     setupMode: setupMode
     deployInventoryApps: deployInventoryApps
     deployWebChatAuth: deployWebChatAuth
+    webChatOrigin: webChatOrigin
     webChatSuffix: webChatSuffix
     inventorySuffix: inventorySuffix
     serviceManagementReference: resolvedServiceManagementReference
@@ -261,3 +267,4 @@ output INVENTORY_MCP_SP_ID string = foundation.outputs.inventoryMcpServicePrinci
 output INVENTORY_MCP_READ_ROLE_ID string = foundation.outputs.inventoryMcpReadRoleId
 output WEBCHAT_CLIENT_ID string = foundation.outputs.webChatClientId
 output WEBCHAT_TENANT_ID string = tenant().tenantId
+output WEBCHAT_ORIGIN string = foundation.outputs.webChatOrigin

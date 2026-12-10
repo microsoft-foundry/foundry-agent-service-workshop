@@ -185,6 +185,11 @@ or require learner-supplied keys; never print `.env` contents or use
 The advanced setup path has its own readiness checks; it does not create the
 Lab 03 knowledge base or Lab 04 memory store.
 
+Azure role checks compare IDs without looking up principal or role names. An
+assignment inherited from a parent scope counts. During advanced setup rollback,
+an assignment is retained if the listing is unavailable or if the listed
+assignment doesn't match the recorded assignment ID, principal, role, and scope.
+
 The setup manages the non-secret `WORKSHOP_LAST_SYNCED_MODEL` setting to preserve
 the previous model across provisioning and interrupted synchronization. Do not edit it.
 

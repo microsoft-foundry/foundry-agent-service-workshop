@@ -91,6 +91,9 @@ From the **repository root**, install the runner's dependencies and write its
 settings to `labs/07-latency/.env`. The commands read your project endpoint,
 model deployment, and `LAB_ID` from azd without printing them.
 
+If installation fails, see
+[Package installation troubleshooting](../00-getting-ready/01-prerequisites/#package-installation-troubleshooting).
+
 === "macOS / Linux (bash)"
 
     ```bash

@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 from setup_foundry.shared import (
+    ACCOUNT_MISMATCH,
     AZ,
     AZD,
     CHAT_MODELS,
@@ -31,10 +32,23 @@ from setup_foundry.shared import (
     ensure_role_assignment,
     get_setting,
     has_role_assignment as shared_has_role_assignment,
+    list_role_assignments,
     monitoring_names,
+    resolve_learner_identity,
     search_name,
+    signed_in_accounts_differ,
     validate_model_and_search,
 )
+
+
+def learner_identity(args: argparse.Namespace):
+    return resolve_learner_identity(
+        os.environ.get("AZURE_PRINCIPAL_ID")
+        or get_setting("AZURE_PRINCIPAL_ID", args.environment),
+        getattr(args, "subscription", None),
+    )
+
+
 try:
     ACCESS_ATTEMPTS = max(1, int(os.environ.get("WORKSHOP_SETUP_ACCESS_ATTEMPTS", "10")))
 except ValueError:
@@ -1465,21 +1479,15 @@ def verify_monitoring(
     if not workspace_mode_known:
         print("The Log Analytics workspace access mode could not be verified.")
         ready = False
-    user = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if user.returncode or not user.stdout.strip():
-        print("Could not resolve the signed-in learner identity for Log Analytics Reader.")
+    identity = learner_identity(args)
+    if not identity.principal_id:
+        print(identity.message)
         ready = False
     else:
         try:
             UUID(project_identity)
-            UUID(user.stdout.strip())
         except ValueError:
-            print("A project or learner identity could not be verified.")
+            print("The project identity could not be verified.")
             return False
         assignments = [
             (
@@ -1490,14 +1498,14 @@ def verify_monitoring(
                 app_insights_id,
             ),
             (
-                user.stdout.strip(),
+                identity.principal_id,
                 "User",
                 "Log Analytics Reader",
                 "73c42c96-874c-492b-b04d-ab87d138a893",
                 app_insights_id,
             ),
             (
-                user.stdout.strip(),
+                identity.principal_id,
                 "User",
                 "Monitoring Metrics Publisher",
                 "3913510d-42f4-4e42-8a64-420c390055eb",
@@ -1507,7 +1515,7 @@ def verify_monitoring(
         if workspace_mode_known and not resource_context:
             assignments.append(
                 (
-                    user.stdout.strip(),
+                    identity.principal_id,
                     "User",
                     "Log Analytics Reader",
                     "73c42c96-874c-492b-b04d-ab87d138a893",
@@ -1732,19 +1740,16 @@ def verify_knowledge(
     if not (search_ready and deployment_ready):
         return False
 
-    user = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    learner = user.stdout.strip()
+    identity = learner_identity(args)
+    if not identity.principal_id:
+        print(identity.message)
+        return False
+    learner = identity.principal_id
     try:
-        UUID(learner)
         UUID(search_identity)
         UUID(project_identity)
     except ValueError:
-        print("A learner, project, or Search identity could not be verified.")
+        print("A project or Search identity could not be verified.")
         return False
     grants = (
         (learner, "User", "Search Service Contributor",
@@ -2150,19 +2155,16 @@ def verify_evaluation(
     if not judge_ready:
         return False
 
-    user = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    learner = user.stdout.strip()
+    identity = learner_identity(args)
+    if not identity.principal_id:
+        print(identity.message)
+        return False
+    learner = identity.principal_id
     project_identity = settings["AZURE_AI_PROJECT_IDENTITY_PRINCIPAL_ID"]
     try:
-        UUID(learner)
         UUID(project_identity)
     except ValueError:
-        print("A learner or project identity could not be verified.")
+        print("The project identity could not be verified.")
         return False
     # Evaluations call model deployments, which needs Foundry User on the account.
     grants_ready = True
@@ -2224,18 +2226,11 @@ def verify_agent_deployment_access(
     create_missing_roles: bool = True,
 ) -> bool:
     """Check the role that deploying the hosted agent from source needs."""
-    user = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    learner = user.stdout.strip()
-    try:
-        UUID(learner)
-    except ValueError:
-        print("The learner identity could not be verified.")
+    identity = learner_identity(args)
+    if not identity.principal_id:
+        print(identity.message)
         return False
+    learner = identity.principal_id
     ready = ensure_role_assignment(
         args,
         learner,
@@ -2454,53 +2449,40 @@ def rollback_run(
     for assignment in state.get("role_assignments", []):
         if assignment.get("run_id") != run_id:
             continue
-        result = subprocess.run(
-            [
-                AZ,
-                "role",
-                "assignment",
-                "list",
-                "--scope",
-                assignment["scope"],
-                "--subscription",
-                args.subscription,
-                "--output",
-                "json",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        try:
-            assignments = json.loads(result.stdout)
-        except ValueError:
-            assignments = []
-        matching = (
-            next(
-                (
-                    item
-                    for item in assignments
-                    if item.get("id", "").lower() == assignment["id"].lower()
-                ),
-                None,
+        recorded_fields = ("id", "principal_id", "role_id", "scope")
+        assignments = (
+            list_role_assignments(args.subscription, assignment["scope"])
+            if all(
+                isinstance(assignment.get(field), str) and assignment[field].strip()
+                for field in recorded_fields
             )
-            if isinstance(assignments, list)
             else None
         )
-        if matching is None:
-            print("A run-created role assignment could not be verified and was retained.")
+        if assignments is None or any(
+            not isinstance(item.get("id"), str) or not item["id"].strip()
+            for item in assignments
+        ):
+            print(
+                "Role assignment verification was unavailable; "
+                "the recorded assignment was retained."
+            )
             failed = True
             retained_assignments.append(assignment)
             continue
-        role_id = matching.get("roleDefinitionId", "").rstrip("/").split("/")[-1]
+        matches = [
+            item for item in assignments if item["id"].lower() == assignment["id"].lower()
+        ]
         if (
-            result.returncode
-            or matching.get("principalId", "").lower()
-            != assignment.get("principal_id", "").lower()
-            or role_id.lower() != assignment.get("role_id", "").lower()
-            or matching.get("scope", "").lower() != assignment.get("scope", "").lower()
+            len(matches) != 1
+            or matches[0]["principalId"].lower() != assignment["principal_id"].lower()
+            or matches[0]["roleDefinitionId"].rstrip("/").split("/")[-1].lower()
+            != assignment["role_id"].lower()
+            or matches[0]["scope"].lower() != assignment["scope"].lower()
         ):
-            print("A run-created role assignment could not be verified and was retained.")
+            print(
+                "No unique role assignment matched the recorded details; "
+                "the recorded assignment was retained."
+            )
             failed = True
             retained_assignments.append(assignment)
             continue
@@ -3553,6 +3535,10 @@ def main() -> int:
             selected_app_insights_id,
         )
     ):
+        return 1
+    # The azd steps below must run as the same account that az checks used.
+    if signed_in_accounts_differ():
+        print(ACCOUNT_MISMATCH)
         return 1
     if state:
         owner_token = state["owner_token"]

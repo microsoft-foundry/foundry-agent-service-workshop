@@ -2,6 +2,11 @@ extension microsoftGraphV1
 
 param suffix string
 param principalId string
+@allowed([
+  'http://localhost:5173'
+  'https://localhost:5173'
+])
+param webChatOrigin string = 'http://localhost:5173'
 param serviceManagementReference string = ''
 
 // Microsoft Foundry uses the delegated scope exposed by this Microsoft API.
@@ -56,7 +61,7 @@ resource appWithoutReference 'Microsoft.Graph/applications@v1.0' = if (empty(ser
   owners: owners
   spa: {
     redirectUris: [
-      'http://localhost:5173/'
+      '${webChatOrigin}/'
     ]
   }
   requiredResourceAccess: requiredResourceAccess
@@ -86,3 +91,4 @@ resource servicePrincipal 'Microsoft.Graph/servicePrincipals@v1.0' = {
 }
 
 output clientId string = registeredAppId
+output origin string = webChatOrigin

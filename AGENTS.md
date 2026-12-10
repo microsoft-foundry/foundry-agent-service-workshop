@@ -66,6 +66,11 @@ Use the `run-lab` skill if it's available (in Codex, read
   requirements-only labs, use `uv venv` and `uv pip install -r requirements.txt`.
   Run scripts with `uv run python <script>`. Don't install packages into a global
   Python environment.
+- If an install fails with a network, `401`/`403`, certificate, or hash/integrity
+  error, stop and point the learner to
+  `labs/00-getting-ready/01-prerequisites/README.md#package-installation-troubleshooting`.
+  Don't add an index, registry, trusted host, or certificate setting to repository
+  files; don't disable verification or ask for a mirror URL containing credentials.
 - Install only what the lab's files list, with the lab's commands. Don't add a
   package, change a version, add a package index, or run `npx` with a package the
   lab doesn't name. If something seems to be missing, stop and tell the learner.

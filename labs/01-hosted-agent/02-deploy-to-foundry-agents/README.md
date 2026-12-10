@@ -6,7 +6,7 @@
 
 **About 30 minutes** · **Deploys a hosted agent** · **Uses billable hosting and model usage**
 
-In Lab 01.1, we built the shopping assistant and tested it on our own computer.
+In Lab 01.1, we ran the shopping assistant and tested it on our own computer.
 That was enough to show the agent can handle a return conversation. It isn't
 enough to put it in front of customers. The agent runs only while our terminal
 is open, it talks to one person at a time, and it forgets the conversation as
@@ -151,12 +151,30 @@ azd auth login
 
 ## 1. Host your agent in Foundry Hosted Agents
 
-The [`shopping-assistant`](shopping-assistant/) uses the same prompt, tools,
-and model client as Lab 01.1. [`store_tools.py`](shopping-assistant/store_tools.py)
-hasn't changed.
+The [`shopping-assistant`](shopping-assistant/) app in this lab uses the same
+prompt, tools, and model client as Lab 01.1.
+[`store_tools.py`](shopping-assistant/store_tools.py) hasn't changed.
 
-We change the checkpointer and replace the terminal loop with a server that
-speaks the Responses protocol:
+To run the LangGraph app as a Foundry hosted agent without rewriting its graph
+logic, [`requirements.txt`](shopping-assistant/requirements.txt) adds
+[`langchain-azure-ai`](https://pypi.org/project/langchain-azure-ai/), the
+LangChain integration package for Azure AI and Microsoft Foundry, with its
+`[hosting]` extra:
+
+```text
+langchain-azure-ai[hosting]>=1.3.0,<2
+```
+
+The `[hosting]` extra installs the Foundry hosted-agent adapter dependencies
+and provides the two classes from `langchain_azure_ai.agents.hosting` that
+adapt the Lab 01.1 app for hosting:
+
+- **`ResponsesHostServer`** replaces the terminal chat loop with a web server
+  that speaks the Responses protocol and exposes Foundry's health check.
+- **`FoundryCheckpointSaver`** replaces `MemorySaver` so graph state is saved
+  in durable storage instead of disappearing when the process stops.
+
+Here is how [`main.py`](shopping-assistant/main.py) changes from Lab 01.1:
 
 ```diff
 - from dotenv import load_dotenv
@@ -181,18 +199,16 @@ speaks the Responses protocol:
 In Lab 01.1, `MemorySaver` kept the conversation in memory, so it was lost
 when you stopped the app. Here,
 [`FoundryCheckpointSaver`](https://pypi.org/project/langchain-azure-ai/#user-content-persisting-graph-state)
-from `langchain-azure-ai` saves the graph's checkpoints in Foundry State Store
-when the agent is hosted. State Store is durable storage managed by Foundry,
-so the saved state isn't lost when the agent process stops or restarts.
-Think of a checkpoint as a save point: it records the graph's state so the
-next turn can continue the conversation. When you run the app locally, the
-saver stores checkpoints in files on your computer instead.
+saves the graph's checkpoints in Foundry State Store when the agent is hosted.
+State Store is durable storage managed by Foundry, so the saved state isn't
+lost when the agent process stops or restarts. Think of a checkpoint as a save
+point: it records the graph's state so the next turn can continue the
+conversation. When you run the app locally, the saver stores checkpoints in
+files on your computer instead.
 
 The checkpoint is the graph's state, not the chat transcript or long-term
 memory. The Responses protocol handles the transcript; [Lab 04](../../04-memory/)
 covers long-term memory.
-In [`main.py`](shopping-assistant/main.py), we also replace `run_local_chat`
-with `ResponsesHostServer` and remove `.env` loading.
 
 `ResponsesHostServer` wraps your graph in a web server. It exposes the
 `/responses` endpoint and the health check that Foundry uses to know the
@@ -203,14 +219,8 @@ what gets deployed.
 
 The two settings changes come from `azd`. It supplies
 `FOUNDRY_PROJECT_ENDPOINT` and `AZURE_AI_MODEL_DEPLOYMENT_NAME` when it runs
-or deploys the app, so there's no `.env` file to load.
-
-[`requirements.txt`](shopping-assistant/requirements.txt) adds the
-`langchain-azure-ai` package with its hosting extra:
-
-```text
-langchain-azure-ai[hosting]>=1.3.0,<2
-```
+or deploys the app, so `main.py` removes `.env`
+loading.
 
 ## 2. Create the project configuration with azd
 
@@ -298,7 +308,16 @@ We'll try that exchange on our computer before deploying. We'll use
 `--no-client` option keeps Agent Inspector from opening; we'll send the
 request from another terminal instead.
 
-Open a terminal at the repository root and start the agent:
+Open a terminal at the repository root and start the agent. `azd ai agent run`
+creates and uses an app-specific virtual environment at
+`labs/01-hosted-agent/02-deploy-to-foundry-agents/shopping-assistant/.venv`,
+separate from the repository-root `.venv` used in Lab 01.1.
+
+> **Windows on Arm:** Before starting the local server, prepare and verify
+> `shopping-assistant\.venv` with x64 Python 3.14 using
+> [Windows on Arm local startup](#windows-on-arm-local-startup). Checking only
+> the repository-root `.venv` doesn't verify the interpreter `azd ai agent run`
+> uses.
 
 === "macOS / Linux (bash)"
 
@@ -451,7 +470,100 @@ You call the agent with Foundry User, which can also change agents. People
 and apps that only call the agent need just **Foundry Agent Consumer**, the
 least-privilege role for invoking agent endpoints.
 
+### Optional: Call the agent from Python (Responses API)
+
+Real applications call the deployed agent through the OpenAI Responses API
+rather than the CLI. `AIProjectClient.get_openai_client(agent_name=...)`
+returns a standard OpenAI Python client pointed at the agent's dedicated
+Responses endpoint and authenticated with Microsoft Entra ID through
+`DefaultAzureCredential` — no API keys required:
+
+```python
+with (
+    DefaultAzureCredential() as credential,
+    AIProjectClient(endpoint=endpoint, credential=credential) as project,
+    project.get_openai_client(agent_name=agent_name) as client,
+):
+    first = client.responses.create(
+        input="What did I buy in order ORD-1001?",
+    )
+    print(f"Turn 1> {first.output_text}")
+
+    session_id = (first.model_extra or {}).get("agent_session_id")
+    extra_body = {"agent_session_id": session_id} if session_id else None
+    follow_up = client.responses.create(
+        input="How much did I pay for it?",
+        previous_response_id=first.id,
+        extra_body=extra_body,
+    )
+    print(f"Turn 2> {follow_up.output_text}")
+```
+
+Pass `previous_response_id` on follow-up turns to continue the conversation,
+and pass `agent_session_id` in `extra_body` to stay on the same hosted
+session. The supplied [`invoke_agent.py`](invoke_agent.py) runs this two-turn
+exchange using the Python environment created in Lab 01.1 (no extra packages
+needed):
+
+=== "macOS / Linux (bash)"
+
+    ```bash
+    agent_name="shopping-assistant-$(azd env get-value LAB_ID)"
+    FOUNDRY_PROJECT_ENDPOINT="$(azd env get-value FOUNDRY_PROJECT_ENDPOINT)" \
+      uv run python labs/01-hosted-agent/02-deploy-to-foundry-agents/invoke_agent.py "$agent_name"
+    ```
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    $agentName = "shopping-assistant-$(azd env get-value LAB_ID)"
+    $env:FOUNDRY_PROJECT_ENDPOINT = azd env get-value FOUNDRY_PROJECT_ENDPOINT
+    uv run python labs\01-hosted-agent\02-deploy-to-foundry-agents\invoke_agent.py $agentName
+    ```
+
+**Check:** Turn 1 names the Trail Daypack, and Turn 2 returns its $69 price
+without repeating the order number. Later in the workshop,
+[Lab 03.4](../../03-tools-toolbox/04-toolbox/) extends this same pattern in
+[`approve.py`](../../03-tools-toolbox/04-toolbox/approve.py) to handle
+human-in-the-loop tool approvals.
+
 ## Troubleshooting
+
+### Windows on Arm local startup
+
+`azd ai agent run` uses the app virtual environment at
+`labs\01-hosted-agent\02-deploy-to-foundry-agents\shopping-assistant\.venv`,
+not the repository-root `.venv` from Lab 01.1. On Windows on Arm, if that app
+environment uses Arm64 Python, installing `requirements.txt` can fail because
+packages such as `tiktoken` and `cryptography` don't publish compatible Windows
+Arm64 wheels.
+
+Create (or replace an existing Arm64) app environment with x64 Python 3.14 from
+the repository root in PowerShell, then verify its architecture before running
+`azd ai agent run`. This leaves the repository-root `.venv` unchanged and keeps
+wheel-only installs intact:
+
+```powershell
+$env:UV_PYTHON_ARCH = 'x86_64'
+$venv = 'labs\01-hosted-agent\02-deploy-to-foundry-agents\shopping-assistant\.venv'
+uv venv --clear --python cpython-3.14-windows-x86_64 $venv
+& "$venv\Scripts\python.exe" -c "import sys, sysconfig; print(sys.version, sysconfig.get_platform())"
+```
+
+With `$env:UV_PYTHON_ARCH = 'x86_64'` set in the same terminal,
+`uv venv --clear --python 3.14 $venv` also selects x64 Python 3.14. Passing
+`cpython-3.14-windows-x86_64` explicitly works even if the user-level
+`UV_PYTHON_ARCH` variable from
+[Prerequisites](../../00-getting-ready/01-prerequisites/#windows-on-arm) isn't
+active in this terminal yet.
+
+**Check:** The final command prints Python `3.14` and `win-amd64`.
+
+Leave `$env:UV_PYTHON_ARCH = 'x86_64'` set in that terminal, then return to
+[step 3](#3-run-and-test-the-hosted-app-locally) and run
+`azd ai agent run $agentName --no-client`. To persist `UV_PYTHON_ARCH` for new
+terminals, see [Windows on Arm](../../00-getting-ready/01-prerequisites/#windows-on-arm)
+in Prerequisites.
 
 ### No deployed agent is recorded
 
@@ -474,6 +586,8 @@ which later labs can extend.
 - [Initialize a hosted agent project with azd](https://learn.microsoft.com/azure/foundry/agents/how-to/init-agent-project)
 - [Hosted-agent runtime contract and protocols](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-contract)
 - [Hosted-agent permissions](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions)
+- [Manage hosted agent sessions](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-sessions?pivots=python)
+- [Foundry Agent Service runtime components](https://learn.microsoft.com/azure/foundry/agents/concepts/runtime-components)
 
 [Next: Observability and evaluation](../../02-observability-and-evals/)
 

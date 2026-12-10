@@ -6,7 +6,7 @@
   <nav class="top-navigation" aria-label="Primary navigation">{% include "templates/top_links.html" %}</nav>
   <div class="header-actions">
     <button type="button" id="search-open" aria-label="Search" aria-haspopup="dialog">{{ icon("search") }}<span class="header-label">Search</span><kbd>⌘ K</kbd></button>
-    <a href="{{ config.repo_url }}" class="repository-link" aria-label="GitHub repository">{{ icon("repository") }}<span class="repository-label">GitHub <span aria-hidden="true">↗</span></span></a>
+    <a href="{{ config.repo_url }}" class="repository-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository (opens in a new tab)">{{ icon("repository") }}<span class="repository-label">GitHub <span aria-hidden="true">↗</span></span></a>
     <button type="button" id="theme-toggle" aria-label="Switch to dark theme"><span class="theme-action-light">{{ icon("sun") }}</span><span class="theme-action-dark">{{ icon("moon") }}</span><span data-theme-label>Dark</span></button>
     <button type="button" id="navigation-open" aria-haspopup="dialog" aria-controls="navigation-dialog" aria-expanded="false">{{ icon("menu") }}Menu</button>
   </div>

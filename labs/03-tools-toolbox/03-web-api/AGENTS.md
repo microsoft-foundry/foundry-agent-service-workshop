@@ -43,7 +43,7 @@ Check CLI exit codes before using captured settings. Never run the secret-produc
 - Outdoor search and exact-SKU answers match the API's price format and availability evidence.
 - Unknown SKUs produce errors, not invented products or zero stock.
 - Trace shows `execute_tool search_outdoor_products` and `execute_tool get_outdoor_product`; no credentials appear.
-- MCP, order, and cited policy answers still work. No reservation or refund is claimed.
+- MCP, order, and cited policy answers (the January 31, 2027 deadline for the scarf question) still work. No reservation or refund is claimed.
 
 ## Teach-back
 1. Which parts of an MCP tool contract did we write ourselves for the API?

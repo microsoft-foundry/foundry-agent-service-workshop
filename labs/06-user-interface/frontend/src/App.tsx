@@ -6,6 +6,7 @@ import {
 } from "@azure/msal-browser";
 import { useMsal } from "@azure/msal-react";
 import { AnnotationForm, type AnnotationInput } from "./Annotation";
+import { resolveApiBaseUrl } from "./origin";
 import { agentTracesUrl, responseTracesUrl } from "./traces";
 
 type Version = { version: string; status: string };
@@ -58,7 +59,7 @@ type StreamEvent = {
   message?: string;
 };
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL, window.location.origin);
 const SCOPE = import.meta.env.VITE_FOUNDRY_SCOPE;
 const PORTAL_URL = import.meta.env.VITE_FOUNDRY_PORTAL_URL;
 // Annotations read the agent span from Log Analytics and write feedback to Azure Monitor.

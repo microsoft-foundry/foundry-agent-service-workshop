@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import json
 import os
@@ -7,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import NamedTuple
 from uuid import NAMESPACE_URL, uuid5
 
 
@@ -236,6 +238,170 @@ def az_rest(
         os.unlink(handle.name)
 
 
+GUID = re.compile(
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+)
+ARM_RESOURCE = "https://management.azure.com"
+SUBSCRIPTION_NOT_RESOLVED = (
+    "Could not determine which Azure subscription to use. Select it with "
+    "az account set --subscription <subscription-id>, or set it with "
+    "azd -C setup-foundry env set AZURE_SUBSCRIPTION_ID <subscription-id>, then try again."
+)
+LEARNER_IDENTITY_MESSAGES = {
+    "not_signed_in": (
+        "Azure CLI isn't signed in, or its sign-in has expired. Run az login and "
+        "azd auth login with the same account, then try again."
+    ),
+    "service_principal": (
+        "Azure CLI is signed in as a service principal or managed identity. Setup "
+        "assigns workshop roles to your user account, so run az login and "
+        "azd auth login as that user, then try again."
+    ),
+    "directory_lookup_blocked": (
+        "Azure sign-in worked, but setup couldn't find your user object ID: the "
+        "sign-in token didn't include it, and your directory blocked the Microsoft "
+        "Graph lookup. Ask your administrator for your object ID, set it with "
+        "azd -C setup-foundry env set AZURE_PRINCIPAL_ID <object-id>, then try again."
+    ),
+    "subscription_not_in_cli": (
+        "Azure CLI can't use the subscription selected for setup. Run az login, "
+        "adding --tenant <tenant-id> if that subscription is in another directory, "
+        "and check that az account list shows it, then try again."
+    ),
+    "other_tenant": (
+        "The subscription selected for setup is in a different directory from "
+        "Azure CLI's current subscription, so setup can't look up your user there. "
+        "Run az account set --subscription <subscription-id> with the subscription "
+        "you chose, then try again."
+    ),
+    "invalid_principal_id": (
+        "AZURE_PRINCIPAL_ID isn't a valid object ID. Correct it, or remove it with "
+        "azd -C setup-foundry env set AZURE_PRINCIPAL_ID \"\" so setup can find "
+        "your identity, "
+        "then try again."
+    ),
+}
+ACCOUNT_MISMATCH = (
+    "Azure CLI and Azure Developer CLI are signed in as different accounts. "
+    "Run az login and azd auth login with the same account, then try again."
+)
+
+
+class LearnerIdentity(NamedTuple):
+    principal_id: str | None
+    source: str | None
+    failure: str | None
+
+    @property
+    def message(self) -> str:
+        return LEARNER_IDENTITY_MESSAGES.get(self.failure or "", "")
+
+
+def _token_claims(token) -> dict | None:
+    """Read claims from an access token in memory; never print or store it."""
+    value = token.get("accessToken") if isinstance(token, dict) else None
+    parts = value.split(".") if isinstance(value, str) else []
+    if len(parts) != 3:
+        return None
+    try:
+        claims = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)))
+    except ValueError:
+        return None
+    return claims if isinstance(claims, dict) else None
+
+
+def _signed_in_as_service_principal() -> bool:
+    account = az_json("account", "show")
+    user = account.get("user") if isinstance(account, dict) else None
+    return isinstance(user, dict) and user.get("type") == "servicePrincipal"
+
+
+def _tenant(*scope: str) -> str | None:
+    tenant = az_json("account", "show", *scope, "--query", "tenantId")
+    return tenant if isinstance(tenant, str) and GUID.fullmatch(tenant) else None
+
+
+def resolve_learner_identity(
+    configured: str | None = None, subscription: str | None = None
+) -> LearnerIdentity:
+    """Find the learner's object ID: configured value, token claim, then Graph.
+
+    Object IDs differ between directories, so the token is requested for the
+    selected subscription, and Graph is only asked when it's in az's current tenant.
+    """
+    configured = (configured or "").strip()
+    if configured:
+        if GUID.fullmatch(configured):
+            return LearnerIdentity(configured, "AZURE_PRINCIPAL_ID", None)
+        return LearnerIdentity(None, None, "invalid_principal_id")
+
+    scope = ("--subscription", subscription) if subscription else ()
+    token = az_json("account", "get-access-token", "--resource", ARM_RESOURCE, *scope)
+    claims = _token_claims(token)
+    if claims:
+        # User tokens carry delegated scopes (scp); app-only tokens don't.
+        if claims.get("idtyp") == "app" or "scp" not in claims:
+            return LearnerIdentity(None, None, "service_principal")
+        oid = claims.get("oid")
+        if isinstance(oid, str) and GUID.fullmatch(oid):
+            return LearnerIdentity(oid, "token", None)
+
+    if subscription:
+        # Only blame the subscription when az has a signed-in account at all.
+        if (
+            token is None
+            and az_json("account", "show", *scope) is None
+            and az_json("account", "show") is not None
+        ):
+            return LearnerIdentity(None, None, "subscription_not_in_cli")
+        target, current = _tenant(*scope), _tenant()
+        if target and current and target != current:
+            return LearnerIdentity(None, None, "other_tenant")
+
+    try:
+        result = subprocess.run(
+            [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return LearnerIdentity(None, None, "not_signed_in")
+    learner = result.stdout.strip() if result.returncode == 0 else ""
+    if GUID.fullmatch(learner):
+        return LearnerIdentity(learner, "graph", None)
+    if _signed_in_as_service_principal():
+        return LearnerIdentity(None, None, "service_principal")
+    if token is None:
+        return LearnerIdentity(None, None, "not_signed_in")
+    return LearnerIdentity(None, None, "directory_lookup_blocked")
+
+
+def signed_in_accounts_differ() -> bool:
+    """True only when az and azd both report a signed-in account and they differ."""
+    account = az_json("account", "show")
+    user = account.get("user") if isinstance(account, dict) else None
+    az_name = user.get("name") if isinstance(user, dict) else None
+    try:
+        result = subprocess.run(
+            [AZD, "auth", "status", "--output", "json"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        status = json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, ValueError):
+        return False
+    azd_name = (
+        status.get("email")
+        if isinstance(status, dict) and status.get("status") == "authenticated"
+        else None
+    )
+    if not (isinstance(az_name, str) and isinstance(azd_name, str) and az_name and azd_name):
+        return False
+    return az_name.casefold() != azd_name.casefold()
+
+
 def get_setting(name: str, environment: str) -> str | None:
     result = subprocess.run(
         [AZD, "env", "get-value", name, "--environment", environment],
@@ -249,42 +415,49 @@ def get_setting(name: str, environment: str) -> str | None:
     return result.stdout.strip()
 
 
+def list_role_assignments(
+    subscription: str, scope: str, *, include_inherited: bool = False
+) -> list[dict[str, str]] | None:
+    assignments = az_json(
+        "role",
+        "assignment",
+        "list",
+        "--scope",
+        scope,
+        *(("--include-inherited",) if include_inherited else ()),
+        "--subscription",
+        subscription,
+        "--fill-principal-name",
+        "false",
+        "--fill-role-definition-name",
+        "false",
+    )
+    fields = ("principalId", "roleDefinitionId", "scope")
+    if not isinstance(assignments, list) or any(
+        not isinstance(item, dict)
+        or any(
+            not isinstance(item.get(field), str) or not item[field].strip()
+            for field in fields
+        )
+        for item in assignments
+    ):
+        return None
+    return assignments
+
+
 def has_role_assignment(
     subscription: str, principal_id: str, role_id: str, scope: str
 ) -> bool | None:
-    result = subprocess.run(
-        [
-            AZ,
-            "role",
-            "assignment",
-            "list",
-            "--scope",
-            scope,
-            "--include-inherited",
-            "--subscription",
-            subscription,
-            "--output",
-            "json",
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode:
-        return None
-    try:
-        assignments = json.loads(result.stdout)
-    except ValueError:
-        return None
-    if not isinstance(assignments, list):
+    assignments = list_role_assignments(subscription, scope, include_inherited=True)
+    if assignments is None:
         return None
     target = scope.rstrip("/").lower()
     return any(
-        item.get("principalId", "").lower() == principal_id.lower()
-        and item.get("roleDefinitionId", "").rstrip("/").split("/")[-1].lower()
+        item["principalId"].lower() == principal_id.lower()
+        and item["roleDefinitionId"].rstrip("/").split("/")[-1].lower()
         == role_id.lower()
         and (
-            target == (assigned := item.get("scope", "").rstrip("/").lower())
+            target == (assigned := item["scope"].rstrip("/").lower())
             or target.startswith(assigned + "/")
         )
         for item in assignments
@@ -453,8 +626,76 @@ def embedding_model_options(models, usage) -> list[tuple[str, str, str, int]]:
     return options
 
 
+def _search_region_capabilities(region: object) -> tuple[bool, bool]:
+    if not isinstance(region, dict):
+        return False, False
+    basic = any(
+        isinstance(item, dict)
+        and (item.get("sku") or {}).get("name", "").lower() == "basic"
+        for item in region.get("skus", [])
+    )
+    semantic = any(
+        isinstance(item, dict) and item.get("name") == "SemanticSearch"
+        for item in region.get("features", [])
+    )
+    return basic, semantic
+
+
+def validate_search_region(search_location: str) -> bool:
+    offerings = az_rest("post", SEARCH_OFFERINGS_URL)
+    try:
+        regions = offerings["regions"]
+        if not isinstance(regions, list):
+            raise TypeError
+        target = search_location.replace(" ", "").lower()
+        region = next(
+            (
+                item
+                for item in regions
+                if isinstance(item, dict)
+                and str(item.get("regionName") or "").replace(" ", "").lower() == target
+            ),
+            None,
+        )
+        basic, semantic = _search_region_capabilities(region)
+        available_regions = sorted(
+            {
+                name
+                for item in regions
+                if isinstance(item, dict)
+                and all(_search_region_capabilities(item))
+                and (name := str(item.get("regionName") or "").replace(" ", "").lower())
+            }
+        )
+    except (TypeError, KeyError, AttributeError):
+        print("Cannot check Azure AI Search availability; no resources were changed.")
+        return False
+    if not basic or not semantic:
+        reason = (
+            f"Azure AI Search Basic tier is not available in {search_location} "
+            "right now."
+            if not basic
+            else f"Semantic ranker is not available in {search_location}."
+        )
+        print(
+            f"{reason} Setup does not choose a different region for you; "
+            "no Azure resources were changed.\n"
+            "To place Azure AI Search in another region (for example eastus2) "
+            "while keeping your Foundry region, set WORKSHOP_SEARCH_LOCATION "
+            "and rerun setup:\n"
+            "  azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION <region>"
+        )
+        if available_regions:
+            print(
+                "Regions currently offering Basic tier and semantic ranker: "
+                + ", ".join(available_regions)
+            )
+        return False
+    return True
+
+
 def validate_model_and_search(
-    args, preexisting: set[str] | None = None
+    args, preexisting: set[str] | None = None, *, check_search_region: bool = True
 ) -> bool:
     preexisting = preexisting or set()
     group_id = (
@@ -574,37 +815,7 @@ def validate_model_and_search(
                         "in the setup-foundry azd environment, then rerun setup."
                     )
             return False
-    offerings = az_rest("post", SEARCH_OFFERINGS_URL)
-    try:
-        region = next(
-            item
-            for item in offerings["regions"]
-            if item.get("regionName", "").replace(" ", "").lower()
-            == args.search_location.lower()
-        )
-        basic = any(
-            (item.get("sku") or {}).get("name", "").lower() == "basic"
-            for item in region.get("skus", [])
-        )
-        semantic = any(
-            item.get("name") == "SemanticSearch" for item in region.get("features", [])
-        )
-    except StopIteration:
-        basic = semantic = False
-    except (TypeError, KeyError, AttributeError):
-        print("Cannot check Azure AI Search availability; no resources were changed.")
-        return False
-    if not basic:
-        print(
-            f"Azure AI Search Basic tier is not available in {args.search_location} "
-            "right now. Choose a different Search region; setup does not substitute one."
-        )
-        return False
-    if not semantic:
-        print(
-            f"Semantic ranker is not available in {args.search_location}. Choose a "
-            "different Search region."
-        )
+    if check_search_region and not validate_search_region(args.search_location):
         return False
     search_service_name = getattr(args, "search_service_name", None) or search_name(
         args.account

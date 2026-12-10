@@ -14,7 +14,7 @@ failed along the way.
 
 This is the architecture from [Lab 01.2](../../01-hosted-agent/02-deploy-to-foundry-agents/),
 with one addition. While the hosted session handles a request, it sends
-OpenTelemetry data about the agent, model, and tool calls to the Application
+[OpenTelemetry](https://opentelemetry.io/docs/what-is-opentelemetry/) data about the agent, model, and tool calls to the Application
 Insights resource connected to the project. The Foundry portal reads that data
 to show traces, the annotations we add during review, and the monitoring
 dashboard.
@@ -259,6 +259,9 @@ to record whether the response helped the customer.
     On an Intel Mac, use a Linux or Windows environment for this script; see
     [macOS on Intel](../../00-getting-ready/01-prerequisites/#macos-on-intel).
 
+    If installation fails, see
+    [Package installation troubleshooting](../../00-getting-ready/01-prerequisites/#package-installation-troubleshooting).
+
     === "macOS / Linux (bash)"
 
         ```bash
@@ -411,6 +414,7 @@ you'll evaluate how the assistant handles a range of customer questions.
 - [Application Insights authentication options](https://learn.microsoft.com/azure/azure-monitor/app/azure-ad-authentication)
 - [Create Application Insights with Azure CLI](https://learn.microsoft.com/cli/azure/monitor/app-insights/component#az-monitor-app-insights-component-create)
 - [Application Insights managed workspaces](https://learn.microsoft.com/azure/azure-monitor/app/managed-workspaces)
+- [OpenTelemetry overview](https://opentelemetry.io/docs/what-is-opentelemetry/)
 
 [Next: Evaluations](../02-evals/)
 

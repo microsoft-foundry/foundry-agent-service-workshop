@@ -40,7 +40,7 @@ Check CLI exit codes before using captured settings. Don't dump resolved configu
 
 ## Verify
 - `versions list` shows a default version that includes web search, and `explore.py` lists `web_search`.
-- Traces show `execute_tool inventory_api___findProducts` or `inventory_api___getProduct`, `inventory___` and `refund_policies___` tools; no credentials appear.
+- Traces show `execute_tool inventory_api___findProducts` or `inventory_api___getProduct`, `inventory___` and `refund_policies___` tools (giving the January 31, 2027 deadline for the scarf question); no credentials appear.
 - Approved run contains `execute_tool web_search` and cites web sources; declined run has no web search and says so.
 - The stock question runs without an approval prompt.
 - Order lookups still run locally. No reservation, return submission, or refund is claimed.
