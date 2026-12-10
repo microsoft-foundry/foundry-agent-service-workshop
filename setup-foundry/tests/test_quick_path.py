@@ -1040,6 +1040,7 @@ class QuickPathHookTests(unittest.TestCase):
         usage: dict[str, int] | None = None,
         deploy_inventory: str = "",
         deploy_webchat_auth: str = "",
+        webchat_origin: str = "",
         app_regions: list[str] | None = None,
         registry_regions: list[str] | None = None,
         existing_resources: list[dict] | None = None,
@@ -1150,6 +1151,7 @@ class QuickPathHookTests(unittest.TestCase):
             "TEST_AZD_AZURE_RESOURCE_GROUP": existing_resource_group,
             "TEST_AZD_WORKSHOP_DEPLOY_INVENTORY_APPS": deploy_inventory,
             "TEST_AZD_WORKSHOP_DEPLOY_WEBCHAT_AUTH": deploy_webchat_auth,
+            "TEST_AZD_WORKSHOP_WEBCHAT_ORIGIN": webchat_origin,
             "TEST_AZD_WORKSHOP_SERVICE_MANAGEMENT_REFERENCE": service_reference,
             "TEST_AZD_WORKSHOP_NAME_ID": existing_name_id,
             "TEST_AZD_WORKSHOP_RESOURCE_GROUP": (
@@ -1260,6 +1262,29 @@ class QuickPathHookTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("WORKSHOP_DEPLOY_WEBCHAT_AUTH must be true or false", result.stdout)
         self.assertNotIn("WORKSHOP_SETUP_MODE=quick", environment_changes)
+
+    def test_preprovision_supports_https_web_chat_origin_and_rejects_invalid_values(self):
+        default_result, default_changes = self.run_preprovision("yes\n")
+        self.assertEqual(default_result.returncode, 0, default_result.stdout + default_result.stderr)
+        self.assertIn("redirect URI http://localhost:5173/", default_result.stdout)
+        self.assertIn("WORKSHOP_WEBCHAT_ORIGIN=http://localhost:5173", default_changes)
+
+        https_result, https_changes = self.run_preprovision(
+            "yes\n", webchat_origin="https://localhost:5173/"
+        )
+        self.assertEqual(https_result.returncode, 0, https_result.stdout + https_result.stderr)
+        self.assertIn("redirect URI https://localhost:5173/", https_result.stdout)
+        self.assertIn("WORKSHOP_WEBCHAT_ORIGIN=https://localhost:5173", https_changes)
+
+        invalid_result, invalid_changes = self.run_preprovision(
+            "yes\n", webchat_origin="https://example.com"
+        )
+        self.assertNotEqual(invalid_result.returncode, 0)
+        self.assertIn(
+            "WORKSHOP_WEBCHAT_ORIGIN must be http://localhost:5173 or https://localhost:5173.",
+            invalid_result.stdout,
+        )
+        self.assertNotIn("WORKSHOP_SETUP_MODE=quick", invalid_changes)
 
     def test_preprovision_plan_shows_service_management_reference_only_when_set(self):
         unset, _ = self.run_preprovision("no\n")
@@ -1990,8 +2015,10 @@ class QuickPathInfrastructureTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("az"), "Azure CLI is required for Bicep snapshots")
     def test_web_chat_registration_is_on_by_default_and_absent_when_skipped(self):
+        az = shutil.which("az")
+        assert az is not None
         version = subprocess.run(
-            ["az", "bicep", "version"], capture_output=True, text=True, check=False
+            [az, "bicep", "version"], capture_output=True, text=True, check=False
         )
         match = re.search(r"Bicep CLI version (\d+)\.(\d+)\.(\d+)", version.stdout)
         if not match or tuple(map(int, match.groups())) < (0, 41, 2):
@@ -2003,9 +2030,13 @@ class QuickPathInfrastructureTests(unittest.TestCase):
             azd_parameters["deployWebChatAuth"]["value"],
             "${WORKSHOP_DEPLOY_WEBCHAT_AUTH=true}",
         )
+        self.assertEqual(
+            azd_parameters["webChatOrigin"]["value"],
+            "${WORKSHOP_WEBCHAT_ORIGIN=http://localhost:5173}",
+        )
         with tempfile.TemporaryDirectory() as temp:
             template = Path(os.path.relpath(HOOK.parent / "infra" / "main.bicep", temp))
-            for mode in ("default", "disabled", "advanced"):
+            for mode in ("default", "https", "disabled", "advanced"):
                 with self.subTest(mode=mode):
                     parameters = Path(temp) / f"webchat-{mode}.bicepparam"
                     parameters.write_text(
@@ -2016,7 +2047,9 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                         "param reuseResourceGroup = 'true'\n"
                         "param deployInventoryApps = 'false'\n"
                         + (
-                            "param deployWebChatAuth = 'false'\n"
+                            "param webChatOrigin = 'https://localhost:5173'\n"
+                            if mode == "https"
+                            else "param deployWebChatAuth = 'false'\n"
                             if mode == "disabled"
                             else "param setupMode = 'advanced'\n"
                             if mode == "advanced"
@@ -2025,7 +2058,7 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                     )
                     result = subprocess.run(
                         [
-                            "az", "bicep", "snapshot", "--file", str(parameters),
+                            az, "bicep", "snapshot", "--file", str(parameters),
                             "--subscription-id", SUBSCRIPTION, "--location",
                             "swedencentral", "--only-show-errors",
                         ],
@@ -2042,15 +2075,22 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                         "Microsoft.Graph/applications@v1.0",
                         "Microsoft.Graph/servicePrincipals@v1.0",
                     ):
-                        self.assertEqual(resource_type in types, mode == "default", types)
-                    if mode == "default":
+                        self.assertEqual(
+                            resource_type in types, mode in {"default", "https"}, types
+                        )
+                    if mode in {"default", "https"}:
                         app = next(
                             resource for resource in snapshot["predictedResources"]
                             if resource["type"] == "Microsoft.Graph/applications@v1.0"
                         )
+                        expected_redirect = (
+                            "https://localhost:5173/"
+                            if mode == "https"
+                            else "http://localhost:5173/"
+                        )
                         self.assertEqual(app["properties"]["signInAudience"], "AzureADMyOrg")
                         self.assertEqual(
-                            app["properties"]["spa"]["redirectUris"], ["http://localhost:5173/"]
+                            app["properties"]["spa"]["redirectUris"], [expected_redirect]
                         )
                         self.assertEqual(
                             app["properties"]["requiredResourceAccess"],
@@ -2497,6 +2537,187 @@ class QuickPathInfrastructureTests(unittest.TestCase):
         )
 
 
+def fake_token(claims):
+    def encode(value):
+        raw = json.dumps(value).encode()
+        return shared.base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+    return {"accessToken": f"{encode({'alg': 'none'})}.{encode(claims)}.signature"}
+
+
+def completed(returncode=0, stdout=""):
+    return subprocess.CompletedProcess([], returncode, stdout=stdout, stderr="")
+
+
+class LearnerIdentityTests(unittest.TestCase):
+    USER_TOKEN = fake_token({"oid": PRINCIPAL_ID, "scp": "user_impersonation"})
+
+    def resolve(self, token, graph=None, account=None, configured=None):
+        def az_json(*args, **_):
+            if args[:2] == ("account", "get-access-token"):
+                return token
+            if args[:2] == ("account", "show"):
+                return account
+            return None
+
+        graph = graph or completed(1)
+        with mock.patch.object(shared, "az_json", side_effect=az_json), \
+                mock.patch.object(shared.subprocess, "run", return_value=graph) as run:
+            return shared.resolve_learner_identity(configured), run
+
+    def test_token_claim_is_used_when_the_directory_lookup_is_blocked(self):
+        identity, run = self.resolve(self.USER_TOKEN)
+
+        self.assertEqual(identity, shared.LearnerIdentity(PRINCIPAL_ID, "token", None))
+        run.assert_not_called()
+
+    def test_graph_is_the_last_fallback(self):
+        identity, _ = self.resolve({"accessToken": "opaque"}, completed(0, PRINCIPAL_ID + "\n"))
+
+        self.assertEqual(identity, shared.LearnerIdentity(PRINCIPAL_ID, "graph", None))
+
+    def test_configured_principal_id_wins_without_calling_azure_cli(self):
+        identity, run = self.resolve(None, configured=PRINCIPAL_ID)
+
+        self.assertEqual(identity.source, "AZURE_PRINCIPAL_ID")
+        run.assert_not_called()
+
+    def test_each_failure_has_its_own_message(self):
+        cases = {
+            "not_signed_in": self.resolve(None)[0],
+            "service_principal": self.resolve(fake_token({"oid": PRINCIPAL_ID, "idtyp": "app"}))[0],
+            "directory_lookup_blocked": self.resolve(fake_token({"scp": "user_impersonation"}))[0],
+            "invalid_principal_id": self.resolve(None, configured="someone@example.com")[0],
+        }
+        for failure, identity in cases.items():
+            with self.subTest(failure=failure):
+                self.assertIsNone(identity.principal_id)
+                self.assertEqual(identity.failure, failure)
+        self.assertEqual(len({identity.message for identity in cases.values()}), len(cases))
+
+    def test_service_principal_sign_in_is_detected_when_token_and_graph_fail(self):
+        identity, _ = self.resolve(None, account={"user": {"type": "servicePrincipal"}})
+
+        self.assertEqual(identity.failure, "service_principal")
+
+    def resolve_for_subscription(self, token, tenants, can_use_subscription=True):
+        calls = []
+
+        def az_json(*args, **_):
+            calls.append(args)
+            if args[:2] == ("account", "get-access-token"):
+                return token
+            if args[:2] == ("account", "show"):
+                if "--subscription" in args and not can_use_subscription:
+                    return None
+                if "tenantId" in args:
+                    return tenants["selected" if "--subscription" in args else "current"]
+                return {}
+            return None
+
+        with mock.patch.object(shared, "az_json", side_effect=az_json), \
+                mock.patch.object(shared.subprocess, "run", return_value=completed(1)) as run:
+            identity = shared.resolve_learner_identity(subscription=SUBSCRIPTION)
+        return identity, calls, run
+
+    def test_token_is_requested_for_the_selected_subscription(self):
+        identity, calls, _ = self.resolve_for_subscription(self.USER_TOKEN, {})
+
+        self.assertEqual(identity.principal_id, PRINCIPAL_ID)
+        self.assertIn(
+            ("account", "get-access-token", "--resource", shared.ARM_RESOURCE,
+             "--subscription", SUBSCRIPTION),
+            calls,
+        )
+
+    def test_graph_is_not_used_for_a_subscription_in_another_tenant(self):
+        tenants = {
+            "selected": "00000000-0000-0000-0000-0000000000aa",
+            "current": "00000000-0000-0000-0000-0000000000bb",
+        }
+        identity, _, run = self.resolve_for_subscription({"accessToken": "opaque"}, tenants)
+
+        self.assertEqual(identity.failure, "other_tenant")
+        run.assert_not_called()
+
+    def test_subscription_that_azure_cli_cannot_use_is_reported(self):
+        identity, _, _ = self.resolve_for_subscription(None, {}, can_use_subscription=False)
+
+        self.assertEqual(identity.failure, "subscription_not_in_cli")
+
+    def test_signed_out_cli_is_not_blamed_on_the_subscription(self):
+        with mock.patch.object(shared, "az_json", return_value=None), \
+                mock.patch.object(shared.subprocess, "run", return_value=completed(1)):
+            identity = shared.resolve_learner_identity(subscription=SUBSCRIPTION)
+
+        self.assertEqual(identity.failure, "not_signed_in")
+
+    def test_mismatched_az_and_azd_accounts_are_detected(self):
+        az_account = {"user": {"name": "Learner@Example.com", "type": "user"}}
+        cases = (
+            ("learner@example.com", 0, False),
+            ("other@example.com", 0, True),
+            ("other@example.com", 1, False),
+        )
+        for email, returncode, expected in cases:
+            status = json.dumps({"status": "authenticated", "type": "user", "email": email})
+            with self.subTest(email=email, returncode=returncode), \
+                    mock.patch.object(shared, "az_json", return_value=az_account), \
+                    mock.patch.object(
+                        shared.subprocess, "run", return_value=completed(returncode, status)
+                    ):
+                self.assertIs(shared.signed_in_accounts_differ(), expected)
+
+    def run_preprovision(self, identity=None, accounts_differ=False):
+        output = io.StringIO()
+        identity_patch = (
+            mock.patch.object(hooks, "learner_identity", return_value=identity)
+            if identity else contextlib.nullcontext()
+        )
+        with tempfile.TemporaryDirectory() as temp, \
+                mock.patch.object(hooks, "ROOT", Path(temp)), \
+                mock.patch.dict(os.environ, {"AZURE_ENV_NAME": "workshop-test"}), \
+                mock.patch.dict(os.environ, {"AZURE_PRINCIPAL_ID": ""}), \
+                mock.patch.object(hooks, "setting", side_effect=lambda name, fallback=None: fallback), \
+                mock.patch.object(hooks, "current_subscription", return_value=SUBSCRIPTION), \
+                identity_patch, \
+                mock.patch.object(hooks, "signed_in_accounts_differ", return_value=accounts_differ), \
+                mock.patch.object(hooks, "ask_for_location", return_value=None), \
+                contextlib.redirect_stdout(output):
+            code = hooks.preprovision()
+        return code, output.getvalue()
+
+    def test_preprovision_prints_the_specific_failure_without_token_values(self):
+        token = fake_token({"scp": "user_impersonation"})
+        with mock.patch.object(shared, "az_json", return_value=token), \
+                mock.patch.object(shared.subprocess, "run", return_value=completed(1)):
+            code, output = self.run_preprovision()
+
+        self.assertEqual(code, 1)
+        self.assertIn(shared.LEARNER_IDENTITY_MESSAGES["directory_lookup_blocked"], output)
+        self.assertNotIn(token["accessToken"], output)
+
+    def test_preprovision_stops_when_az_and_azd_accounts_differ(self):
+        identity = shared.LearnerIdentity(PRINCIPAL_ID, "token", None)
+        code, output = self.run_preprovision(identity, accounts_differ=True)
+
+        self.assertEqual(code, 1)
+        self.assertIn(shared.ACCOUNT_MISMATCH, output)
+
+    def test_setup_uses_the_configured_principal_id(self):
+        spec = importlib.util.spec_from_file_location("setup_under_test", HOOK.parent / "setup.py")
+        setup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(setup)
+        args = Namespace(environment="workshop-test")
+        with mock.patch.object(setup, "get_setting", return_value=PRINCIPAL_ID), \
+                mock.patch.dict(os.environ, {"AZURE_PRINCIPAL_ID": ""}), \
+                mock.patch.object(shared.subprocess, "run") as run:
+            identity = setup.learner_identity(args)
+
+        self.assertEqual(identity, shared.LearnerIdentity(PRINCIPAL_ID, "AZURE_PRINCIPAL_ID", None))
+        run.assert_not_called()
+
+
 class InventoryMcpAccessTests(unittest.TestCase):
     SETTINGS = {
         "INVENTORY_MCP_SP_ID": "resource-sp",
@@ -2594,6 +2815,7 @@ class InventoryMcpClientPolicyTests(unittest.TestCase):
     AGENT_TWO = "00000000-0000-0000-0000-000000000014"
     AUDIENCE = f"api://{TENANT}/street-archive-inventory-test"
     ISSUER = f"https://login.microsoftonline.com/{TENANT}/v2.0"
+    SENSITIVE = "synthetic-token-in-cli-or-http-error"
 
     def setUp(self):
         self.config = {
@@ -2630,15 +2852,35 @@ class InventoryMcpClientPolicyTests(unittest.TestCase):
         }
         self.puts = []
         self.output = io.StringIO()
+        self.errors = io.StringIO()
         self.enterContext(contextlib.redirect_stdout(self.output))
+        self.enterContext(contextlib.redirect_stderr(self.errors))
         self.enterContext(mock.patch.object(
             hooks, "setting", side_effect=lambda name, fallback=None: settings.get(name, fallback)
         ))
-        self.enterContext(mock.patch.object(
-            hooks, "inventory_auth_expectations",
-            return_value=(self.RESOURCE_CLIENT, self.ISSUER),
+        self.tenant = self.TENANT
+        self.app_id = self.RESOURCE_CLIENT
+        self.authority = "https://login.microsoftonline.com/"
+        self.cli = self.enterContext(mock.patch.object(
+            shared.subprocess, "run", side_effect=self.run_az
         ))
         self.rest = self.enterContext(mock.patch.object(hooks, "az_rest", side_effect=self.request))
+
+    def run_az(self, command, **_):
+        match command[1:3]:
+            case ["account", "get-access-token"]:
+                value = {"accessToken": self.SENSITIVE}
+            case ["account", "show"]:
+                value = self.tenant
+            case ["ad", "sp"]:
+                value = self.app_id
+            case ["cloud", "show"]:
+                value = self.authority
+            case _:
+                self.fail("Unexpected Azure CLI call")
+        if value is None:
+            return subprocess.CompletedProcess(command, 1, "", self.SENSITIVE)
+        return subprocess.CompletedProcess(command, 0, json.dumps(value), "")
 
     def request(self, method, url, **kwargs):
         if url.startswith(hooks.GRAPH):
@@ -2650,6 +2892,17 @@ class InventoryMcpClientPolicyTests(unittest.TestCase):
             self.config = copy.deepcopy(kwargs["body"])
             return {}
         self.fail(f"Unexpected auth method: {method}")
+
+    def check_reuse(self):
+        with mock.patch.object(
+            hooks, "urlopen", return_value=io.BytesIO(json.dumps(self.config).encode())
+        ):
+            return hooks.check_existing_inventory_auth(SUBSCRIPTION, "rg", "test")
+
+    def assert_sanitized(self):
+        diagnostics = self.output.getvalue() + self.errors.getvalue()
+        self.assertNotIn(self.SENSITIVE, diagnostics)
+        self.assertNotIn("Authorization:", diagnostics)
 
     def test_first_setup_and_multiple_agent_updates_preserve_existing_clients(self):
         self.assertTrue(hooks.allow_inventory_project_client())
@@ -2718,26 +2971,53 @@ class InventoryMcpClientPolicyTests(unittest.TestCase):
         self.assertFalse(any(call.args[0] == "PUT" for call in self.rest.call_args_list))
 
     def test_missing_partial_auth_config_is_distinguished_from_an_unreadable_one(self):
-        for code, expected in ((404, "missing"), (403, "unavailable")):
+        for code, expected in ((404, True), (403, False)):
+            self.cli.reset_mock()
             with self.subTest(code=code), mock.patch.object(
-                        hooks, "az_json", return_value={"accessToken": "test-token"}
-                    ), mock.patch.object(
-                        hooks, "urlopen", side_effect=HTTPError("https://example.invalid", code, "", {}, None)
-                    ):
-                self.assertEqual(hooks.existing_inventory_auth("https://example.invalid")[0], expected)
-        self.assertNotIn("test-token", self.output.getvalue())
+                hooks, "urlopen",
+                side_effect=HTTPError("https://example.invalid", code, self.SENSITIVE, {}, None),
+            ):
+                self.assertIs(hooks.check_existing_inventory_auth(SUBSCRIPTION, "rg", "test"), expected)
+            self.assertEqual([call.args[0][1:3] for call in self.cli.call_args_list],
+                             [["account", "get-access-token"]])
+        self.assertIn("Could not read the existing", self.output.getvalue())
+        self.assertNotIn("does not match", self.output.getvalue())
+        self.assert_sanitized()
 
-    def test_preprovision_accepts_partial_creation_but_rejects_security_drift(self):
-        with mock.patch.object(
-            hooks, "existing_inventory_auth", return_value=("missing", None)
-        ):
-            self.assertTrue(hooks.check_existing_inventory_auth(SUBSCRIPTION, "rg", "test"))
+    def test_preprovision_accepts_matching_auth_and_reports_confirmed_drift(self):
+        self.assertTrue(self.check_reuse())
         self.config["properties"]["platform"]["enabled"] = False
-        with mock.patch.object(
-            hooks, "existing_inventory_auth", return_value=("found", self.config)
-        ), mock.patch.object(hooks, "az_json", return_value=self.TENANT):
-            self.assertFalse(hooks.check_existing_inventory_auth(SUBSCRIPTION, "rg", "test"))
+        self.assertFalse(self.check_reuse())
+        self.assertIn("does not match the setup's Entra security settings", self.output.getvalue())
         self.assertIn("No Azure resources were changed", self.output.getvalue())
+
+    def test_unresolved_expectations_block_preprovision_without_claiming_drift(self):
+        for field, value in (
+            ("tenant", None),
+            ("app_id", None),
+            ("app_id", self.SENSITIVE),
+            ("authority", None),
+            ("authority", "https://" + self.SENSITIVE + "@login.microsoftonline.com/"),
+        ):
+            with self.subTest(field=field, missing=value is None), mock.patch.object(self, field, value):
+                self.output.seek(0)
+                self.output.truncate()
+                self.assertFalse(self.check_reuse())
+                diagnostic = self.output.getvalue()
+                self.assertIn("Could not verify existing inventory MCP authentication", diagnostic)
+                self.assertIn("Ask the setup operator", diagnostic)
+                self.assertNotIn("does not match", diagnostic)
+                self.assertIn("No Azure resources were changed", diagnostic)
+                self.assert_sanitized()
+
+    def test_unresolved_expectations_block_client_authorization_without_writes(self):
+        self.app_id = None
+
+        self.assertFalse(hooks.allow_inventory_mcp_clients([self.AGENT_ONE]))
+        self.assertFalse(any(call.args[0] == "PUT" for call in self.rest.call_args_list))
+        self.assertIn("authentication could not be verified", self.output.getvalue())
+        self.assertNotIn("does not match", self.output.getvalue())
+        self.assert_sanitized()
 
 
 class InventoryMcpCommandTests(unittest.TestCase):
@@ -2950,6 +3230,11 @@ class ChatModelSyncLifecycleTests(unittest.TestCase):
             mock.patch.object(hooks, "set_settings", side_effect=save_settings),
             mock.patch.object(hooks, "current_subscription", return_value=SUBSCRIPTION),
             mock.patch.object(hooks, "current_principal_id", return_value=PRINCIPAL_ID),
+            mock.patch.object(
+                hooks, "learner_identity",
+                return_value=shared.LearnerIdentity(PRINCIPAL_ID, "token", None),
+            ),
+            mock.patch.object(hooks, "signed_in_accounts_differ", return_value=False),
             mock.patch.object(hooks, "subscription_name", return_value="Workshop Test"),
             mock.patch.object(
                 hooks, "az_json",
@@ -2962,6 +3247,7 @@ class ChatModelSyncLifecycleTests(unittest.TestCase):
                 ),
             ),
             mock.patch.object(hooks, "az_rest", return_value={"isSubdomainAvailable": True}),
+            mock.patch.object(hooks, "validate_search_region", return_value=True),
             mock.patch.object(hooks, "validate_model_and_search", return_value=True),
             mock.patch.object(hooks, "prompt_for_approval", return_value=True),
             mock.patch.object(sys.stdin, "isatty", return_value=False),
@@ -3219,6 +3505,104 @@ class MemoryStoreTests(unittest.TestCase):
         self.assertIn("Service message withheld", output.getvalue())
 
 
+class RoleAssignmentVerificationTests(unittest.TestCase):
+    SCOPE = f"/subscriptions/{SUBSCRIPTION}"
+    ROLE = "7f951dda-4ed3-4680-a7ca-43fe172d538d"
+    ASSIGNMENT = {
+        "id": SCOPE + "/providers/Microsoft.Authorization/roleAssignments/"
+        "00000000-0000-0000-0000-000000000005",
+        "principalId": PRINCIPAL_ID,
+        "roleDefinitionId": SCOPE + "/providers/Microsoft.Authorization/roleDefinitions/" + ROLE,
+        "scope": SCOPE,
+    }
+
+    def check_id_only_listing(self, command):
+        self.assertEqual(command[1:4], ["role", "assignment", "list"])
+        for flag in ("--fill-principal-name", "--fill-role-definition-name"):
+            self.assertIn(flag, command)
+            self.assertEqual(command[command.index(flag) + 1], "false")
+
+    def test_inherited_role_is_verified_without_name_expansion(self):
+        child = self.SCOPE + "/resourceGroups/rg-test"
+        result = subprocess.CompletedProcess([], 0, json.dumps([self.ASSIGNMENT]))
+        with mock.patch.object(shared.subprocess, "run", return_value=result) as run:
+            self.assertIs(shared.has_role_assignment(SUBSCRIPTION, PRINCIPAL_ID, self.ROLE, child), True)
+        command = run.call_args.args[0]
+        self.check_id_only_listing(command)
+        self.assertIn("--include-inherited", command)
+        self.assertEqual(command[command.index("--scope") + 1], child)
+
+    def test_rollback_deletes_only_a_verified_assignment(self):
+        spec = importlib.util.spec_from_file_location("setup_module", HOOK.parent / "setup.py")
+        setup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(setup)
+        args = Namespace(
+            subscription=SUBSCRIPTION, resource_group="rg-test", account="aif-test",
+            project="project-test", reuse_foundry_project=False,
+            log_analytics_workspace_name=None, application_insights_name=None,
+            embedding_deployment="embedding", search_service_name="search-test",
+        )
+        record = {
+            "id": self.ASSIGNMENT["id"], "principal_id": PRINCIPAL_ID,
+            "role_id": self.ROLE, "scope": self.SCOPE, "run_id": "current",
+        }
+        cases = [
+            ("matching", 0, json.dumps([self.ASSIGNMENT]), None),
+            ("failed listing", 1, json.dumps([self.ASSIGNMENT]), "verification was unavailable"),
+            ("invalid JSON", 0, "{", "verification was unavailable"),
+            ("invalid fields", 0, json.dumps([{**self.ASSIGNMENT, "principalId": None}]),
+             "verification was unavailable"),
+            ("missing ID", 0, json.dumps([{**self.ASSIGNMENT, "id": None}]),
+             "verification was unavailable"),
+            ("duplicate", 0, json.dumps([self.ASSIGNMENT, self.ASSIGNMENT]),
+             "No unique role assignment matched"),
+        ]
+        cases.extend(
+            (field, 0, json.dumps([{**self.ASSIGNMENT, field: value}]),
+             "No unique role assignment matched")
+            for field, value in (
+                ("id", self.ASSIGNMENT["id"].rsplit("/", 1)[0] + "/" + PRINCIPAL_ID),
+                ("principalId", SUBSCRIPTION),
+                ("roleDefinitionId", self.ASSIGNMENT["roleDefinitionId"].rsplit("/", 1)[0] + "/" + SUBSCRIPTION),
+                ("scope", self.SCOPE + "/resourceGroups/rg-other"),
+            )
+        )
+        for label, returncode, body, message in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
+                output = io.StringIO()
+                state = {"owner_token": "synthetic-owner", "role_assignments": [record]}
+                state_file = Path(directory) / "state.json"
+
+                def run_command(command, **_):
+                    if command[1:4] == ["role", "assignment", "list"]:
+                        self.check_id_only_listing(command)
+                        self.assertNotIn("--include-inherited", command)
+                        return subprocess.CompletedProcess(command, returncode, body)
+                    if command[1:3] == ["resource", "show"]:
+                        return subprocess.CompletedProcess(command, 1, "", "NotFound")
+                    self.assertEqual(command[1:4], ["role", "assignment", "delete"])
+                    self.assertEqual(command[command.index("--ids") + 1], record["id"])
+                    return subprocess.CompletedProcess(command, 0)
+
+                with (
+                    mock.patch("builtins.input", return_value="yes"),
+                    mock.patch.object(setup, "search_has_no_assets", return_value=True),
+                    mock.patch.object(setup, "project_has_no_assets", return_value=True),
+                    mock.patch.object(setup.subprocess, "run", side_effect=run_command) as run,
+                    contextlib.redirect_stdout(output),
+                ):
+                    setup.rollback_run(args, state, state_file, "current", set())
+                deletes = [
+                    call for call in run.call_args_list
+                    if call.args[0][1:4] == ["role", "assignment", "delete"]
+                ]
+                self.assertEqual(len(deletes), 1 if message is None else 0)
+                saved = json.loads(state_file.read_text(encoding="utf-8"))
+                self.assertEqual(saved["role_assignments"], [] if message is None else [record])
+                if message is not None:
+                    self.assertIn(message, output.getvalue())
+
+
 class PolicyKnowledgeBaseTests(unittest.TestCase):
     def test_uploads_only_missing_customer_documents(self):
         spec = importlib.util.spec_from_file_location("setup_module", HOOK.parent / "setup.py")
@@ -3459,3 +3843,255 @@ class ChatModelSyncTests(unittest.TestCase):
             ):
                 with self.assertRaises(RuntimeError):
                     hooks.update_root_model_setting("old", "new", repo)
+
+
+class SearchRegionTests(unittest.TestCase):
+    def run_mocked_preprovision(
+        self,
+        *,
+        settings: dict[str, str] | None = None,
+        offerings: dict | None = None,
+        group_exists: bool = False,
+        existing_resources: list[dict] | None = None,
+        isatty: bool = True,
+    ):
+        saved: dict[str, str] = {}
+        env_settings = {
+            "WORKSHOP_DEPLOY_INVENTORY_APPS": "false",
+            "WORKSHOP_DEPLOY_WEBCHAT_AUTH": "false",
+            **(settings or {}),
+        }
+
+        def fake_az_json(*args):
+            if args[:2] == ("group", "exists"):
+                return group_exists
+            if args[:2] == ("group", "show"):
+                return {
+                    "tags": {"workshop-setup-owner": OWNER_TOKEN},
+                    "location": "swedencentral",
+                }
+            if args[:2] == ("resource", "list"):
+                return existing_resources or []
+            if args[:3] == ("cognitiveservices", "model", "list"):
+                return CATALOG
+            if args[:3] == ("cognitiveservices", "usage", "list"):
+                return USAGE
+            return None
+
+        def fake_az_rest(method, url, **_):
+            if "fetchOfferings" in url:
+                return offerings
+            if "checkNameAvailability" in url:
+                return {"nameAvailable": True}
+            if "checkDomainAvailability" in url:
+                return {"isSubdomainAvailable": True}
+            return None
+
+        output = io.StringIO()
+        env = {
+            "AZURE_ENV_NAME": "workshop-test",
+            "AZURE_LOCATION": "swedencentral",
+        }
+        with (
+            mock.patch.dict(os.environ, env, clear=False),
+            mock.patch.object(
+                hooks,
+                "get_setting",
+                side_effect=lambda name, environment: env_settings.get(name),
+            ),
+            mock.patch.object(
+                hooks,
+                "set_settings",
+                side_effect=lambda values, environment: saved.update(values) or True,
+            ) as set_settings_mock,
+            mock.patch.object(hooks, "current_subscription", return_value=SUBSCRIPTION),
+            mock.patch.object(hooks, "current_principal_id", return_value=PRINCIPAL_ID),
+            mock.patch.object(hooks, "subscription_name", return_value="Workshop Test"),
+            mock.patch.object(hooks, "az_json", side_effect=fake_az_json),
+            mock.patch.object(shared, "az_json", side_effect=fake_az_json),
+            mock.patch.object(hooks, "az_rest", side_effect=fake_az_rest),
+            mock.patch.object(shared, "az_rest", side_effect=fake_az_rest),
+            mock.patch.object(hooks, "choose_chat_model", return_value=True) as chat_prompt,
+            mock.patch.object(
+                hooks, "choose_embedding_model", return_value=True
+            ) as embed_prompt,
+            mock.patch.object(hooks, "prompt_for_approval", return_value=True) as approval,
+            mock.patch.object(sys.stdin, "isatty", return_value=isatty),
+            contextlib.redirect_stdout(output),
+        ):
+            os.environ.pop("WORKSHOP_APPROVE_PROVISION", None)
+            status = hooks.preprovision()
+        return status, output.getvalue(), saved, {
+            "set_settings": set_settings_mock,
+            "chat_prompt": chat_prompt,
+            "embed_prompt": embed_prompt,
+            "approval": approval,
+        }
+
+    def test_unavailable_search_region_reports_setting_and_stops_before_model_prompts(self):
+        offerings = {
+            "regions": [
+                {
+                    "regionName": "Sweden Central",
+                    "skus": [{"sku": {"name": "standard"}}],
+                    "features": [{"name": "SemanticSearch"}],
+                },
+                {
+                    "regionName": "East US 2",
+                    "skus": [{"sku": {"name": "basic"}}],
+                    "features": [{"name": "SemanticSearch"}],
+                },
+            ]
+        }
+        status, output, saved, mocks = self.run_mocked_preprovision(
+            offerings=offerings, isatty=True
+        )
+
+        self.assertEqual(status, 1)
+        self.assertIn("Basic tier is not available in swedencentral", output)
+        self.assertIn("WORKSHOP_SEARCH_LOCATION", output)
+        self.assertIn(
+            "azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION <region>", output
+        )
+        self.assertIn("does not choose a different region for you", output)
+        self.assertIn("eastus2", output)
+        mocks["chat_prompt"].assert_not_called()
+        mocks["embed_prompt"].assert_not_called()
+        mocks["approval"].assert_not_called()
+        self.assertEqual(saved, {})
+
+    def test_missing_semantic_ranker_surfaces_search_location_setting(self):
+        offerings = {
+            "regions": [
+                {
+                    "regionName": "swedencentral",
+                    "skus": [{"sku": {"name": "basic"}}],
+                    "features": [],
+                },
+                {
+                    "regionName": "eastus2",
+                    "skus": [{"sku": {"name": "basic"}}],
+                    "features": [{"name": "SemanticSearch"}],
+                },
+            ]
+        }
+        output = io.StringIO()
+        with (
+            mock.patch.object(shared, "az_rest", return_value=offerings),
+            contextlib.redirect_stdout(output),
+        ):
+            ok = shared.validate_search_region("swedencentral")
+
+        self.assertFalse(ok)
+        text = output.getvalue()
+        self.assertIn("Semantic ranker is not available in swedencentral", text)
+        self.assertIn("WORKSHOP_SEARCH_LOCATION", text)
+        self.assertIn(
+            "azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION <region>", text
+        )
+        self.assertIn("eastus2", text)
+
+    def test_conflicting_existing_search_location_blocks_provisioning(self):
+        name_id = shared.quick_name_id(SUBSCRIPTION, "workshop-test", PRINCIPAL_ID)
+        group_name = shared.quick_resource_group("workshop-test", PRINCIPAL_ID, name_id)
+        account_name = shared.quick_account_name(
+            SUBSCRIPTION, "workshop-test", PRINCIPAL_ID, name_id
+        )
+        search_svc = shared.quick_search_name(account_name, "workshop-test", name_id)
+        search_id = (
+            f"/subscriptions/{SUBSCRIPTION}/resourceGroups/{group_name}"
+            f"/providers/Microsoft.Search/searchServices/{search_svc}"
+        )
+        status, output, saved, mocks = self.run_mocked_preprovision(
+            settings={"WORKSHOP_SEARCH_LOCATION": "swedencentral"},
+            offerings={
+                "regions": [
+                    {
+                        "regionName": "swedencentral",
+                        "skus": [{"sku": {"name": "basic"}}],
+                        "features": [{"name": "SemanticSearch"}],
+                    }
+                ]
+            },
+            group_exists=True,
+            existing_resources=[
+                {
+                    "id": search_id,
+                    "tags": {"workshop-setup-owner": OWNER_TOKEN},
+                    "location": "eastus2",
+                }
+            ],
+            isatty=True,
+        )
+
+        self.assertEqual(status, 1)
+        self.assertIn(search_svc, output)
+        self.assertIn("already exists in eastus2, not swedencentral", output)
+        self.assertIn(
+            "azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION eastus2", output
+        )
+        self.assertIn("azd -C setup-foundry down --purge", output)
+        self.assertIn("No Azure resources were changed.", output)
+        mocks["chat_prompt"].assert_not_called()
+        mocks["embed_prompt"].assert_not_called()
+        mocks["approval"].assert_not_called()
+        self.assertEqual(saved, {})
+
+    def test_matching_existing_search_location_continues(self):
+        name_id = shared.quick_name_id(SUBSCRIPTION, "workshop-test", PRINCIPAL_ID)
+        group_name = shared.quick_resource_group("workshop-test", PRINCIPAL_ID, name_id)
+        account_name = shared.quick_account_name(
+            SUBSCRIPTION, "workshop-test", PRINCIPAL_ID, name_id
+        )
+        search_svc = shared.quick_search_name(account_name, "workshop-test", name_id)
+        search_id = (
+            f"/subscriptions/{SUBSCRIPTION}/resourceGroups/{group_name}"
+            f"/providers/Microsoft.Search/searchServices/{search_svc}"
+        )
+        status, output, saved, mocks = self.run_mocked_preprovision(
+            settings={"WORKSHOP_SEARCH_LOCATION": "eastus2"},
+            offerings={
+                "regions": [
+                    {
+                        "regionName": "East US 2",
+                        "skus": [{"sku": {"name": "basic"}}],
+                        "features": [{"name": "SemanticSearch"}],
+                    }
+                ]
+            },
+            group_exists=True,
+            existing_resources=[
+                {
+                    "id": search_id,
+                    "tags": {"workshop-setup-owner": OWNER_TOKEN},
+                    "location": "East US 2",
+                }
+            ],
+            isatty=False,
+        )
+
+        self.assertEqual(status, 0, output)
+        self.assertEqual(saved["WORKSHOP_SEARCH_LOCATION"], "eastus2")
+        mocks["approval"].assert_called_once()
+
+    def test_new_search_service_in_supported_region_continues(self):
+        status, output, saved, mocks = self.run_mocked_preprovision(
+            settings={"WORKSHOP_SEARCH_LOCATION": "eastus2"},
+            offerings={
+                "regions": [
+                    {
+                        "regionName": "East US 2",
+                        "skus": [{"sku": {"name": "basic"}}],
+                        "features": [{"name": "SemanticSearch"}],
+                    }
+                ]
+            },
+            group_exists=False,
+            isatty=False,
+        )
+
+        self.assertEqual(status, 0, output)
+        self.assertEqual(saved["WORKSHOP_SEARCH_LOCATION"], "eastus2")
+        self.assertIn("Azure AI Search Basic in eastus2:", output)
+        mocks["approval"].assert_called_once()
+

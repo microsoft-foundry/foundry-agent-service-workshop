@@ -387,7 +387,7 @@ invocation pattern:
 | Question | What to look for |
 | --- | --- |
 | Do you have the Archive Cotton Crew Tee in Ink, size M? Which locations have it? | `inventory___get_stock` and `inventory___list_locations` through the Toolbox. |
-| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it? | `refund_policies___knowledge_base_retrieve`; the reply names its sources. |
+| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it? | `refund_policies___knowledge_base_retrieve`; the reply gives the January 31, 2027 deadline and names its sources. |
 | What did I buy in order ORD-1001? | `lookup_order` still runs locally in the agent. |
 | I bought the boots in ORD-1002 but they're outside the return window. Do you have them in size 10? | `lookup_order` runs locally, and the stock check goes through the Toolbox. |
 | Reserve two Summit Waterproof Hiking Boots for me. | The assistant explains it can check stock but can't reserve it. |

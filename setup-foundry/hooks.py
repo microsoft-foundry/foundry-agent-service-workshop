@@ -21,6 +21,7 @@ from uuid import UUID, uuid4
 
 from setup_foundry.shared import (
     AZ,
+    ACCOUNT_MISMATCH,
     AZD,
     DEFAULTS,
     HOSTED_AGENT_REGIONS,
@@ -41,10 +42,14 @@ from setup_foundry.shared import (
     quick_project_name,
     quick_resource_group,
     quick_search_name,
+    resolve_learner_identity,
     search_name,
+    signed_in_accounts_differ,
+    SUBSCRIPTION_NOT_RESOLVED,
     valid_name_id,
     model_offered,
     validate_model_and_search,
+    validate_search_region,
 )
 
 
@@ -68,6 +73,8 @@ APP_REGISTRATION_ROLES = {
 # One ID, such as a Service Tree ID. The allowlist also keeps the value safe for
 # azd to substitute into main.parameters.json.
 SERVICE_REFERENCE = re.compile(r"[A-Za-z0-9._:/-]{1,128}")
+DEFAULT_WEBCHAT_ORIGIN = "http://localhost:5173"
+WEBCHAT_ORIGINS = (DEFAULT_WEBCHAT_ORIGIN, "https://localhost:5173")
 ROLE_SUMMARY = (
     "Foundry User (you and project identity), Foundry Project Manager (you), "
     "Search Service Contributor, Search Index Data Contributor, Search Index Data "
@@ -211,17 +218,14 @@ def subscription_name(subscription: str) -> str | None:
     return result.stdout.strip() or None
 
 
-def current_principal_id() -> str | None:
-    principal_id = os.environ.get("AZURE_PRINCIPAL_ID")
-    if principal_id:
-        return principal_id
-    result = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
+def learner_identity():
+    return resolve_learner_identity(
+        os.environ.get("AZURE_PRINCIPAL_ID"), current_subscription()
     )
-    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def current_principal_id() -> str | None:
+    return learner_identity().principal_id
 
 
 def quick_preexisting_resources(plan: Namespace, owner_token: str) -> set[str] | None:
@@ -277,7 +281,7 @@ def quick_preexisting_resources(plan: Namespace, owner_token: str) -> set[str] |
         "--subscription",
         plan.subscription,
         "--query",
-        "[].{id:id,tags:tags}",
+        "[].{id:id,tags:tags,location:location}",
     )
     if not isinstance(resources, list):
         print("Could not verify existing setup resources; no resources were changed.")
@@ -296,6 +300,30 @@ def quick_preexisting_resources(plan: Namespace, owner_token: str) -> set[str] |
                 "It was left unchanged."
             )
             return None
+        if resource_id == search_id.lower():
+            existing_location = (
+                str(resource.get("location") or "").replace(" ", "").lower()
+            )
+            requested_location = (
+                str(getattr(plan, "search_location", "") or "")
+                .replace(" ", "")
+                .lower()
+            )
+            if (
+                existing_location
+                and requested_location
+                and existing_location != requested_location
+            ):
+                print(
+                    f"This environment's Azure AI Search service {search_service_name} "
+                    f"already exists in {existing_location}, not {plan.search_location}. "
+                    "Keep the existing region "
+                    f"(azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION "
+                    f"{existing_location}), or delete this environment's resources "
+                    "with azd -C setup-foundry down --purge and start again. "
+                    "No Azure resources were changed."
+                )
+                return None
         preexisting.add(resource_id)
 
     if account_id.lower() in preexisting:
@@ -658,6 +686,11 @@ def grant_inventory_mcp_access() -> bool:
 TOOLBOX_NAME = "shopping-assistant-toolbox"
 FOUNDRY_RESOURCE = "https://ai.azure.com"
 CONNECTION_API = "2025-09-01"
+INVENTORY_AUTH_EXPECTATIONS_HELP = (
+    "The expected tenant, app registration, or Entra authority could not be resolved. "
+    "Ask the setup operator to check the selected tenant and Azure cloud, directory "
+    "access, and app registration."
+)
 
 
 def normalized_id(value: object) -> str | None:
@@ -679,13 +712,20 @@ def inventory_auth_url(subscription: str, group: str, app: str) -> str:
 
 
 def inventory_auth_expectations(audience: str) -> tuple[str, str] | None:
-    uri = urlsplit(audience)
+    try:
+        uri = urlsplit(audience)
+    except ValueError:
+        return None
     tenant = normalized_id(uri.hostname)
     if uri.scheme != "api" or not tenant or not uri.path.startswith("/street-archive-inventory-"):
         return None
     app_id = normalized_id(az_json("ad", "sp", "show", "--id", audience, "--query", "appId"))
+    if not app_id:
+        return None
     authority = az_json("cloud", "show", "--query", "endpoints.activeDirectory")
-    if not app_id or not isinstance(authority, str) or not authority.startswith("https://"):
+    if not isinstance(authority, str) or not re.fullmatch(
+        r"https://[A-Za-z0-9][A-Za-z0-9.-]*/?", authority
+    ):
         return None
     return app_id, f"{authority.rstrip('/')}/{tenant}/v2.0"
 
@@ -766,7 +806,7 @@ def check_existing_inventory_auth(subscription: str, group: str, suffix: str) ->
     state, config = existing_inventory_auth(url)
     if state == "missing":
         return True
-    if state != "found":
+    if state != "found" or config is None:
         print(
             "Could not read the existing inventory MCP authentication configuration; "
             "ask the Container App operator to check access. No Azure resources were changed."
@@ -776,8 +816,14 @@ def check_existing_inventory_auth(subscription: str, group: str, suffix: str) ->
         az_json("account", "show", "--subscription", subscription, "--query", "tenantId")
     )
     audience = f"api://{tenant}/street-archive-inventory-{suffix}" if tenant else ""
-    expected = inventory_auth_expectations(audience)
-    if not expected or not inventory_auth_is_safe(config, audience, expected):
+    expected = inventory_auth_expectations(audience) if tenant else None
+    if expected is None:
+        print(
+            "Could not verify existing inventory MCP authentication. "
+            f"{INVENTORY_AUTH_EXPECTATIONS_HELP} No Azure resources were changed."
+        )
+        return False
+    if not inventory_auth_is_safe(config, audience, expected):
         print(
             "Existing inventory MCP authentication does not match the setup's Entra "
             "security settings. Ask the Container App operator to restore them before "
@@ -803,12 +849,18 @@ def allow_inventory_mcp_clients(client_ids: list[str]) -> bool:
         print("Inventory MCP client authorization: not ready; a setting or client ID is missing or invalid.")
         return False
     expected = inventory_auth_expectations(audience)
+    if expected is None:
+        print(
+            "Inventory MCP client authorization: not ready; authentication could not be verified. "
+            f"{INVENTORY_AUTH_EXPECTATIONS_HELP}"
+        )
+        return False
     url = inventory_auth_url(subscription, group, app)
     current = az_rest("GET", url)
-    if not expected or not isinstance(current, dict):
+    if not isinstance(current, dict):
         print(
-            "Inventory MCP client authorization: not ready; the app registration or "
-            "Container App authentication could not be read. Ask the setup operator for help."
+            "Inventory MCP client authorization: not ready; the Container App "
+            "authentication could not be read. Ask the Container App operator to check access."
         )
         return False
     if not inventory_auth_is_safe(current, audience, expected):
@@ -1197,6 +1249,15 @@ def preprovision() -> int:
     if deploy_webchat_auth not in {"true", "false"}:
         print("WORKSHOP_DEPLOY_WEBCHAT_AUTH must be true or false.")
         return 1
+    webchat_origin = (
+        setting("WORKSHOP_WEBCHAT_ORIGIN", DEFAULT_WEBCHAT_ORIGIN) or ""
+    ).strip().rstrip("/")
+    if webchat_origin not in WEBCHAT_ORIGINS:
+        print(
+            "WORKSHOP_WEBCHAT_ORIGIN must be http://localhost:5173 or "
+            "https://localhost:5173."
+        )
+        return 1
     service_reference = setting("WORKSHOP_SERVICE_MANAGEMENT_REFERENCE", "__none__")
     if service_reference != "__none__" and not SERVICE_REFERENCE.fullmatch(service_reference):
         print(
@@ -1208,12 +1269,16 @@ def preprovision() -> int:
 
     subscription = current_subscription()
     location = os.environ.get("AZURE_LOCATION") or setting("AZURE_LOCATION")
-    principal_id = current_principal_id()
-    if not subscription or not principal_id:
-        print(
-            "Could not resolve your subscription or signed-in user. "
-            "Run az login and azd auth login with the same account, then try again."
-        )
+    if not subscription:
+        print(SUBSCRIPTION_NOT_RESOLVED)
+        return 1
+    identity = learner_identity()
+    if not identity.principal_id:
+        print(identity.message)
+        return 1
+    principal_id = identity.principal_id
+    if signed_in_accounts_differ():
+        print(ACCOUNT_MISMATCH)
         return 1
     if not location:
         # azd runs this hook before it prompts for a region, so a new
@@ -1360,6 +1425,7 @@ def preprovision() -> int:
             "WORKSHOP_SETUP_MODE": "quick",
             "WORKSHOP_DEPLOY_INVENTORY_APPS": deploy_inventory,
             "WORKSHOP_DEPLOY_WEBCHAT_AUTH": deploy_webchat_auth,
+            "WORKSHOP_WEBCHAT_ORIGIN": webchat_origin,
         }
     )
     owner_token = values["WORKSHOP_OWNER_TOKEN"]
@@ -1475,6 +1541,8 @@ def preprovision() -> int:
                     "name; no Azure resources were changed."
                 )
                 return 1
+    if not validate_search_region(plan.search_location):
+        return 1
     account_id = (
         f"/subscriptions/{subscription}/resourceGroups/{plan.resource_group}"
         f"/providers/Microsoft.CognitiveServices/accounts/{plan.account}"
@@ -1501,7 +1569,9 @@ def preprovision() -> int:
         if not choose_embedding_model(plan, models, usage, deployed):
             print("No embedding model was chosen; no Azure resources were changed.")
             return 1
-    if not validate_model_and_search(plan, preexisting=preexisting):
+    if not validate_model_and_search(
+        plan, preexisting=preexisting, check_search_region=False
+    ):
         return 1
     values.update(
         {
@@ -1603,8 +1673,8 @@ def preprovision() -> int:
         print("  Inventory apps and their dedicated infrastructure: skipped")
     if deploy_webchat_auth == "true" and mode != "advanced":
         print(
-            "  Local web chat: single-tenant SPA app registration with a localhost "
-            "redirect URI, the Foundry delegated user_impersonation permission, and "
+            f"  Local web chat: single-tenant SPA app registration with redirect URI "
+            f"{webchat_origin}/, the Foundry delegated user_impersonation permission, and "
             "delegated Log Analytics Data.Read and Azure Monitor AMA.Ingest permissions "
             "for trace annotations; no client secret. Consent may require an administrator."
         )
@@ -1677,13 +1747,14 @@ def preprovision() -> int:
 
 def postprovision() -> int:
     environment = os.environ.get("AZURE_ENV_NAME", "").strip()
-    principal_id = current_principal_id()
     if not environment:
         print("AZURE_ENV_NAME is missing; cannot verify the provisioned setup.")
         return 1
-    if not principal_id:
-        print("Could not identify the signed-in principal; check az login.")
+    identity = learner_identity()
+    if not identity.principal_id:
+        print(identity.message)
         return 1
+    principal_id = identity.principal_id
     if setting("WORKSHOP_SETUP_MODE") == "advanced" or (
         ROOT / ".azure" / environment / "foundation.json"
     ).exists():

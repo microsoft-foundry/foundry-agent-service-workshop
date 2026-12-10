@@ -539,7 +539,7 @@ Try these questions next:
 | --- | --- |
 | Check stock for SKU SA-NOT-A-SKU. | The assistant says it can't find the SKU; it doesn't invent a product or report zero stock. |
 | Reserve two Archive Cotton Crew Tees in Ink, size M, for me. | It may check stock, but says it can't reserve items. No reservation tool exists. |
-| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it? | It still calls `knowledge_base_retrieve`, gives a deadline, and names a policy document. Inspect that tool's trace too. |
+| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it? | It still calls `knowledge_base_retrieve`, gives the January 31, 2027 deadline, and names a policy document. Inspect that tool's trace too. |
 | What did I buy in order ORD-1001? | It still calls `lookup_order` and reports the Trail Daypack. It doesn't replace the order details with catalog results. |
 | I'd like the tee from ORD-1003 in size L instead. Do you have it? | It uses the order details and checks stock for that tee. The reply names the product and size, not a SKU. |
 
@@ -550,7 +550,7 @@ Start a fresh session and conversation for each question:
     ```bash
     azd ai agent invoke "$agent_name" --new-session --new-conversation "Check stock for SKU SA-NOT-A-SKU."
     azd ai agent invoke "$agent_name" --new-session --new-conversation "Reserve two Archive Cotton Crew Tees in Ink, size M, for me."
-    azd ai agent invoke "$agent_name" --new-session --new-conversation "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it?"
+    azd ai agent invoke "$agent_name" --new-session --new-conversation "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it?"
     azd ai agent invoke "$agent_name" --new-session --new-conversation "What did I buy in order ORD-1001?"
     ```
 
@@ -559,7 +559,7 @@ Start a fresh session and conversation for each question:
     ```powershell
     azd ai agent invoke $agentName --new-session --new-conversation "Check stock for SKU SA-NOT-A-SKU."
     azd ai agent invoke $agentName --new-session --new-conversation "Reserve two Archive Cotton Crew Tees in Ink, size M, for me."
-    azd ai agent invoke $agentName --new-session --new-conversation "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it?"
+    azd ai agent invoke $agentName --new-session --new-conversation "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it?"
     azd ai agent invoke $agentName --new-session --new-conversation "What did I buy in order ORD-1001?"
     ```
 

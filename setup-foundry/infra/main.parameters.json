@@ -9,6 +9,7 @@
     "setupMode": { "value": "${WORKSHOP_SETUP_MODE=quick}" },
     "deployInventoryApps": { "value": "${WORKSHOP_DEPLOY_INVENTORY_APPS=true}" },
     "deployWebChatAuth": { "value": "${WORKSHOP_DEPLOY_WEBCHAT_AUTH=true}" },
+    "webChatOrigin": { "value": "${WORKSHOP_WEBCHAT_ORIGIN=http://localhost:5173}" },
     "inventorySuffix": { "value": "${WORKSHOP_INVENTORY_SUFFIX=__auto__}" },
     "serviceManagementReference": { "value": "${WORKSHOP_SERVICE_MANAGEMENT_REFERENCE=__none__}" },
     "resourceGroupNameOverride": { "value": "${WORKSHOP_RESOURCE_GROUP=__auto__}" },

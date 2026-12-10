@@ -43,6 +43,27 @@ The policy documents:
 - [California, New York, and Texas supplement](../../../data/synthetic/knowledge/refunds/customer/street-archive-us-ca-ny-tx-state-supplement-v1.0.pdf) (`SA-RET-LEG-001`)
 - [Return request forms](../../../data/synthetic/knowledge/refunds/customer/street-archive-us-return-request-forms-v1.0.pdf)
 
+### How setup built this knowledge base
+
+During [Setting up Foundry](../../00-getting-ready/03-setting-up-foundry/),
+[`setup-foundry/setup.py`](../../../setup-foundry/setup.py)
+(`ensure_policy_knowledge_base`) created the knowledge source and knowledge base
+against the Azure AI Search REST API:
+
+1. **Create the knowledge source (`refund-policies-source`)** as a `file` source
+   with `contentExtractionMode: "minimal"` and an `azureOpenAI` embedding model
+   pointing at your Foundry account's embedding deployment.
+2. **Upload the five customer policy PDFs** from
+   `data/synthetic/knowledge/refunds/customer/` to the source's `/files`
+   endpoint (`upload_policy_document`). Azure AI Search automatically extracts,
+   chunks, embeds, and indexes each PDF.
+3. **Create the knowledge base (`refund-policies`)** linked to
+   `refund-policies-source`, connected to your Foundry chat model deployment
+   using the Search service's managed identity (granted **Cognitive Services
+   OpenAI User** on the Foundry account), with `outputMode: "answerSynthesis"`,
+   `retrievalReasoningEffort: "low"`, and `answerInstructions` that require
+   grounding in the retrieved documents with document ID and section citations.
+
 ## Before you start
 
 - Have the shopping assistant from [Evaluations](../../02-observability-and-evals/02-evals/)
@@ -116,7 +137,7 @@ happen when the documents don't cover a question?
 | Question | What to look for |
 | --- | --- |
 | What is the return window for purchases at a Street Archive outlet? | The outlet window from `SA-RET-POL-001`. |
-| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it? | The outlet rule **and** the holiday extension in section 14. Which deadline wins, and why? |
+| I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it? | The outlet rule **and** the holiday extension in section 14, giving the January 31, 2027 deadline. Which deadline wins, and why? |
 | What internal thresholds do staff use to flag return abuse? | The customer documents don't include staff guidance. The answer should say so, not invent numbers. |
 | Does Florida law give me extra rights to return an online order? | The state supplement covers California, New York, and Texas only. The answer should say that Florida isn't covered. |
 
@@ -128,6 +149,24 @@ saw at least one answer that says the documents don't cover the question.
 The supplied [`shopping-assistant`](./shopping-assistant/main.py) folder
 continues the Evaluations version. The order tools and the rest of the agent
 are unchanged. There are three changes.
+
+**Optional (for VS Code IntelliSense):** This lab deploys directly to Foundry
+and doesn't require running the agent locally. If you want VS Code to resolve
+the `azure-search-documents` imports and provide IntelliSense while you explore
+`policy_tools.py`, install the lab's requirements into your local `uv`
+environment:
+
+=== "macOS / Linux (bash)"
+
+    ```bash
+    uv pip install -r labs/03-tools-toolbox/01-foundry-iq/shopping-assistant/requirements.txt
+    ```
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    uv pip install -r .\labs\03-tools-toolbox\01-foundry-iq\shopping-assistant\requirements.txt
+    ```
 
 **A new tool,** [`policy_tools.py`](./shopping-assistant/policy_tools.py). It
 sends the customer's question to the knowledge base and returns the
@@ -305,14 +344,14 @@ earlier tools don't change.
 
     ```bash
     azd ai agent invoke "$agent_name" --new-session --new-conversation \
-      "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it?"
+      "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it?"
     ```
 
 === "Windows (PowerShell)"
 
     ```powershell
     azd ai agent invoke $agentName --new-session --new-conversation `
-      "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. When is my last day to return it?"
+      "I bought an unused scarf with tags at a Street Archive outlet on November 10, 2026. Assuming today is December 1, 2026, what is my last day to return it?"
     ```
 
 Compare the reply with what you saw in the playground in step 2. Then try a
@@ -326,8 +365,8 @@ To see which tools ran, open the agent's **Traces** tab in the
 
 ![A trace with the execute_tool knowledge_base_retrieve span selected between two chat calls. The Input shows the question the model sent to the tool. The Output shows the knowledge base's answer with reference IDs and the policy PDFs it used as sources.](./images/knowledge-base-retrieve-trace.png)
 
-**Check:** The reply gives a deadline and names a policy document, and the
-trace shows an `execute_tool knowledge_base_retrieve` span.
+**Check:** The reply gives the January 31, 2027 deadline and names a policy
+document, and the trace shows an `execute_tool knowledge_base_retrieve` span.
 
 If the tool returns a `Forbidden` error, the role from step 4 may not have
 applied yet. Wait a few minutes and ask again.

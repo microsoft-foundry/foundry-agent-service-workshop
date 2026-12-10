@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from uuid import uuid4
 
 import httpx
@@ -20,22 +20,63 @@ from pydantic import BaseModel, Field
 
 LAB_ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(LAB_ROOT / ".env")
+DEFAULT_WEBCHAT_ORIGIN = "http://localhost:5173"
+LOCAL_WEBCHAT_HOSTS = {"localhost", "127.0.0.1"}
+
+
+def normalize_webchat_origin(raw: str | None) -> str:
+    value = (raw or "").strip().rstrip("/") or DEFAULT_WEBCHAT_ORIGIN
+    parsed = urlsplit(value)
+    if (
+        parsed.scheme not in {"http", "https"}
+        or parsed.hostname not in LOCAL_WEBCHAT_HOSTS
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in {"", "/"}
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise RuntimeError(
+            "WEBCHAT_ORIGIN must be a local http:// or https:// localhost origin "
+            "(for example http://localhost:5173 or https://localhost:5173)."
+        )
+    try:
+        port = parsed.port
+    except ValueError as error:
+        raise RuntimeError("WEBCHAT_ORIGIN has an invalid port.") from error
+    host = parsed.hostname
+    netloc = f"{host}:{port}" if port is not None else host
+    return f"{parsed.scheme}://{netloc}"
+
+
+def cors_origins_for(origin: str) -> list[str]:
+    normalized = normalize_webchat_origin(origin)
+    parsed = urlsplit(normalized)
+    sibling_host = "127.0.0.1" if parsed.hostname == "localhost" else "localhost"
+    sibling_netloc = f"{sibling_host}:{parsed.port}" if parsed.port is not None else sibling_host
+    return [normalized, f"{parsed.scheme}://{sibling_netloc}"]
 
 
 @dataclass(frozen=True)
 class Settings:
     project_endpoint: str
     agent_name: str
+    webchat_origin: str = DEFAULT_WEBCHAT_ORIGIN
 
     @classmethod
     def from_environment(cls) -> "Settings":
         endpoint = os.environ.get("FOUNDRY_PROJECT_ENDPOINT", "").strip().rstrip("/")
         agent_name = os.environ.get("FOUNDRY_AGENT_NAME", "").strip()
+        webchat_origin = normalize_webchat_origin(os.environ.get("WEBCHAT_ORIGIN"))
         if not endpoint:
             raise RuntimeError("FOUNDRY_PROJECT_ENDPOINT is missing from the Lab 06 .env file.")
         if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", agent_name):
             raise RuntimeError("FOUNDRY_AGENT_NAME is missing or invalid in the Lab 06 .env file.")
-        return cls(project_endpoint=endpoint, agent_name=agent_name)
+        return cls(
+            project_endpoint=endpoint,
+            agent_name=agent_name,
+            webchat_origin=webchat_origin,
+        )
 
 
 class ChatRequest(BaseModel):
@@ -406,9 +447,14 @@ def create_app(
     app = FastAPI(title="Foundry workshop chat")
     app.state.settings = settings
     app.state.transport = transport
+    origin = (
+        settings.webchat_origin
+        if settings is not None
+        else normalize_webchat_origin(os.environ.get("WEBCHAT_ORIGIN"))
+    )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_origins=cors_origins_for(origin),
         allow_methods=["GET", "POST"],
         allow_headers=["Authorization", "Content-Type", "X-Log-Analytics-Token", "X-Azure-Monitor-Token"],
     )

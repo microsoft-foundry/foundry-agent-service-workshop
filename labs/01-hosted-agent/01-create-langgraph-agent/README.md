@@ -4,21 +4,24 @@
 
 **About 25 minutes** · **Runs on your computer** · **No cloud deployment**
 
-In this lab, we'll build a shopping assistant that helps customers work out
-what they need, answers questions about their orders, and handles returns.
-A customer might ask what to look for in a laptop backpack, check how much
-they paid for a previous purchase, or ask to send an item back.
+In this lab, we'll work with a supplied LangGraph shopping assistant that helps
+customers work out what they need, answers questions about their orders, and
+handles returns. A customer might ask what to look for in a laptop backpack,
+check how much they paid for a previous purchase, or ask to send an item back.
 
-First, we'll connect a model and give it local Python tools to look up orders
-and create return requests. Then we'll write its instructions and chat with it
-in the terminal. We'll try shopping advice, an order lookup, and a return to
-see when it answers on its own and when it uses a tool.
+The complete app is already in [`shopping-assistant/`](shopping-assistant/) —
+you don't need to write it from scratch. First, we'll set up its Python
+environment and configuration. Then we'll review how it connects to a model,
+defines local Python tools to look up orders and prepare return requests, and
+sets its instructions. Finally, we'll run it in the terminal and try shopping
+advice, an order lookup, and a return to see when it answers on its own and
+when it uses a tool.
 In [Lab 01.2](../02-deploy-to-foundry-agents/), we'll deploy the assistant to
 Foundry so other applications can use it.
 
 ## Architecture
 
-In this lab, we'll focus on the developer experience of building and testing a
+In this lab, we'll focus on the developer experience of running and testing a
 prototype agent on our computer. The terminal chat, LangGraph agent, and Python
 tools all run locally. The agent calls a model deployed in Foundry, and the tools
 use hardcoded sample orders. In
@@ -47,9 +50,11 @@ portal? See
 
 ## Step 1: Set up the app
 
-From the repository root, go to the app folder and install its dependencies.
-If we already created this `.venv` or a configured `.env`, skip the
-matching creation step. Choose the commands for our shell:
+The supplied app is in [`shopping-assistant/`](shopping-assistant/) (`main.py`
+and `store_tools.py`). From the repository root, create the Python environment,
+install its dependencies, and create `.env`. If we already created this `.venv`
+or a configured `.env`, skip the matching creation step. Choose the commands
+for our shell:
 
 If an install fails, see
 [Package installation troubleshooting](../../00-getting-ready/01-prerequisites/#package-installation-troubleshooting).
@@ -111,24 +116,24 @@ project's home page, and the deployment name from **Build > Models**.
 A large language model is the “brain” of our agent: it interprets a
 customer's request and helps decide what to do next.
 
-Because we're writing the application code, it can connect to models outside
-Foundry too. Foundry also offers model deployments from different providers.
-For this lab, we'll use a model deployed in our Foundry project.
-
-We'll configure the model connection in our application, then pass that model
-to the LangGraph agent.
+Because the agent runs in Python application code rather than a portal-only
+configuration, it can connect to models outside Foundry too. Foundry also
+offers model deployments from different providers. For this lab, the supplied
+app uses a model deployed in our Foundry project.
 
 LangGraph and LangChain are companion libraries from the same team. LangGraph
 runs our agent as a graph and saves its state. LangChain provides the building
 blocks we pass in: `ChatOpenAI` for the model, `@tool` for tools, and
 `create_agent` to assemble the graph.
 
-The full application is in [`main.py`](shopping-assistant/main.py). We'll look
-at the parts that connect the model and build the agent.
+The full application is already in [`main.py`](shopping-assistant/main.py) —
+you don't need to edit it in this step. Let's review how it configures the
+model connection and passes it to the LangGraph agent.
 
 The project endpoint and model deployment name come from `.env`.
-`DefaultAzureCredential` gets an access token from our `az login` session, so
-we don't store an API key. We use them to configure LangChain's `ChatOpenAI`:
+`DefaultAzureCredential` uses our `az login` session to authenticate, so we
+don't store an API key. `main.py` passes these
+settings to LangChain's `ChatOpenAI`:
 
 ```python
 load_dotenv(Path(__file__).with_name(".env"))
@@ -149,8 +154,14 @@ with DefaultAzureCredential() as credential:
 ```
 
 `AIProjectClient` gives us the project's OpenAI-compatible endpoint.
-`get_bearer_token_provider` refreshes the Entra token used to authenticate
-model calls; it isn't an API key.
+`get_bearer_token_provider` returns a token-provider function rather than a
+static secret. Whenever `ChatOpenAI` sends a request to the model, it calls
+that function to get a fresh Microsoft Entra bearer token for the
+`https://ai.azure.com/.default` scope using the signed-in identity from
+`DefaultAzureCredential`. We pass it to `api_key` because that is the
+parameter where the OpenAI client accepts either a static credential or a
+token-provider function for the `Authorization: Bearer` header. No API key is
+created or stored.
 
 `use_responses_api=True` tells `ChatOpenAI` to call the model through OpenAI's
 Responses API, which supports tool calls for this model.
@@ -163,9 +174,9 @@ when it needs information or wants to perform an operation. These two tools
 run locally; we'll connect to external services in
 [Lab 03](../../03-tools-toolbox/).
 
-We'll give the agent `lookup_order` to retrieve order details and
-`create_return` to check eligibility and return a request result. Both are
-Python functions in [`store_tools.py`](shopping-assistant/store_tools.py).
+The supplied [`store_tools.py`](shopping-assistant/store_tools.py) defines two
+local Python tools for the agent: `lookup_order` to retrieve order details and
+`create_return` to check eligibility and return a request result.
 
 The store has three orders and a 30-day return window:
 
@@ -411,7 +422,7 @@ leave the Python prompt.
 
 ## What's next
 
-We've built and tested the shopping assistant on our computer. In
+We've reviewed and tested the shopping assistant on our computer. In
 [Lab 01.2](../02-deploy-to-foundry-agents/), we'll deploy it to Foundry and
 try it in the Foundry Playground. Foundry provides an endpoint so other
 applications can call the agent.

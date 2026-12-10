@@ -199,6 +199,14 @@ After creating the environment, run
 `.\.venv\Scripts\python.exe -c "import sysconfig; print(sysconfig.get_platform())"`
 from the repository root. **Check:** It prints `win-amd64`.
 
+[Host the agent in Foundry](../../01-hosted-agent/02-deploy-to-foundry-agents/)
+uses a separate app virtual environment at
+`labs\01-hosted-agent\02-deploy-to-foundry-agents\shopping-assistant\.venv` for
+local `azd ai agent run` startup. On Windows on Arm, follow its
+[Windows on Arm local startup](../../01-hosted-agent/02-deploy-to-foundry-agents/#windows-on-arm-local-startup)
+steps to prepare or replace that app environment with x64 Python 3.14 and check
+that it reports `win-amd64`.
+
 To undo the setting, remove the `UV_PYTHON_ARCH` user environment variable in
 Windows Settings under **Edit environment variables for your account**, then
 remove it from any terminal where you set it with

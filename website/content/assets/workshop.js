@@ -12,6 +12,46 @@ themeButton.addEventListener("click", () => window.workshopTheme.toggle());
 window.addEventListener("workshop-theme", updateTheme);
 updateTheme();
 
+const SHELL_TAB_KEY = "workshop-shell-tab";
+function tabLabelFor(input) {
+  const next = input.nextElementSibling;
+  if (next?.matches("label")) return next.textContent.trim();
+  const label = input.id ? input.closest(".tabbed-set")?.querySelector(`label[for="${CSS.escape(input.id)}"]`) : null;
+  return label ? label.textContent.trim() : "";
+}
+function selectMatchingTabs(choice, sourceSet = null) {
+  if (!choice) return;
+  const topBefore = sourceSet ? sourceSet.getBoundingClientRect().top : 0;
+  for (const set of document.querySelectorAll(".tabbed-set")) {
+    if (set === sourceSet) continue;
+    for (const input of set.querySelectorAll(':scope > input[type="radio"]')) {
+      if (tabLabelFor(input) === choice) {
+        if (!input.checked) input.checked = true;
+        break;
+      }
+    }
+  }
+  if (sourceSet) {
+    const delta = sourceSet.getBoundingClientRect().top - topBefore;
+    if (delta) window.scrollBy({ top: delta, behavior: "instant" });
+  }
+}
+{
+  let savedTab;
+  try { savedTab = localStorage.getItem(SHELL_TAB_KEY); } catch { /* Storage is optional. */ }
+  if (savedTab) selectMatchingTabs(savedTab);
+}
+document.addEventListener("change", (event) => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement) || input.type !== "radio" || !input.checked) return;
+  const set = input.closest(".tabbed-set");
+  if (!set || input.parentElement !== set) return;
+  const choice = tabLabelFor(input);
+  if (!choice) return;
+  try { localStorage.setItem(SHELL_TAB_KEY, choice); } catch { /* Keep this tab usable. */ }
+  selectMatchingTabs(choice, set);
+});
+
 function revealFragment(hash = window.location.hash) {
   if (!hash) return;
   let id;

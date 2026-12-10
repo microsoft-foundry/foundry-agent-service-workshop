@@ -31,6 +31,11 @@ param grantRoles string
 param setupMode string
 param deployInventoryApps string
 param deployWebChatAuth string
+@allowed([
+  'http://localhost:5173'
+  'https://localhost:5173'
+])
+param webChatOrigin string = 'http://localhost:5173'
 param webChatSuffix string
 param inventorySuffix string
 param serviceManagementReference string = ''
@@ -92,6 +97,7 @@ module webChatAuth 'webchat-entra.bicep' = if (groupOwner == ownerToken && setup
   params: {
     suffix: webChatSuffix
     principalId: principalId
+    webChatOrigin: webChatOrigin
     serviceManagementReference: serviceManagementReference
   }
 }
@@ -132,3 +138,4 @@ output inventoryMcpAudience string = inventory.?outputs.mcpAudience ?? ''
 output inventoryMcpServicePrincipalId string = inventory.?outputs.mcpServicePrincipalId ?? ''
 output inventoryMcpReadRoleId string = inventory.?outputs.mcpReadRoleId ?? ''
 output webChatClientId string = webChatAuth.?outputs.clientId ?? ''
+output webChatOrigin string = webChatAuth.?outputs.origin ?? ''
