@@ -110,6 +110,7 @@ azd is non-interactive, have the learner run cleanup in an interactive terminal.
 | Role access is not ready | Use the printed administrator commands, then retry in the same environment. |
 | Container Registry Tasks refuses the build | Ask an administrator or Azure support to check Tasks availability; don't fall back to a local build. |
 | Inventory deployment is not ready | Either app may be stopped after draining; inspect the registry and apps, then retry in the same environment. Do not run concurrent deployments or client-list updates. |
+| Existing MCP authentication could not be verified | Ask the setup operator to check the selected tenant and Azure cloud, directory access, and inventory app registration. If the existing configuration could not be read, ask the Container App operator to check access. Do not change authentication settings based on either message. |
 | Existing MCP authentication differs from setup | Ask the Container App operator to restore the Entra settings described in `setup-foundry/infra/inventory.bicep`; setup preserves existing auth configuration rather than overwriting it. |
 | Policy knowledge source or base is not ready | Read the reported error, resolve it, and retry provisioning in the same environment after approval. |
 | Learner switched chat models | `azd -C setup-foundry up` updated lab `.env` files and the root setting (see the output). With approval, run `azd deploy` from the root to move hosted agents. The old deployment is kept. |
