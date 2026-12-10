@@ -658,6 +658,11 @@ def grant_inventory_mcp_access() -> bool:
 TOOLBOX_NAME = "shopping-assistant-toolbox"
 FOUNDRY_RESOURCE = "https://ai.azure.com"
 CONNECTION_API = "2025-09-01"
+INVENTORY_AUTH_EXPECTATIONS_HELP = (
+    "The expected tenant, app registration, or Entra authority could not be resolved. "
+    "Ask the setup operator to check the selected tenant and Azure cloud, directory "
+    "access, and app registration."
+)
 
 
 def normalized_id(value: object) -> str | None:
@@ -679,13 +684,20 @@ def inventory_auth_url(subscription: str, group: str, app: str) -> str:
 
 
 def inventory_auth_expectations(audience: str) -> tuple[str, str] | None:
-    uri = urlsplit(audience)
+    try:
+        uri = urlsplit(audience)
+    except ValueError:
+        return None
     tenant = normalized_id(uri.hostname)
     if uri.scheme != "api" or not tenant or not uri.path.startswith("/street-archive-inventory-"):
         return None
     app_id = normalized_id(az_json("ad", "sp", "show", "--id", audience, "--query", "appId"))
+    if not app_id:
+        return None
     authority = az_json("cloud", "show", "--query", "endpoints.activeDirectory")
-    if not app_id or not isinstance(authority, str) or not authority.startswith("https://"):
+    if not isinstance(authority, str) or not re.fullmatch(
+        r"https://[A-Za-z0-9][A-Za-z0-9.-]*/?", authority
+    ):
         return None
     return app_id, f"{authority.rstrip('/')}/{tenant}/v2.0"
 
@@ -766,7 +778,7 @@ def check_existing_inventory_auth(subscription: str, group: str, suffix: str) ->
     state, config = existing_inventory_auth(url)
     if state == "missing":
         return True
-    if state != "found":
+    if state != "found" or config is None:
         print(
             "Could not read the existing inventory MCP authentication configuration; "
             "ask the Container App operator to check access. No Azure resources were changed."
@@ -776,8 +788,14 @@ def check_existing_inventory_auth(subscription: str, group: str, suffix: str) ->
         az_json("account", "show", "--subscription", subscription, "--query", "tenantId")
     )
     audience = f"api://{tenant}/street-archive-inventory-{suffix}" if tenant else ""
-    expected = inventory_auth_expectations(audience)
-    if not expected or not inventory_auth_is_safe(config, audience, expected):
+    expected = inventory_auth_expectations(audience) if tenant else None
+    if expected is None:
+        print(
+            "Could not verify existing inventory MCP authentication. "
+            f"{INVENTORY_AUTH_EXPECTATIONS_HELP} No Azure resources were changed."
+        )
+        return False
+    if not inventory_auth_is_safe(config, audience, expected):
         print(
             "Existing inventory MCP authentication does not match the setup's Entra "
             "security settings. Ask the Container App operator to restore them before "
@@ -803,12 +821,18 @@ def allow_inventory_mcp_clients(client_ids: list[str]) -> bool:
         print("Inventory MCP client authorization: not ready; a setting or client ID is missing or invalid.")
         return False
     expected = inventory_auth_expectations(audience)
+    if expected is None:
+        print(
+            "Inventory MCP client authorization: not ready; authentication could not be verified. "
+            f"{INVENTORY_AUTH_EXPECTATIONS_HELP}"
+        )
+        return False
     url = inventory_auth_url(subscription, group, app)
     current = az_rest("GET", url)
-    if not expected or not isinstance(current, dict):
+    if not isinstance(current, dict):
         print(
-            "Inventory MCP client authorization: not ready; the app registration or "
-            "Container App authentication could not be read. Ask the setup operator for help."
+            "Inventory MCP client authorization: not ready; the Container App "
+            "authentication could not be read. Ask the Container App operator to check access."
         )
         return False
     if not inventory_auth_is_safe(current, audience, expected):

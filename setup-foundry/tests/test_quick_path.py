@@ -2594,6 +2594,7 @@ class InventoryMcpClientPolicyTests(unittest.TestCase):
     AGENT_TWO = "00000000-0000-0000-0000-000000000014"
     AUDIENCE = f"api://{TENANT}/street-archive-inventory-test"
     ISSUER = f"https://login.microsoftonline.com/{TENANT}/v2.0"
+    SENSITIVE = "synthetic-token-in-cli-or-http-error"
 
     def setUp(self):
         self.config = {
@@ -2630,15 +2631,35 @@ class InventoryMcpClientPolicyTests(unittest.TestCase):
         }
         self.puts = []
         self.output = io.StringIO()
+        self.errors = io.StringIO()
         self.enterContext(contextlib.redirect_stdout(self.output))
+        self.enterContext(contextlib.redirect_stderr(self.errors))
         self.enterContext(mock.patch.object(
             hooks, "setting", side_effect=lambda name, fallback=None: settings.get(name, fallback)
         ))
-        self.enterContext(mock.patch.object(
-            hooks, "inventory_auth_expectations",
-            return_value=(self.RESOURCE_CLIENT, self.ISSUER),
+        self.tenant = self.TENANT
+        self.app_id = self.RESOURCE_CLIENT
+        self.authority = "https://login.microsoftonline.com/"
+        self.cli = self.enterContext(mock.patch.object(
+            shared.subprocess, "run", side_effect=self.run_az
         ))
         self.rest = self.enterContext(mock.patch.object(hooks, "az_rest", side_effect=self.request))
+
+    def run_az(self, command, **_):
+        match command[1:3]:
+            case ["account", "get-access-token"]:
+                value = {"accessToken": self.SENSITIVE}
+            case ["account", "show"]:
+                value = self.tenant
+            case ["ad", "sp"]:
+                value = self.app_id
+            case ["cloud", "show"]:
+                value = self.authority
+            case _:
+                self.fail("Unexpected Azure CLI call")
+        if value is None:
+            return subprocess.CompletedProcess(command, 1, "", self.SENSITIVE)
+        return subprocess.CompletedProcess(command, 0, json.dumps(value), "")
 
     def request(self, method, url, **kwargs):
         if url.startswith(hooks.GRAPH):
@@ -2650,6 +2671,17 @@ class InventoryMcpClientPolicyTests(unittest.TestCase):
             self.config = copy.deepcopy(kwargs["body"])
             return {}
         self.fail(f"Unexpected auth method: {method}")
+
+    def check_reuse(self):
+        with mock.patch.object(
+            hooks, "urlopen", return_value=io.BytesIO(json.dumps(self.config).encode())
+        ):
+            return hooks.check_existing_inventory_auth(SUBSCRIPTION, "rg", "test")
+
+    def assert_sanitized(self):
+        diagnostics = self.output.getvalue() + self.errors.getvalue()
+        self.assertNotIn(self.SENSITIVE, diagnostics)
+        self.assertNotIn("Authorization:", diagnostics)
 
     def test_first_setup_and_multiple_agent_updates_preserve_existing_clients(self):
         self.assertTrue(hooks.allow_inventory_project_client())
@@ -2718,26 +2750,53 @@ class InventoryMcpClientPolicyTests(unittest.TestCase):
         self.assertFalse(any(call.args[0] == "PUT" for call in self.rest.call_args_list))
 
     def test_missing_partial_auth_config_is_distinguished_from_an_unreadable_one(self):
-        for code, expected in ((404, "missing"), (403, "unavailable")):
+        for code, expected in ((404, True), (403, False)):
+            self.cli.reset_mock()
             with self.subTest(code=code), mock.patch.object(
-                        hooks, "az_json", return_value={"accessToken": "test-token"}
-                    ), mock.patch.object(
-                        hooks, "urlopen", side_effect=HTTPError("https://example.invalid", code, "", {}, None)
-                    ):
-                self.assertEqual(hooks.existing_inventory_auth("https://example.invalid")[0], expected)
-        self.assertNotIn("test-token", self.output.getvalue())
+                hooks, "urlopen",
+                side_effect=HTTPError("https://example.invalid", code, self.SENSITIVE, {}, None),
+            ):
+                self.assertIs(hooks.check_existing_inventory_auth(SUBSCRIPTION, "rg", "test"), expected)
+            self.assertEqual([call.args[0][1:3] for call in self.cli.call_args_list],
+                             [["account", "get-access-token"]])
+        self.assertIn("Could not read the existing", self.output.getvalue())
+        self.assertNotIn("does not match", self.output.getvalue())
+        self.assert_sanitized()
 
-    def test_preprovision_accepts_partial_creation_but_rejects_security_drift(self):
-        with mock.patch.object(
-            hooks, "existing_inventory_auth", return_value=("missing", None)
-        ):
-            self.assertTrue(hooks.check_existing_inventory_auth(SUBSCRIPTION, "rg", "test"))
+    def test_preprovision_accepts_matching_auth_and_reports_confirmed_drift(self):
+        self.assertTrue(self.check_reuse())
         self.config["properties"]["platform"]["enabled"] = False
-        with mock.patch.object(
-            hooks, "existing_inventory_auth", return_value=("found", self.config)
-        ), mock.patch.object(hooks, "az_json", return_value=self.TENANT):
-            self.assertFalse(hooks.check_existing_inventory_auth(SUBSCRIPTION, "rg", "test"))
+        self.assertFalse(self.check_reuse())
+        self.assertIn("does not match the setup's Entra security settings", self.output.getvalue())
         self.assertIn("No Azure resources were changed", self.output.getvalue())
+
+    def test_unresolved_expectations_block_preprovision_without_claiming_drift(self):
+        for field, value in (
+            ("tenant", None),
+            ("app_id", None),
+            ("app_id", self.SENSITIVE),
+            ("authority", None),
+            ("authority", "https://" + self.SENSITIVE + "@login.microsoftonline.com/"),
+        ):
+            with self.subTest(field=field, missing=value is None), mock.patch.object(self, field, value):
+                self.output.seek(0)
+                self.output.truncate()
+                self.assertFalse(self.check_reuse())
+                diagnostic = self.output.getvalue()
+                self.assertIn("Could not verify existing inventory MCP authentication", diagnostic)
+                self.assertIn("Ask the setup operator", diagnostic)
+                self.assertNotIn("does not match", diagnostic)
+                self.assertIn("No Azure resources were changed", diagnostic)
+                self.assert_sanitized()
+
+    def test_unresolved_expectations_block_client_authorization_without_writes(self):
+        self.app_id = None
+
+        self.assertFalse(hooks.allow_inventory_mcp_clients([self.AGENT_ONE]))
+        self.assertFalse(any(call.args[0] == "PUT" for call in self.rest.call_args_list))
+        self.assertIn("authentication could not be verified", self.output.getvalue())
+        self.assertNotIn("does not match", self.output.getvalue())
+        self.assert_sanitized()
 
 
 class InventoryMcpCommandTests(unittest.TestCase):
