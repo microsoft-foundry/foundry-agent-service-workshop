@@ -298,7 +298,16 @@ We'll try that exchange on our computer before deploying. We'll use
 `--no-client` option keeps Agent Inspector from opening; we'll send the
 request from another terminal instead.
 
-Open a terminal at the repository root and start the agent:
+Open a terminal at the repository root and start the agent. `azd ai agent run`
+creates and uses an app-specific virtual environment at
+`labs/01-hosted-agent/02-deploy-to-foundry-agents/shopping-assistant/.venv`,
+separate from the repository-root `.venv` used in Lab 01.1.
+
+> **Windows on Arm:** Before starting the local server, prepare and verify
+> `shopping-assistant\.venv` with x64 Python 3.14 using
+> [Windows on Arm local startup](#windows-on-arm-local-startup). Checking only
+> the repository-root `.venv` doesn't verify the interpreter `azd ai agent run`
+> uses.
 
 === "macOS / Linux (bash)"
 
@@ -509,6 +518,42 @@ without repeating the order number. Later in the workshop,
 human-in-the-loop tool approvals.
 
 ## Troubleshooting
+
+### Windows on Arm local startup
+
+`azd ai agent run` uses the app virtual environment at
+`labs\01-hosted-agent\02-deploy-to-foundry-agents\shopping-assistant\.venv`,
+not the repository-root `.venv` from Lab 01.1. On Windows on Arm, if that app
+environment uses Arm64 Python, installing `requirements.txt` can fail because
+packages such as `tiktoken` and `cryptography` don't publish compatible Windows
+Arm64 wheels.
+
+Create (or replace an existing Arm64) app environment with x64 Python 3.14 from
+the repository root in PowerShell, then verify its architecture before running
+`azd ai agent run`. This leaves the repository-root `.venv` unchanged and keeps
+wheel-only installs intact:
+
+```powershell
+$env:UV_PYTHON_ARCH = 'x86_64'
+$venv = 'labs\01-hosted-agent\02-deploy-to-foundry-agents\shopping-assistant\.venv'
+uv venv --clear --python cpython-3.14-windows-x86_64 $venv
+& "$venv\Scripts\python.exe" -c "import sys, sysconfig; print(sys.version, sysconfig.get_platform())"
+```
+
+With `$env:UV_PYTHON_ARCH = 'x86_64'` set in the same terminal,
+`uv venv --clear --python 3.14 $venv` also selects x64 Python 3.14. Passing
+`cpython-3.14-windows-x86_64` explicitly works even if the user-level
+`UV_PYTHON_ARCH` variable from
+[Prerequisites](../../00-getting-ready/01-prerequisites/#windows-on-arm) isn't
+active in this terminal yet.
+
+**Check:** The final command prints Python `3.14` and `win-amd64`.
+
+Leave `$env:UV_PYTHON_ARCH = 'x86_64'` set in that terminal, then return to
+[step 3](#3-run-and-test-the-hosted-app-locally) and run
+`azd ai agent run $agentName --no-client`. To persist `UV_PYTHON_ARCH` for new
+terminals, see [Windows on Arm](../../00-getting-ready/01-prerequisites/#windows-on-arm)
+in Prerequisites.
 
 ### No deployed agent is recorded
 
