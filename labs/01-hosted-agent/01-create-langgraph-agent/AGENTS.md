@@ -1,7 +1,7 @@
 # Lab 01.1 run instructions
 
 ## Goal
-Run the LangGraph shopping assistant locally and observe its tool calls.
+Review and run the supplied LangGraph shopping assistant locally, and observe its tool calls.
 
 ## Prerequisites and state
 - Python 3.14, `uv`, and `az` installed; `az login` completed.
@@ -15,8 +15,8 @@ Run the LangGraph shopping assistant locally and observe its tool calls.
 
 ## Steps
 1. Read the README and ask before changing Azure resources.
-2. Install dependencies and configure `.env` as described in README step 1.
-3. Run `main.py`; try shopping advice, an order question, and a return as described in README step 5. Edit `SYSTEM_PROMPT` and compare the shopping answer before and after the change.
+2. Install dependencies and configure `.env` as described in README step 1. The app is already supplied in `shopping-assistant/` (`main.py` and `store_tools.py`); walk the learner through the model connection, tools, and prompt in README steps 2-4 before running it.
+3. Run `main.py`; try shopping advice, an order question, and a return as described in README step 5. Edit `SYSTEM_PROMPT` as described in step 4 and compare the shopping answer before and after the change.
 4. Test the late-order rule by calling `create_return` directly from the Python REPL, as shown in README step 6.
 5. Keep the project for [Lab 01.2](../02-deploy-to-foundry-agents/).
 
