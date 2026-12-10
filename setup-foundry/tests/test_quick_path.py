@@ -3148,6 +3148,7 @@ class ChatModelSyncLifecycleTests(unittest.TestCase):
                 ),
             ),
             mock.patch.object(hooks, "az_rest", return_value={"isSubdomainAvailable": True}),
+            mock.patch.object(hooks, "validate_search_region", return_value=True),
             mock.patch.object(hooks, "validate_model_and_search", return_value=True),
             mock.patch.object(hooks, "prompt_for_approval", return_value=True),
             mock.patch.object(sys.stdin, "isatty", return_value=False),
@@ -3645,3 +3646,255 @@ class ChatModelSyncTests(unittest.TestCase):
             ):
                 with self.assertRaises(RuntimeError):
                     hooks.update_root_model_setting("old", "new", repo)
+
+
+class SearchRegionTests(unittest.TestCase):
+    def run_mocked_preprovision(
+        self,
+        *,
+        settings: dict[str, str] | None = None,
+        offerings: dict | None = None,
+        group_exists: bool = False,
+        existing_resources: list[dict] | None = None,
+        isatty: bool = True,
+    ):
+        saved: dict[str, str] = {}
+        env_settings = {
+            "WORKSHOP_DEPLOY_INVENTORY_APPS": "false",
+            "WORKSHOP_DEPLOY_WEBCHAT_AUTH": "false",
+            **(settings or {}),
+        }
+
+        def fake_az_json(*args):
+            if args[:2] == ("group", "exists"):
+                return group_exists
+            if args[:2] == ("group", "show"):
+                return {
+                    "tags": {"workshop-setup-owner": OWNER_TOKEN},
+                    "location": "swedencentral",
+                }
+            if args[:2] == ("resource", "list"):
+                return existing_resources or []
+            if args[:3] == ("cognitiveservices", "model", "list"):
+                return CATALOG
+            if args[:3] == ("cognitiveservices", "usage", "list"):
+                return USAGE
+            return None
+
+        def fake_az_rest(method, url, **_):
+            if "fetchOfferings" in url:
+                return offerings
+            if "checkNameAvailability" in url:
+                return {"nameAvailable": True}
+            if "checkDomainAvailability" in url:
+                return {"isSubdomainAvailable": True}
+            return None
+
+        output = io.StringIO()
+        env = {
+            "AZURE_ENV_NAME": "workshop-test",
+            "AZURE_LOCATION": "swedencentral",
+        }
+        with (
+            mock.patch.dict(os.environ, env, clear=False),
+            mock.patch.object(
+                hooks,
+                "get_setting",
+                side_effect=lambda name, environment: env_settings.get(name),
+            ),
+            mock.patch.object(
+                hooks,
+                "set_settings",
+                side_effect=lambda values, environment: saved.update(values) or True,
+            ) as set_settings_mock,
+            mock.patch.object(hooks, "current_subscription", return_value=SUBSCRIPTION),
+            mock.patch.object(hooks, "current_principal_id", return_value=PRINCIPAL_ID),
+            mock.patch.object(hooks, "subscription_name", return_value="Workshop Test"),
+            mock.patch.object(hooks, "az_json", side_effect=fake_az_json),
+            mock.patch.object(shared, "az_json", side_effect=fake_az_json),
+            mock.patch.object(hooks, "az_rest", side_effect=fake_az_rest),
+            mock.patch.object(shared, "az_rest", side_effect=fake_az_rest),
+            mock.patch.object(hooks, "choose_chat_model", return_value=True) as chat_prompt,
+            mock.patch.object(
+                hooks, "choose_embedding_model", return_value=True
+            ) as embed_prompt,
+            mock.patch.object(hooks, "prompt_for_approval", return_value=True) as approval,
+            mock.patch.object(sys.stdin, "isatty", return_value=isatty),
+            contextlib.redirect_stdout(output),
+        ):
+            os.environ.pop("WORKSHOP_APPROVE_PROVISION", None)
+            status = hooks.preprovision()
+        return status, output.getvalue(), saved, {
+            "set_settings": set_settings_mock,
+            "chat_prompt": chat_prompt,
+            "embed_prompt": embed_prompt,
+            "approval": approval,
+        }
+
+    def test_unavailable_search_region_reports_setting_and_stops_before_model_prompts(self):
+        offerings = {
+            "regions": [
+                {
+                    "regionName": "Sweden Central",
+                    "skus": [{"sku": {"name": "standard"}}],
+                    "features": [{"name": "SemanticSearch"}],
+                },
+                {
+                    "regionName": "East US 2",
+                    "skus": [{"sku": {"name": "basic"}}],
+                    "features": [{"name": "SemanticSearch"}],
+                },
+            ]
+        }
+        status, output, saved, mocks = self.run_mocked_preprovision(
+            offerings=offerings, isatty=True
+        )
+
+        self.assertEqual(status, 1)
+        self.assertIn("Basic tier is not available in swedencentral", output)
+        self.assertIn("WORKSHOP_SEARCH_LOCATION", output)
+        self.assertIn(
+            "azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION <region>", output
+        )
+        self.assertIn("does not choose a different region for you", output)
+        self.assertIn("eastus2", output)
+        mocks["chat_prompt"].assert_not_called()
+        mocks["embed_prompt"].assert_not_called()
+        mocks["approval"].assert_not_called()
+        self.assertEqual(saved, {})
+
+    def test_missing_semantic_ranker_surfaces_search_location_setting(self):
+        offerings = {
+            "regions": [
+                {
+                    "regionName": "swedencentral",
+                    "skus": [{"sku": {"name": "basic"}}],
+                    "features": [],
+                },
+                {
+                    "regionName": "eastus2",
+                    "skus": [{"sku": {"name": "basic"}}],
+                    "features": [{"name": "SemanticSearch"}],
+                },
+            ]
+        }
+        output = io.StringIO()
+        with (
+            mock.patch.object(shared, "az_rest", return_value=offerings),
+            contextlib.redirect_stdout(output),
+        ):
+            ok = shared.validate_search_region("swedencentral")
+
+        self.assertFalse(ok)
+        text = output.getvalue()
+        self.assertIn("Semantic ranker is not available in swedencentral", text)
+        self.assertIn("WORKSHOP_SEARCH_LOCATION", text)
+        self.assertIn(
+            "azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION <region>", text
+        )
+        self.assertIn("eastus2", text)
+
+    def test_conflicting_existing_search_location_blocks_provisioning(self):
+        name_id = shared.quick_name_id(SUBSCRIPTION, "workshop-test", PRINCIPAL_ID)
+        group_name = shared.quick_resource_group("workshop-test", PRINCIPAL_ID, name_id)
+        account_name = shared.quick_account_name(
+            SUBSCRIPTION, "workshop-test", PRINCIPAL_ID, name_id
+        )
+        search_svc = shared.quick_search_name(account_name, "workshop-test", name_id)
+        search_id = (
+            f"/subscriptions/{SUBSCRIPTION}/resourceGroups/{group_name}"
+            f"/providers/Microsoft.Search/searchServices/{search_svc}"
+        )
+        status, output, saved, mocks = self.run_mocked_preprovision(
+            settings={"WORKSHOP_SEARCH_LOCATION": "swedencentral"},
+            offerings={
+                "regions": [
+                    {
+                        "regionName": "swedencentral",
+                        "skus": [{"sku": {"name": "basic"}}],
+                        "features": [{"name": "SemanticSearch"}],
+                    }
+                ]
+            },
+            group_exists=True,
+            existing_resources=[
+                {
+                    "id": search_id,
+                    "tags": {"workshop-setup-owner": OWNER_TOKEN},
+                    "location": "eastus2",
+                }
+            ],
+            isatty=True,
+        )
+
+        self.assertEqual(status, 1)
+        self.assertIn(search_svc, output)
+        self.assertIn("already exists in eastus2, not swedencentral", output)
+        self.assertIn(
+            "azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION eastus2", output
+        )
+        self.assertIn("azd -C setup-foundry down --purge", output)
+        self.assertIn("No Azure resources were changed.", output)
+        mocks["chat_prompt"].assert_not_called()
+        mocks["embed_prompt"].assert_not_called()
+        mocks["approval"].assert_not_called()
+        self.assertEqual(saved, {})
+
+    def test_matching_existing_search_location_continues(self):
+        name_id = shared.quick_name_id(SUBSCRIPTION, "workshop-test", PRINCIPAL_ID)
+        group_name = shared.quick_resource_group("workshop-test", PRINCIPAL_ID, name_id)
+        account_name = shared.quick_account_name(
+            SUBSCRIPTION, "workshop-test", PRINCIPAL_ID, name_id
+        )
+        search_svc = shared.quick_search_name(account_name, "workshop-test", name_id)
+        search_id = (
+            f"/subscriptions/{SUBSCRIPTION}/resourceGroups/{group_name}"
+            f"/providers/Microsoft.Search/searchServices/{search_svc}"
+        )
+        status, output, saved, mocks = self.run_mocked_preprovision(
+            settings={"WORKSHOP_SEARCH_LOCATION": "eastus2"},
+            offerings={
+                "regions": [
+                    {
+                        "regionName": "East US 2",
+                        "skus": [{"sku": {"name": "basic"}}],
+                        "features": [{"name": "SemanticSearch"}],
+                    }
+                ]
+            },
+            group_exists=True,
+            existing_resources=[
+                {
+                    "id": search_id,
+                    "tags": {"workshop-setup-owner": OWNER_TOKEN},
+                    "location": "East US 2",
+                }
+            ],
+            isatty=False,
+        )
+
+        self.assertEqual(status, 0, output)
+        self.assertEqual(saved["WORKSHOP_SEARCH_LOCATION"], "eastus2")
+        mocks["approval"].assert_called_once()
+
+    def test_new_search_service_in_supported_region_continues(self):
+        status, output, saved, mocks = self.run_mocked_preprovision(
+            settings={"WORKSHOP_SEARCH_LOCATION": "eastus2"},
+            offerings={
+                "regions": [
+                    {
+                        "regionName": "East US 2",
+                        "skus": [{"sku": {"name": "basic"}}],
+                        "features": [{"name": "SemanticSearch"}],
+                    }
+                ]
+            },
+            group_exists=False,
+            isatty=False,
+        )
+
+        self.assertEqual(status, 0, output)
+        self.assertEqual(saved["WORKSHOP_SEARCH_LOCATION"], "eastus2")
+        self.assertIn("Azure AI Search Basic in eastus2:", output)
+        mocks["approval"].assert_called_once()
+

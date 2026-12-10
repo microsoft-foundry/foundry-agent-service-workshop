@@ -49,6 +49,7 @@ from setup_foundry.shared import (
     valid_name_id,
     model_offered,
     validate_model_and_search,
+    validate_search_region,
 )
 
 
@@ -278,7 +279,7 @@ def quick_preexisting_resources(plan: Namespace, owner_token: str) -> set[str] |
         "--subscription",
         plan.subscription,
         "--query",
-        "[].{id:id,tags:tags}",
+        "[].{id:id,tags:tags,location:location}",
     )
     if not isinstance(resources, list):
         print("Could not verify existing setup resources; no resources were changed.")
@@ -297,6 +298,30 @@ def quick_preexisting_resources(plan: Namespace, owner_token: str) -> set[str] |
                 "It was left unchanged."
             )
             return None
+        if resource_id == search_id.lower():
+            existing_location = (
+                str(resource.get("location") or "").replace(" ", "").lower()
+            )
+            requested_location = (
+                str(getattr(plan, "search_location", "") or "")
+                .replace(" ", "")
+                .lower()
+            )
+            if (
+                existing_location
+                and requested_location
+                and existing_location != requested_location
+            ):
+                print(
+                    f"This environment's Azure AI Search service {search_service_name} "
+                    f"already exists in {existing_location}, not {plan.search_location}. "
+                    "Keep the existing region "
+                    f"(azd -C setup-foundry env set WORKSHOP_SEARCH_LOCATION "
+                    f"{existing_location}), or delete this environment's resources "
+                    "with azd -C setup-foundry down --purge and start again. "
+                    "No Azure resources were changed."
+                )
+                return None
         preexisting.add(resource_id)
 
     if account_id.lower() in preexisting:
@@ -1480,6 +1505,8 @@ def preprovision() -> int:
                     "name; no Azure resources were changed."
                 )
                 return 1
+    if not validate_search_region(plan.search_location):
+        return 1
     account_id = (
         f"/subscriptions/{subscription}/resourceGroups/{plan.resource_group}"
         f"/providers/Microsoft.CognitiveServices/accounts/{plan.account}"
@@ -1506,7 +1533,9 @@ def preprovision() -> int:
         if not choose_embedding_model(plan, models, usage, deployed):
             print("No embedding model was chosen; no Azure resources were changed.")
             return 1
-    if not validate_model_and_search(plan, preexisting=preexisting):
+    if not validate_model_and_search(
+        plan, preexisting=preexisting, check_search_region=False
+    ):
         return 1
     values.update(
         {
