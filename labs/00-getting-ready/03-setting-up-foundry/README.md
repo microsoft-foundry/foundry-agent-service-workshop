@@ -525,6 +525,8 @@ section if something goes wrong.
 | `Azure CLI and Azure Developer CLI are signed in as different accounts` | Sign in to both again with the same account: `az login`, then `azd auth login`. |
 | `Azure CLI is signed in as a service principal or managed identity` | Setup assigns roles to your user account. Run `az login` and `azd auth login` as yourself, then try again. |
 | `Azure sign-in worked, but setup couldn't find your user object ID` | Your sign-in is fine; your directory blocks the lookup setup uses to find your object ID. Ask your administrator for your user object ID, run `azd -C setup-foundry env set AZURE_PRINCIPAL_ID <object-id>`, then try again. |
+| `Azure CLI can't use the subscription selected for setup` | Azure CLI isn't signed in to the directory that holds the subscription you chose. Run `az login --tenant <tenant-id>`, confirm `az account list --output table` shows the subscription, then try again. |
+| `The subscription selected for setup is in a different directory` | Run `az account set --subscription <subscription-id>` with the subscription you chose in setup, then try again. |
 | `AZURE_PRINCIPAL_ID isn't a valid object ID` | Set it to your user object ID (a GUID, not your email address), or clear it with `azd -C setup-foundry env set AZURE_PRINCIPAL_ID ""`. |
 | `AZURE_ENV_NAME is missing` | From the repository root, run `azd -C setup-foundry up` again and enter an environment name, or run `azd -C setup-foundry env select <name>` to reuse one. |
 | The plan shows the wrong subscription | Answer no, run `azd -C setup-foundry env set AZURE_SUBSCRIPTION_ID <subscription-id>`, then run `azd -C setup-foundry up` again. |

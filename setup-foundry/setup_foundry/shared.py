@@ -263,6 +263,17 @@ LEARNER_IDENTITY_MESSAGES = {
         "Graph lookup. Ask your administrator for your object ID, set it with "
         "azd -C setup-foundry env set AZURE_PRINCIPAL_ID <object-id>, then try again."
     ),
+    "subscription_not_in_cli": (
+        "Azure CLI can't use the subscription selected for setup. Run az login, "
+        "adding --tenant <tenant-id> if that subscription is in another directory, "
+        "and check that az account list shows it, then try again."
+    ),
+    "other_tenant": (
+        "The subscription selected for setup is in a different directory from "
+        "Azure CLI's current subscription, so setup can't look up your user there. "
+        "Run az account set --subscription <subscription-id> with the subscription "
+        "you chose, then try again."
+    ),
     "invalid_principal_id": (
         "AZURE_PRINCIPAL_ID isn't a valid object ID. Correct it, or remove it with "
         "azd -C setup-foundry env set AZURE_PRINCIPAL_ID \"\" so setup can find "
@@ -305,15 +316,27 @@ def _signed_in_as_service_principal() -> bool:
     return isinstance(user, dict) and user.get("type") == "servicePrincipal"
 
 
-def resolve_learner_identity(configured: str | None = None) -> LearnerIdentity:
-    """Find the learner's object ID: configured value, token claim, then Graph."""
+def _tenant(*scope: str) -> str | None:
+    tenant = az_json("account", "show", *scope, "--query", "tenantId")
+    return tenant if isinstance(tenant, str) and GUID.fullmatch(tenant) else None
+
+
+def resolve_learner_identity(
+    configured: str | None = None, subscription: str | None = None
+) -> LearnerIdentity:
+    """Find the learner's object ID: configured value, token claim, then Graph.
+
+    Object IDs differ between directories, so the token is requested for the
+    selected subscription, and Graph is only asked when it's in az's current tenant.
+    """
     configured = (configured or "").strip()
     if configured:
         if GUID.fullmatch(configured):
             return LearnerIdentity(configured, "AZURE_PRINCIPAL_ID", None)
         return LearnerIdentity(None, None, "invalid_principal_id")
 
-    token = az_json("account", "get-access-token", "--resource", ARM_RESOURCE)
+    scope = ("--subscription", subscription) if subscription else ()
+    token = az_json("account", "get-access-token", "--resource", ARM_RESOURCE, *scope)
     claims = _token_claims(token)
     if claims:
         # User tokens carry delegated scopes (scp); app-only tokens don't.
@@ -322,6 +345,18 @@ def resolve_learner_identity(configured: str | None = None) -> LearnerIdentity:
         oid = claims.get("oid")
         if isinstance(oid, str) and GUID.fullmatch(oid):
             return LearnerIdentity(oid, "token", None)
+
+    if subscription:
+        # Only blame the subscription when az has a signed-in account at all.
+        if (
+            token is None
+            and az_json("account", "show", *scope) is None
+            and az_json("account", "show") is not None
+        ):
+            return LearnerIdentity(None, None, "subscription_not_in_cli")
+        target, current = _tenant(*scope), _tenant()
+        if target and current and target != current:
+            return LearnerIdentity(None, None, "other_tenant")
 
     try:
         result = subprocess.run(

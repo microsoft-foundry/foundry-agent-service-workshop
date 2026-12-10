@@ -2560,6 +2560,58 @@ class LearnerIdentityTests(unittest.TestCase):
 
         self.assertEqual(identity.failure, "service_principal")
 
+    def resolve_for_subscription(self, token, tenants, can_use_subscription=True):
+        calls = []
+
+        def az_json(*args, **_):
+            calls.append(args)
+            if args[:2] == ("account", "get-access-token"):
+                return token
+            if args[:2] == ("account", "show"):
+                if "--subscription" in args and not can_use_subscription:
+                    return None
+                if "tenantId" in args:
+                    return tenants["selected" if "--subscription" in args else "current"]
+                return {}
+            return None
+
+        with mock.patch.object(shared, "az_json", side_effect=az_json), \
+                mock.patch.object(shared.subprocess, "run", return_value=completed(1)) as run:
+            identity = shared.resolve_learner_identity(subscription=SUBSCRIPTION)
+        return identity, calls, run
+
+    def test_token_is_requested_for_the_selected_subscription(self):
+        identity, calls, _ = self.resolve_for_subscription(self.USER_TOKEN, {})
+
+        self.assertEqual(identity.principal_id, PRINCIPAL_ID)
+        self.assertIn(
+            ("account", "get-access-token", "--resource", shared.ARM_RESOURCE,
+             "--subscription", SUBSCRIPTION),
+            calls,
+        )
+
+    def test_graph_is_not_used_for_a_subscription_in_another_tenant(self):
+        tenants = {
+            "selected": "00000000-0000-0000-0000-0000000000aa",
+            "current": "00000000-0000-0000-0000-0000000000bb",
+        }
+        identity, _, run = self.resolve_for_subscription({"accessToken": "opaque"}, tenants)
+
+        self.assertEqual(identity.failure, "other_tenant")
+        run.assert_not_called()
+
+    def test_subscription_that_azure_cli_cannot_use_is_reported(self):
+        identity, _, _ = self.resolve_for_subscription(None, {}, can_use_subscription=False)
+
+        self.assertEqual(identity.failure, "subscription_not_in_cli")
+
+    def test_signed_out_cli_is_not_blamed_on_the_subscription(self):
+        with mock.patch.object(shared, "az_json", return_value=None), \
+                mock.patch.object(shared.subprocess, "run", return_value=completed(1)):
+            identity = shared.resolve_learner_identity(subscription=SUBSCRIPTION)
+
+        self.assertEqual(identity.failure, "not_signed_in")
+
     def test_mismatched_az_and_azd_accounts_are_detected(self):
         az_account = {"user": {"name": "Learner@Example.com", "type": "user"}}
         cases = (
@@ -3079,6 +3131,11 @@ class ChatModelSyncLifecycleTests(unittest.TestCase):
             mock.patch.object(hooks, "set_settings", side_effect=save_settings),
             mock.patch.object(hooks, "current_subscription", return_value=SUBSCRIPTION),
             mock.patch.object(hooks, "current_principal_id", return_value=PRINCIPAL_ID),
+            mock.patch.object(
+                hooks, "learner_identity",
+                return_value=shared.LearnerIdentity(PRINCIPAL_ID, "token", None),
+            ),
+            mock.patch.object(hooks, "signed_in_accounts_differ", return_value=False),
             mock.patch.object(hooks, "subscription_name", return_value="Workshop Test"),
             mock.patch.object(
                 hooks, "az_json",

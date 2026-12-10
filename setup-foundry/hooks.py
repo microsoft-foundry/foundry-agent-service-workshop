@@ -216,7 +216,9 @@ def subscription_name(subscription: str) -> str | None:
 
 
 def learner_identity():
-    return resolve_learner_identity(os.environ.get("AZURE_PRINCIPAL_ID"))
+    return resolve_learner_identity(
+        os.environ.get("AZURE_PRINCIPAL_ID"), current_subscription()
+    )
 
 
 def current_principal_id() -> str | None:

@@ -43,7 +43,8 @@ from setup_foundry.shared import (
 def learner_identity(args: argparse.Namespace):
     return resolve_learner_identity(
         os.environ.get("AZURE_PRINCIPAL_ID")
-        or get_setting("AZURE_PRINCIPAL_ID", args.environment)
+        or get_setting("AZURE_PRINCIPAL_ID", args.environment),
+        getattr(args, "subscription", None),
     )
 
 
