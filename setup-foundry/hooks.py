@@ -21,6 +21,7 @@ from uuid import UUID, uuid4
 
 from setup_foundry.shared import (
     AZ,
+    ACCOUNT_MISMATCH,
     AZD,
     DEFAULTS,
     HOSTED_AGENT_REGIONS,
@@ -41,7 +42,10 @@ from setup_foundry.shared import (
     quick_project_name,
     quick_resource_group,
     quick_search_name,
+    resolve_learner_identity,
     search_name,
+    signed_in_accounts_differ,
+    SUBSCRIPTION_NOT_RESOLVED,
     valid_name_id,
     model_offered,
     validate_model_and_search,
@@ -211,17 +215,14 @@ def subscription_name(subscription: str) -> str | None:
     return result.stdout.strip() or None
 
 
-def current_principal_id() -> str | None:
-    principal_id = os.environ.get("AZURE_PRINCIPAL_ID")
-    if principal_id:
-        return principal_id
-    result = subprocess.run(
-        [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
-        capture_output=True,
-        text=True,
-        check=False,
+def learner_identity():
+    return resolve_learner_identity(
+        os.environ.get("AZURE_PRINCIPAL_ID"), current_subscription()
     )
-    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def current_principal_id() -> str | None:
+    return learner_identity().principal_id
 
 
 def quick_preexisting_resources(plan: Namespace, owner_token: str) -> set[str] | None:
@@ -1208,12 +1209,16 @@ def preprovision() -> int:
 
     subscription = current_subscription()
     location = os.environ.get("AZURE_LOCATION") or setting("AZURE_LOCATION")
-    principal_id = current_principal_id()
-    if not subscription or not principal_id:
-        print(
-            "Could not resolve your subscription or signed-in user. "
-            "Run az login and azd auth login with the same account, then try again."
-        )
+    if not subscription:
+        print(SUBSCRIPTION_NOT_RESOLVED)
+        return 1
+    identity = learner_identity()
+    if not identity.principal_id:
+        print(identity.message)
+        return 1
+    principal_id = identity.principal_id
+    if signed_in_accounts_differ():
+        print(ACCOUNT_MISMATCH)
         return 1
     if not location:
         # azd runs this hook before it prompts for a region, so a new
@@ -1677,13 +1682,14 @@ def preprovision() -> int:
 
 def postprovision() -> int:
     environment = os.environ.get("AZURE_ENV_NAME", "").strip()
-    principal_id = current_principal_id()
     if not environment:
         print("AZURE_ENV_NAME is missing; cannot verify the provisioned setup.")
         return 1
-    if not principal_id:
-        print("Could not identify the signed-in principal; check az login.")
+    identity = learner_identity()
+    if not identity.principal_id:
+        print(identity.message)
         return 1
+    principal_id = identity.principal_id
     if setting("WORKSHOP_SETUP_MODE") == "advanced" or (
         ROOT / ".azure" / environment / "foundation.json"
     ).exists():

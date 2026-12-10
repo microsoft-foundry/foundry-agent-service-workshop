@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import json
 import os
@@ -7,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import NamedTuple
 from uuid import NAMESPACE_URL, uuid5
 
 
@@ -234,6 +236,170 @@ def az_rest(
         )
     finally:
         os.unlink(handle.name)
+
+
+GUID = re.compile(
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+)
+ARM_RESOURCE = "https://management.azure.com"
+SUBSCRIPTION_NOT_RESOLVED = (
+    "Could not determine which Azure subscription to use. Select it with "
+    "az account set --subscription <subscription-id>, or set it with "
+    "azd -C setup-foundry env set AZURE_SUBSCRIPTION_ID <subscription-id>, then try again."
+)
+LEARNER_IDENTITY_MESSAGES = {
+    "not_signed_in": (
+        "Azure CLI isn't signed in, or its sign-in has expired. Run az login and "
+        "azd auth login with the same account, then try again."
+    ),
+    "service_principal": (
+        "Azure CLI is signed in as a service principal or managed identity. Setup "
+        "assigns workshop roles to your user account, so run az login and "
+        "azd auth login as that user, then try again."
+    ),
+    "directory_lookup_blocked": (
+        "Azure sign-in worked, but setup couldn't find your user object ID: the "
+        "sign-in token didn't include it, and your directory blocked the Microsoft "
+        "Graph lookup. Ask your administrator for your object ID, set it with "
+        "azd -C setup-foundry env set AZURE_PRINCIPAL_ID <object-id>, then try again."
+    ),
+    "subscription_not_in_cli": (
+        "Azure CLI can't use the subscription selected for setup. Run az login, "
+        "adding --tenant <tenant-id> if that subscription is in another directory, "
+        "and check that az account list shows it, then try again."
+    ),
+    "other_tenant": (
+        "The subscription selected for setup is in a different directory from "
+        "Azure CLI's current subscription, so setup can't look up your user there. "
+        "Run az account set --subscription <subscription-id> with the subscription "
+        "you chose, then try again."
+    ),
+    "invalid_principal_id": (
+        "AZURE_PRINCIPAL_ID isn't a valid object ID. Correct it, or remove it with "
+        "azd -C setup-foundry env set AZURE_PRINCIPAL_ID \"\" so setup can find "
+        "your identity, "
+        "then try again."
+    ),
+}
+ACCOUNT_MISMATCH = (
+    "Azure CLI and Azure Developer CLI are signed in as different accounts. "
+    "Run az login and azd auth login with the same account, then try again."
+)
+
+
+class LearnerIdentity(NamedTuple):
+    principal_id: str | None
+    source: str | None
+    failure: str | None
+
+    @property
+    def message(self) -> str:
+        return LEARNER_IDENTITY_MESSAGES.get(self.failure or "", "")
+
+
+def _token_claims(token) -> dict | None:
+    """Read claims from an access token in memory; never print or store it."""
+    value = token.get("accessToken") if isinstance(token, dict) else None
+    parts = value.split(".") if isinstance(value, str) else []
+    if len(parts) != 3:
+        return None
+    try:
+        claims = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)))
+    except ValueError:
+        return None
+    return claims if isinstance(claims, dict) else None
+
+
+def _signed_in_as_service_principal() -> bool:
+    account = az_json("account", "show")
+    user = account.get("user") if isinstance(account, dict) else None
+    return isinstance(user, dict) and user.get("type") == "servicePrincipal"
+
+
+def _tenant(*scope: str) -> str | None:
+    tenant = az_json("account", "show", *scope, "--query", "tenantId")
+    return tenant if isinstance(tenant, str) and GUID.fullmatch(tenant) else None
+
+
+def resolve_learner_identity(
+    configured: str | None = None, subscription: str | None = None
+) -> LearnerIdentity:
+    """Find the learner's object ID: configured value, token claim, then Graph.
+
+    Object IDs differ between directories, so the token is requested for the
+    selected subscription, and Graph is only asked when it's in az's current tenant.
+    """
+    configured = (configured or "").strip()
+    if configured:
+        if GUID.fullmatch(configured):
+            return LearnerIdentity(configured, "AZURE_PRINCIPAL_ID", None)
+        return LearnerIdentity(None, None, "invalid_principal_id")
+
+    scope = ("--subscription", subscription) if subscription else ()
+    token = az_json("account", "get-access-token", "--resource", ARM_RESOURCE, *scope)
+    claims = _token_claims(token)
+    if claims:
+        # User tokens carry delegated scopes (scp); app-only tokens don't.
+        if claims.get("idtyp") == "app" or "scp" not in claims:
+            return LearnerIdentity(None, None, "service_principal")
+        oid = claims.get("oid")
+        if isinstance(oid, str) and GUID.fullmatch(oid):
+            return LearnerIdentity(oid, "token", None)
+
+    if subscription:
+        # Only blame the subscription when az has a signed-in account at all.
+        if (
+            token is None
+            and az_json("account", "show", *scope) is None
+            and az_json("account", "show") is not None
+        ):
+            return LearnerIdentity(None, None, "subscription_not_in_cli")
+        target, current = _tenant(*scope), _tenant()
+        if target and current and target != current:
+            return LearnerIdentity(None, None, "other_tenant")
+
+    try:
+        result = subprocess.run(
+            [AZ, "ad", "signed-in-user", "show", "--query", "id", "--output", "tsv"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return LearnerIdentity(None, None, "not_signed_in")
+    learner = result.stdout.strip() if result.returncode == 0 else ""
+    if GUID.fullmatch(learner):
+        return LearnerIdentity(learner, "graph", None)
+    if _signed_in_as_service_principal():
+        return LearnerIdentity(None, None, "service_principal")
+    if token is None:
+        return LearnerIdentity(None, None, "not_signed_in")
+    return LearnerIdentity(None, None, "directory_lookup_blocked")
+
+
+def signed_in_accounts_differ() -> bool:
+    """True only when az and azd both report a signed-in account and they differ."""
+    account = az_json("account", "show")
+    user = account.get("user") if isinstance(account, dict) else None
+    az_name = user.get("name") if isinstance(user, dict) else None
+    try:
+        result = subprocess.run(
+            [AZD, "auth", "status", "--output", "json"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        status = json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, ValueError):
+        return False
+    azd_name = (
+        status.get("email")
+        if isinstance(status, dict) and status.get("status") == "authenticated"
+        else None
+    )
+    if not (isinstance(az_name, str) and isinstance(azd_name, str) and az_name and azd_name):
+        return False
+    return az_name.casefold() != azd_name.casefold()
 
 
 def get_setting(name: str, environment: str) -> str | None:
