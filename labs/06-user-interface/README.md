@@ -48,11 +48,13 @@ traces. Tenant policy may require an administrator to grant consent.
 
 The normal setup in [Setting up Foundry](../00-getting-ready/03-setting-up-foundry/)
 creates a single-tenant SPA registration with the
-`http://localhost:5173/` redirect URI, Foundry's delegated `user_impersonation`
-permission, delegated Log Analytics and Azure Monitor permissions for trace
-annotations, and no client secret. It does not create a web-hosting resource.
-Its non-secret client and tenant IDs are saved in the `setup-foundry` azd
-environment as `WEBCHAT_CLIENT_ID` and `WEBCHAT_TENANT_ID`.
+`http://localhost:5173/` redirect URI by default (or `https://localhost:5173/`
+if you set `WORKSHOP_WEBCHAT_ORIGIN=https://localhost:5173`), Foundry's
+delegated `user_impersonation` permission, delegated Log Analytics and Azure
+Monitor permissions for trace annotations, and no client secret. It does not
+create a web-hosting resource. Its non-secret client ID, tenant ID, and origin
+are saved in the `setup-foundry` azd environment as `WEBCHAT_CLIENT_ID`,
+`WEBCHAT_TENANT_ID`, and `WEBCHAT_ORIGIN`.
 
 **Check:** From the repository root, confirm the client ID is set:
 
@@ -112,13 +114,20 @@ They use the existing Lab 01 `LAB_ID`; do not generate a different one.
 === "macOS / Linux (bash)"
 
     ```bash
+    webchat_origin=$(azd env get-value WEBCHAT_ORIGIN --cwd setup-foundry 2>/dev/null || true)
+    webchat_origin=${webchat_origin:-http://localhost:5173}
+    api_base_url='http://localhost:8000'
+    case "$webchat_origin" in
+      https://*) api_base_url='' ;;
+    esac
     {
       printf 'FOUNDRY_PROJECT_ENDPOINT=%s\n' "$(azd env get-value FOUNDRY_PROJECT_ENDPOINT --cwd setup-foundry)"
       printf 'FOUNDRY_AGENT_NAME=shopping-assistant-%s\n' "$(azd env get-value LAB_ID)"
+      printf 'WEBCHAT_ORIGIN=%s\n' "$webchat_origin"
       printf 'VITE_ENTRA_CLIENT_ID=%s\n' "$(azd env get-value WEBCHAT_CLIENT_ID --cwd setup-foundry)"
       printf 'VITE_ENTRA_TENANT_ID=%s\n' "$(azd env get-value WEBCHAT_TENANT_ID --cwd setup-foundry)"
       printf 'VITE_FOUNDRY_SCOPE=https://ai.azure.com/.default\n'
-      printf 'VITE_API_BASE_URL=http://localhost:8000\n'
+      printf 'VITE_API_BASE_URL=%s\n' "$api_base_url"
       printf 'VITE_FOUNDRY_PORTAL_URL=https://ai.azure.com\n'
       printf 'VITE_FOUNDRY_PROJECT_ID=%s\n' "$(azd env get-value AZURE_AI_PROJECT_ID --cwd setup-foundry)"
       printf 'VITE_FOUNDRY_AGENT_NAME=shopping-assistant-%s\n' "$(azd env get-value LAB_ID)"
@@ -134,13 +143,17 @@ They use the existing Lab 01 `LAB_ID`; do not generate a different one.
     $clientId = azd env get-value WEBCHAT_CLIENT_ID --cwd setup-foundry
     $tenantId = azd env get-value WEBCHAT_TENANT_ID --cwd setup-foundry
     $projectId = azd env get-value AZURE_AI_PROJECT_ID --cwd setup-foundry
+    $webchatOrigin = azd env get-value WEBCHAT_ORIGIN --cwd setup-foundry 2>$null
+    if ($LASTEXITCODE -ne 0 -or -not $webchatOrigin) { $webchatOrigin = 'http://localhost:5173' }
+    $apiBaseUrl = if ($webchatOrigin -like 'https://*') { '' } else { 'http://localhost:8000' }
     @(
         "FOUNDRY_PROJECT_ENDPOINT=$endpoint"
         "FOUNDRY_AGENT_NAME=shopping-assistant-$labId"
+        "WEBCHAT_ORIGIN=$webchatOrigin"
         "VITE_ENTRA_CLIENT_ID=$clientId"
         "VITE_ENTRA_TENANT_ID=$tenantId"
         'VITE_FOUNDRY_SCOPE=https://ai.azure.com/.default'
-        'VITE_API_BASE_URL=http://localhost:8000'
+        "VITE_API_BASE_URL=$apiBaseUrl"
         'VITE_FOUNDRY_PORTAL_URL=https://ai.azure.com'
         "VITE_FOUNDRY_PROJECT_ID=$projectId"
         "VITE_FOUNDRY_AGENT_NAME=shopping-assistant-$labId"
@@ -199,8 +212,87 @@ the frontend packages.
     npm --prefix labs/06-user-interface/frontend run dev
     ```
 
-Open `http://localhost:5173/` and sign in with the Entra account that has
-Foundry access.
+Open `http://localhost:5173/` (or `https://localhost:5173/` if you enabled
+HTTPS below) and sign in with the Entra account that has Foundry access.
+
+### Optional: Use HTTPS locally
+
+HTTP is the default. Use this section only if your Microsoft Entra tenant
+requires HTTPS redirect URIs (for example, setup failed with
+`RedirectUriSchemeNotAllowed`) or blocks sign-in from `http://` origins.
+
+One setting (`WORKSHOP_WEBCHAT_ORIGIN` in `setup-foundry`, written to
+`WEBCHAT_ORIGIN` in `.env`) drives the app registration redirect URI, the Vite
+dev server, and the FastAPI CORS allowlist. When `WEBCHAT_ORIGIN` uses
+`https://`, Vite proxies `/api` requests to `http://127.0.0.1:8000` so the
+browser makes no mixed-content requests.
+
+1. Enable HTTPS on the app registration and update `.env`:
+
+   ```text
+   azd -C setup-foundry env set WORKSHOP_WEBCHAT_ORIGIN https://localhost:5173
+   azd -C setup-foundry up
+   ```
+
+   Review and approve the setup plan, then rerun [Step 2](#2-configure-local-settings)
+   so `labs/06-user-interface/.env` picks up `WEBCHAT_ORIGIN=https://localhost:5173`.
+
+2. Create a local development certificate in `labs/06-user-interface/.certs/`
+   (ignored by `.gitignore`; never commit certificates or private keys):
+
+   === "macOS / Linux (bash)"
+
+       ```bash
+       mkdir -p labs/06-user-interface/.certs
+       openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 \
+         -subj "/CN=localhost" \
+         -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
+         -keyout labs/06-user-interface/.certs/localhost-key.pem \
+         -out labs/06-user-interface/.certs/localhost.pem
+       ```
+
+   === "Windows (PowerShell)"
+
+       ```powershell
+       New-Item -ItemType Directory -Force labs\06-user-interface\.certs | Out-Null
+       openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 `
+         -subj "/CN=localhost" `
+         -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" `
+         -keyout labs\06-user-interface\.certs\localhost-key.pem `
+         -out labs\06-user-interface\.certs\localhost.pem
+       ```
+
+   On Windows, `openssl` is included with Git for Windows (`C:\Program Files\Git\usr\bin\openssl.exe`).
+
+3. Trust the local certificate on your machine so your browser accepts
+   `https://localhost:5173/`:
+
+   === "macOS (bash)"
+
+       ```bash
+       security add-trusted-cert -r trustRoot \
+         -k ~/Library/Keychains/login.keychain-db \
+         labs/06-user-interface/.certs/localhost.pem
+       ```
+
+   === "Linux (Debian / Ubuntu)"
+
+       ```bash
+       sudo cp labs/06-user-interface/.certs/localhost.pem \
+         /usr/local/share/ca-certificates/foundry-workshop-localhost.crt
+       sudo update-ca-certificates
+       ```
+
+   === "Windows (PowerShell)"
+
+       ```powershell
+       certutil -user -addstore Root labs\06-user-interface\.certs\localhost.pem
+       ```
+
+   Restart your browser after trusting the certificate. Start both terminals
+   with the same commands above and open `https://localhost:5173/`. You can
+   also point `WEBCHAT_TLS_CERT` and `WEBCHAT_TLS_KEY` in `.env` at existing
+   local PEM files if you prefer.
 
 ![Shopping Assistant sign-in page with a Sign in with Microsoft button.](images/web-chat-sign-in.png)
 
@@ -360,6 +452,14 @@ tests and build the frontend:
 The health endpoint and automated tests are deterministic. Sign-in, Foundry
 access, tool approvals, and trace inspection require your tenant and deployed
 agent.
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| `AADSTS50011` or redirect URI mismatch during sign-in | Confirm the origin you opened in the browser matches `WEBCHAT_ORIGIN` in `labs/06-user-interface/.env` and the SPA redirect URI in the Entra app registration. If you switched between HTTP and HTTPS, set `WORKSHOP_WEBCHAT_ORIGIN` in `setup-foundry`, rerun `azd -C setup-foundry up`, regenerate `.env`, and restart both servers. |
+| Browser warns that `https://localhost:5173/` is not secure | Trust `labs/06-user-interface/.certs/localhost.pem` using the OS command in [Optional: Use HTTPS locally](#optional-use-https-locally) and restart your browser. |
+| API requests fail with CORS or mixed-content errors | Confirm `WEBCHAT_ORIGIN` in `.env` matches the browser origin, leave `VITE_API_BASE_URL` empty in HTTPS mode so Vite proxies `/api` to the local backend, and restart both servers after editing `.env`. |
 
 ## What you learned
 

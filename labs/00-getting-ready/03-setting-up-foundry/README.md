@@ -193,7 +193,7 @@ including the chat and embedding models you chose, and waits for your approval.
 | Application Insights and Log Analytics | Collect traces so you can see what your agent does, plus audit logs from Foundry and Search |
 | Container Apps environment, inventory API, and MCP server | Host the two independent inventory samples |
 | Container Registry Basic and managed identity | Build remotely and pull both images without local Docker |
-| Web chat app registration | Lets you sign in to the local web chat in Lab 06; single-tenant, `http://localhost:5173/` redirect URI, delegated Foundry, Log Analytics, and Azure Monitor permissions, no client secret |
+| Web chat app registration | Lets you sign in to the local web chat in Lab 06; single-tenant, `http://localhost:5173/` redirect URI by default (or `https://localhost:5173/` when `WORKSHOP_WEBCHAT_ORIGIN` is set to HTTPS), delegated Foundry, Log Analytics, and Azure Monitor permissions, no client secret |
 
 By default, both models use `GlobalStandard` deployments, with a capacity of `50` (thousand
 tokens per minute) for both chat and embedding. The setup also assigns roles so that you and the
@@ -341,6 +341,7 @@ Set these in your `setup-foundry` environment before you run
 | `WORKSHOP_GRANT_ROLES` | Defaults to `true`; set to `false` only when an administrator will apply missing roles. |
 | `WORKSHOP_DEPLOY_INVENTORY_APPS` | Defaults to `true`; set to `false` before setup to skip both services and their dedicated infrastructure. |
 | `WORKSHOP_DEPLOY_WEBCHAT_AUTH` | Defaults to `true`; set to `false` before setup to skip the web chat app registration. Lab 06 needs this registration. |
+| `WORKSHOP_WEBCHAT_ORIGIN` | Defaults to `http://localhost:5173`; set to `https://localhost:5173` before setup if your tenant requires HTTPS redirect URIs for the Lab 06 web chat app registration. |
 | `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` | Empty by default. Set it only if your tenant requires a service management reference, such as a Service Tree ID, on new app registrations. See [Role grants and administrator help](#role-grants-and-administrator-help). |
 
 For example, to put Search in a different region, run this in Bash or
@@ -539,6 +540,7 @@ section if something goes wrong.
 | The resource group isn't owned by this setup | Stop. Create a new environment so the setup makes its own group. Never point it at a shared group. |
 | Provisioning fails partway through | A failure doesn't roll back. Resources created before it remain and may cost money. Fix the error, then run `azd -C setup-foundry up` again in the **same** environment so it reuses the same names. If you're unsure what's left, ask an administrator before deleting anything. |
 | Provisioning fails with `ServiceTreeValueMissing` | Your tenant requires a service management reference on new app registrations. Set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` as described in [Role grants and administrator help](#role-grants-and-administrator-help), then run `azd -C setup-foundry up` again in the same environment. |
+| Provisioning fails with `RedirectUriSchemeNotAllowed` (`Spa.ReplyUrl`) | Your tenant blocks `http://` SPA redirect URIs on app registrations. To use Lab 06 over HTTPS, run `azd -C setup-foundry env set WORKSHOP_WEBCHAT_ORIGIN https://localhost:5173` and rerun `azd -C setup-foundry up` in the same environment (then follow the HTTPS steps in Lab 06). If you want to skip the web chat app registration for now and continue setup, run `azd -C setup-foundry env set WORKSHOP_DEPLOY_WEBCHAT_AUTH false` and rerun `azd -C setup-foundry up` in the same environment. |
 | The `postprovision` hook fails or a check says **not ready** | Resources may already exist and cost money. Find the failed check and its error details in the output. For missing access, have an administrator apply the roles printed (see [Role grants and administrator help](#role-grants-and-administrator-help)). Resolve the error, then run `azd -C setup-foundry up` again in the same environment. |
 | Container Registry Tasks refuses the remote build | Ask an administrator or Azure support to check Tasks availability, then retry. Setup won't fall back to a local container build. |
 | Inventory build, deployment, or readiness fails | Either service may be unavailable after its old revision was stopped. Check the named service, registry, and Container Apps in the Azure portal, resolve the issue, then rerun setup in the same environment. To see a container's output live, open the container app's **Log stream**. Saved logs can take up to 90 minutes to start reaching the workspace after setup. Don't run concurrent deployments or print secrets. |

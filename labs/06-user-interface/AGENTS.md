@@ -34,10 +34,12 @@ a setting: never print, save, or log it.
 | `LAB_ID` | repository-root azd environment |
 | `WEBCHAT_CLIENT_ID` | setup-foundry output |
 | `WEBCHAT_TENANT_ID` | setup-foundry output |
+| `WEBCHAT_ORIGIN` | setup-foundry output (`http://localhost:5173` default, or `https://localhost:5173` for HTTPS) |
+| `WEBCHAT_TLS_CERT` / `WEBCHAT_TLS_KEY` | Optional local PEM paths for HTTPS mode (default `.certs/localhost.pem` and `.certs/localhost-key.pem`; never print or commit key files) |
 | `VITE_ENTRA_CLIENT_ID` | `WEBCHAT_CLIENT_ID` from setup-foundry |
 | `VITE_ENTRA_TENANT_ID` | `WEBCHAT_TENANT_ID` from setup-foundry |
 | `VITE_FOUNDRY_SCOPE` | `https://ai.azure.com/.default` |
-| `VITE_API_BASE_URL` | `http://localhost:8000` |
+| `VITE_API_BASE_URL` | `http://localhost:8000` in HTTP mode, or empty in HTTPS mode (Vite proxies `/api`) |
 | `VITE_FOUNDRY_PORTAL_URL` | `https://ai.azure.com` |
 | `VITE_FOUNDRY_PROJECT_ID` | `AZURE_AI_PROJECT_ID` from setup-foundry |
 | `VITE_FOUNDRY_AGENT_NAME` | Same as `FOUNDRY_AGENT_NAME` |
@@ -98,7 +100,11 @@ Ask before removing the uniquely identified SPA registration; never use
 
 ## Known issues
 
-- A sign-in failure may mean delegated permission consent is missing.
+- A sign-in failure may mean delegated permission consent is missing or the
+  browser origin does not match `WEBCHAT_ORIGIN` and the SPA redirect URI
+  (`AADSTS50011`). For HTTPS mode, set `WORKSHOP_WEBCHAT_ORIGIN=https://localhost:5173`
+  in `setup-foundry`, rerun setup after approval, generate and trust
+  `.certs/localhost.pem`, regenerate `.env`, and restart both servers.
 - A Foundry authorization error may mean the signed-in user lacks the required
   Foundry role.
 - After changing `.env`, restart Vite because its variables are read at startup.

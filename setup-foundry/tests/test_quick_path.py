@@ -1040,6 +1040,7 @@ class QuickPathHookTests(unittest.TestCase):
         usage: dict[str, int] | None = None,
         deploy_inventory: str = "",
         deploy_webchat_auth: str = "",
+        webchat_origin: str = "",
         app_regions: list[str] | None = None,
         registry_regions: list[str] | None = None,
         existing_resources: list[dict] | None = None,
@@ -1150,6 +1151,7 @@ class QuickPathHookTests(unittest.TestCase):
             "TEST_AZD_AZURE_RESOURCE_GROUP": existing_resource_group,
             "TEST_AZD_WORKSHOP_DEPLOY_INVENTORY_APPS": deploy_inventory,
             "TEST_AZD_WORKSHOP_DEPLOY_WEBCHAT_AUTH": deploy_webchat_auth,
+            "TEST_AZD_WORKSHOP_WEBCHAT_ORIGIN": webchat_origin,
             "TEST_AZD_WORKSHOP_SERVICE_MANAGEMENT_REFERENCE": service_reference,
             "TEST_AZD_WORKSHOP_NAME_ID": existing_name_id,
             "TEST_AZD_WORKSHOP_RESOURCE_GROUP": (
@@ -1260,6 +1262,29 @@ class QuickPathHookTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("WORKSHOP_DEPLOY_WEBCHAT_AUTH must be true or false", result.stdout)
         self.assertNotIn("WORKSHOP_SETUP_MODE=quick", environment_changes)
+
+    def test_preprovision_supports_https_web_chat_origin_and_rejects_invalid_values(self):
+        default_result, default_changes = self.run_preprovision("yes\n")
+        self.assertEqual(default_result.returncode, 0, default_result.stdout + default_result.stderr)
+        self.assertIn("redirect URI http://localhost:5173/", default_result.stdout)
+        self.assertIn("WORKSHOP_WEBCHAT_ORIGIN=http://localhost:5173", default_changes)
+
+        https_result, https_changes = self.run_preprovision(
+            "yes\n", webchat_origin="https://localhost:5173/"
+        )
+        self.assertEqual(https_result.returncode, 0, https_result.stdout + https_result.stderr)
+        self.assertIn("redirect URI https://localhost:5173/", https_result.stdout)
+        self.assertIn("WORKSHOP_WEBCHAT_ORIGIN=https://localhost:5173", https_changes)
+
+        invalid_result, invalid_changes = self.run_preprovision(
+            "yes\n", webchat_origin="https://example.com"
+        )
+        self.assertNotEqual(invalid_result.returncode, 0)
+        self.assertIn(
+            "WORKSHOP_WEBCHAT_ORIGIN must be http://localhost:5173 or https://localhost:5173.",
+            invalid_result.stdout,
+        )
+        self.assertNotIn("WORKSHOP_SETUP_MODE=quick", invalid_changes)
 
     def test_preprovision_plan_shows_service_management_reference_only_when_set(self):
         unset, _ = self.run_preprovision("no\n")
@@ -1990,8 +2015,10 @@ class QuickPathInfrastructureTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("az"), "Azure CLI is required for Bicep snapshots")
     def test_web_chat_registration_is_on_by_default_and_absent_when_skipped(self):
+        az = shutil.which("az")
+        assert az is not None
         version = subprocess.run(
-            ["az", "bicep", "version"], capture_output=True, text=True, check=False
+            [az, "bicep", "version"], capture_output=True, text=True, check=False
         )
         match = re.search(r"Bicep CLI version (\d+)\.(\d+)\.(\d+)", version.stdout)
         if not match or tuple(map(int, match.groups())) < (0, 41, 2):
@@ -2003,9 +2030,13 @@ class QuickPathInfrastructureTests(unittest.TestCase):
             azd_parameters["deployWebChatAuth"]["value"],
             "${WORKSHOP_DEPLOY_WEBCHAT_AUTH=true}",
         )
+        self.assertEqual(
+            azd_parameters["webChatOrigin"]["value"],
+            "${WORKSHOP_WEBCHAT_ORIGIN=http://localhost:5173}",
+        )
         with tempfile.TemporaryDirectory() as temp:
             template = Path(os.path.relpath(HOOK.parent / "infra" / "main.bicep", temp))
-            for mode in ("default", "disabled", "advanced"):
+            for mode in ("default", "https", "disabled", "advanced"):
                 with self.subTest(mode=mode):
                     parameters = Path(temp) / f"webchat-{mode}.bicepparam"
                     parameters.write_text(
@@ -2016,7 +2047,9 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                         "param reuseResourceGroup = 'true'\n"
                         "param deployInventoryApps = 'false'\n"
                         + (
-                            "param deployWebChatAuth = 'false'\n"
+                            "param webChatOrigin = 'https://localhost:5173'\n"
+                            if mode == "https"
+                            else "param deployWebChatAuth = 'false'\n"
                             if mode == "disabled"
                             else "param setupMode = 'advanced'\n"
                             if mode == "advanced"
@@ -2025,7 +2058,7 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                     )
                     result = subprocess.run(
                         [
-                            "az", "bicep", "snapshot", "--file", str(parameters),
+                            az, "bicep", "snapshot", "--file", str(parameters),
                             "--subscription-id", SUBSCRIPTION, "--location",
                             "swedencentral", "--only-show-errors",
                         ],
@@ -2042,15 +2075,22 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                         "Microsoft.Graph/applications@v1.0",
                         "Microsoft.Graph/servicePrincipals@v1.0",
                     ):
-                        self.assertEqual(resource_type in types, mode == "default", types)
-                    if mode == "default":
+                        self.assertEqual(
+                            resource_type in types, mode in {"default", "https"}, types
+                        )
+                    if mode in {"default", "https"}:
                         app = next(
                             resource for resource in snapshot["predictedResources"]
                             if resource["type"] == "Microsoft.Graph/applications@v1.0"
                         )
+                        expected_redirect = (
+                            "https://localhost:5173/"
+                            if mode == "https"
+                            else "http://localhost:5173/"
+                        )
                         self.assertEqual(app["properties"]["signInAudience"], "AzureADMyOrg")
                         self.assertEqual(
-                            app["properties"]["spa"]["redirectUris"], ["http://localhost:5173/"]
+                            app["properties"]["spa"]["redirectUris"], [expected_redirect]
                         )
                         self.assertEqual(
                             app["properties"]["requiredResourceAccess"],
