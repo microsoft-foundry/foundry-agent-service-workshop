@@ -1273,6 +1273,63 @@ class QuickPathHookTests(unittest.TestCase):
             "service management reference 00000000-0000-0000-0000-000000000001", plan
         )
 
+    def test_interactive_setup_warns_when_registration_metadata_is_unset(self):
+        class InteractiveInput(io.StringIO):
+            def isatty(self):
+                return True
+
+        output = io.StringIO()
+        with (
+            mock.patch.object(hooks.sys, "stdin", InteractiveInput()),
+            mock.patch.object(hooks.sys, "stdout", output),
+            mock.patch.dict(os.environ),
+        ):
+            os.environ.pop("WORKSHOP_APPROVE_PROVISION", None)
+            hooks.show_app_registration_metadata_notice("true", "true", "__none__")
+
+        self.assertIn(
+            "Some organizations require a service management reference",
+            output.getvalue(),
+        )
+        self.assertIn("WORKSHOP_SERVICE_MANAGEMENT_REFERENCE", output.getvalue())
+        self.assertIn("billable resources", output.getvalue())
+
+    def test_app_registration_metadata_notice_is_skipped_when_not_applicable(self):
+        class NonInteractiveInput(io.StringIO):
+            def isatty(self):
+                return False
+
+        class InteractiveInput(io.StringIO):
+            def isatty(self):
+                return True
+
+        for stdin, environment, inventory, webchat, reference in (
+            (NonInteractiveInput(), {}, "true", "true", "__none__"),
+            (
+                InteractiveInput(),
+                {"WORKSHOP_APPROVE_PROVISION": "yes"},
+                "true",
+                "true",
+                "__none__",
+            ),
+            (InteractiveInput(), {}, "false", "false", "__none__"),
+            (InteractiveInput(), {}, "true", "true", "tenant-reference"),
+        ):
+            with self.subTest(environment=environment, reference=reference):
+                output = io.StringIO()
+                with (
+                    mock.patch.object(hooks.sys, "stdin", stdin),
+                    mock.patch.object(hooks.sys, "stdout", output),
+                    mock.patch.dict(os.environ, environment),
+                ):
+                    if not environment:
+                        os.environ.pop("WORKSHOP_APPROVE_PROVISION", None)
+                    hooks.show_app_registration_metadata_notice(
+                        inventory, webchat, reference
+                    )
+
+                self.assertEqual(output.getvalue(), "")
+
     def test_preprovision_rejects_malformed_service_management_reference(self):
         result, environment_changes = self.run_preprovision(
             "yes\n", service_reference='abc" def'
@@ -1905,6 +1962,18 @@ class QuickPathInfrastructureTests(unittest.TestCase):
         self.assertIn("Microsoft.ManagedIdentity/userAssignedIdentities", resources)
         self.assertNotIn("Microsoft.Storage/storageAccounts", set(resources))
         self.assertNotIn("Microsoft.App/managedEnvironments/storages", set(resources))
+        registrations = [
+            resource
+            for resource in snapshot["predictedResources"]
+            if resource["type"] == "Microsoft.Graph/applications@v1.0"
+        ]
+        self.assertEqual(len(registrations), 2)
+        self.assertTrue(
+            all(
+                "serviceManagementReference" not in registration["properties"]
+                for registration in registrations
+            )
+        )
         self.assertTrue(any(
             resource["type"] == "Microsoft.Authorization/roleAssignments"
             and str(resource.get("properties", {}).get("roleDefinitionId", "")).endswith(
@@ -2005,7 +2074,7 @@ class QuickPathInfrastructureTests(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as temp:
             template = Path(os.path.relpath(HOOK.parent / "infra" / "main.bicep", temp))
-            for mode in ("default", "disabled", "advanced"):
+            for mode in ("default", "disabled", "advanced", "configured"):
                 with self.subTest(mode=mode):
                     parameters = Path(temp) / f"webchat-{mode}.bicepparam"
                     parameters.write_text(
@@ -2014,12 +2083,18 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                         "param environmentName = 'workshop-test'\n"
                         f"param principalId = '{PRINCIPAL_ID}'\n"
                         "param reuseResourceGroup = 'true'\n"
-                        "param deployInventoryApps = 'false'\n"
+                        + (
+                            "param deployInventoryApps = 'false'\n"
+                            if mode != "configured"
+                            else ""
+                        )
                         + (
                             "param deployWebChatAuth = 'false'\n"
                             if mode == "disabled"
                             else "param setupMode = 'advanced'\n"
                             if mode == "advanced"
+                            else "param serviceManagementReference = 'test-reference'\n"
+                            if mode == "configured"
                             else ""
                         )
                     )
@@ -2042,13 +2117,37 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                         "Microsoft.Graph/applications@v1.0",
                         "Microsoft.Graph/servicePrincipals@v1.0",
                     ):
-                        self.assertEqual(resource_type in types, mode == "default", types)
-                    if mode == "default":
-                        app = next(
+                        self.assertEqual(
+                            resource_type in types,
+                            mode in {"default", "configured"},
+                            types,
+                        )
+                    if mode in {"default", "configured"}:
+                        apps = [
                             resource for resource in snapshot["predictedResources"]
                             if resource["type"] == "Microsoft.Graph/applications@v1.0"
+                        ]
+                        app = next(
+                            resource
+                            for resource in apps
+                            if "foundry-workshop-webchat-"
+                            in resource["properties"]["uniqueName"]
                         )
                         self.assertEqual(app["properties"]["signInAudience"], "AzureADMyOrg")
+                        if mode == "configured":
+                            self.assertEqual(len(apps), 2)
+                            self.assertTrue(
+                                all(
+                                    item["properties"]["serviceManagementReference"]
+                                    == "test-reference"
+                                    for item in apps
+                                )
+                            )
+                        else:
+                            self.assertEqual(len(apps), 1)
+                            self.assertNotIn(
+                                "serviceManagementReference", app["properties"]
+                            )
                         self.assertEqual(
                             app["properties"]["spa"]["redirectUris"], ["http://localhost:5173/"]
                         )
@@ -2078,6 +2177,40 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                                 },
                             ],
                         )
+
+    @unittest.skipUnless(shutil.which("az"), "Azure CLI is required to compile Bicep")
+    def test_app_registrations_precede_foundation_provisioning(self):
+        result = subprocess.run(
+            [
+                "az",
+                "bicep",
+                "build",
+                "--file",
+                str(HOOK.parent / "infra" / "guarded-foundation.bicep"),
+                "--stdout",
+                "--only-show-errors",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        resources = json.loads(result.stdout)["resources"]
+        if isinstance(resources, dict):
+            resources = list(resources.values())
+
+        foundation = next(
+            resource
+            for resource in resources
+            if resource.get("type") == "Microsoft.Resources/deployments"
+            and "foundation-{0}" in resource.get("name", "")
+        )
+        dependencies = foundation.get("dependsOn", [])
+        for module_name in ("inventory-entra", "webchat-entra"):
+            self.assertTrue(
+                any(module_name in dependency for dependency in dependencies),
+                f"The foundation deployment must wait for {module_name}.",
+            )
 
     @unittest.skipUnless(shutil.which("az"), "Azure CLI is required for Bicep snapshots")
     def test_web_chat_registration_requires_an_owned_group(self):

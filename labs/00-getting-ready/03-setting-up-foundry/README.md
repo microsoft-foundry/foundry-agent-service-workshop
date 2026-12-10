@@ -463,12 +463,16 @@ that list requires write access to the Container App's authentication settings.
 If you don't have it, ask the person who ran setup or another Container App
 operator to help. The list doesn't replace the `Inventory.Read` role.
 
-Some tenants, including Microsoft's, also require a service management
-reference, such as a Service Tree ID, on every new app registration. Setup
-can't check for that in advance. Without it, provisioning fails with
-`ServiceTreeValueMissing` when it creates the app. Ask your tenant administrator
-which ID to use. Then run this in Bash or PowerShell with that ID and your own
-environment name, and run `azd -C setup-foundry up` again:
+Some tenants require a service management reference on every new app
+registration. Setup
+shows a notice before approval when this setting is empty and setup will create
+an app registration. Ask your tenant administrator whether metadata is required
+and which value to use; setup won't guess or block. Registration runs before
+billable Azure resources are created. Without a required value, provisioning
+can fail with `ServiceTreeValueMissing` or
+`ServiceTreeNullValueProvided`. Set the value with this command in Bash or
+PowerShell, using the value from your administrator and your own environment
+name, then run `azd -C setup-foundry up` again in the same environment:
 
 ```text
 azd -C setup-foundry env set WORKSHOP_SERVICE_MANAGEMENT_REFERENCE "your-service-id" -e "choose-a-unique-environment-name"
@@ -530,7 +534,7 @@ section if something goes wrong.
 | The resource group already exists in a different region | You reused an environment name with a new region. Switch back to the region shown, or run `azd -C setup-foundry down --purge` first, or use a new environment name. |
 | The resource group isn't owned by this setup | Stop. Create a new environment so the setup makes its own group. Never point it at a shared group. |
 | Provisioning fails partway through | A failure doesn't roll back. Resources created before it remain and may cost money. Fix the error, then run `azd -C setup-foundry up` again in the **same** environment so it reuses the same names. If you're unsure what's left, ask an administrator before deleting anything. |
-| Provisioning fails with `ServiceTreeValueMissing` | Your tenant requires a service management reference on new app registrations. Set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` as described in [Role grants and administrator help](#role-grants-and-administrator-help), then run `azd -C setup-foundry up` again in the same environment. |
+| Provisioning fails with `ServiceTreeValueMissing` or `ServiceTreeNullValueProvided` | Your tenant requires metadata on new app registrations. Resources created before the failure may still cost money. Set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` as described in [Role grants and administrator help](#role-grants-and-administrator-help), then retry `azd -C setup-foundry up` in the same environment; don't create a new environment. |
 | The `postprovision` hook fails or a check says **not ready** | Resources may already exist and cost money. Find the failed check and its error details in the output. For missing access, have an administrator apply the roles printed (see [Role grants and administrator help](#role-grants-and-administrator-help)). Resolve the error, then run `azd -C setup-foundry up` again in the same environment. |
 | Container Registry Tasks refuses the remote build | Ask an administrator or Azure support to check Tasks availability, then retry. Setup won't fall back to a local container build. |
 | Inventory build, deployment, or readiness fails | Either service may be unavailable after its old revision was stopped. Check the named service, registry, and Container Apps in the Azure portal, resolve the issue, then rerun setup in the same environment. To see a container's output live, open the container app's **Log stream**. Saved logs can take up to 90 minutes to start reaching the workspace after setup. Don't run concurrent deployments or print secrets. |

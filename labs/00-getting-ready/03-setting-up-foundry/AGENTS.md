@@ -112,7 +112,7 @@ azd is non-interactive, have the learner run cleanup in an interactive terminal.
 | Policy knowledge source or base is not ready | Read the reported error, resolve it, and retry provisioning in the same environment after approval. |
 | Learner switched chat models | `azd -C setup-foundry up` updated lab `.env` files and the root setting (see the output). With approval, run `azd deploy` from the root to move hosted agents. The old deployment is kept. |
 | Bicep deployment fails after starting | Partial resources may remain billable; resolve the error and retry in the same environment. |
-| `ServiceTreeValueMissing` when creating an app registration | The tenant requires a service management reference. Ask the learner for the ID their tenant administrator gives them, never guess it, then set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` and retry in the same environment. |
+| `ServiceTreeValueMissing` or `ServiceTreeNullValueProvided` when creating an app registration | The tenant requires metadata on new app registrations. Resources created before the failure may still cost money. Ask the learner for the value their tenant administrator gives them, never guess it, set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE`, then retry `azd -C setup-foundry up` in the same environment; don't create a new environment. |
 
 ## Don't
 

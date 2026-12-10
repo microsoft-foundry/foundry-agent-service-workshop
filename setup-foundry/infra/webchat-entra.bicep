@@ -17,52 +17,72 @@ var owners = {
     principalId
   ]
 }
+var requiredResourceAccess = [
+  {
+    resourceAppId: foundryApiAppId
+    resourceAccess: [
+      {
+        id: foundryUserImpersonationScopeId
+        type: 'Scope'
+      }
+    ]
+  }
+  {
+    resourceAppId: logAnalyticsApiAppId
+    resourceAccess: [
+      {
+        id: logAnalyticsDataReadScopeId
+        type: 'Scope'
+      }
+    ]
+  }
+  {
+    resourceAppId: azureMonitorApiAppId
+    resourceAccess: [
+      {
+        id: azureMonitorIngestScopeId
+        type: 'Scope'
+      }
+    ]
+  }
+]
+var appUniqueName = 'foundry-workshop-webchat-${suffix}'
+var appDisplayName = 'Foundry Workshop Web Chat (${suffix})'
 
-resource app 'Microsoft.Graph/applications@v1.0' = {
-  uniqueName: 'foundry-workshop-webchat-${suffix}'
-  displayName: 'Foundry Workshop Web Chat (${suffix})'
+resource appWithoutReference 'Microsoft.Graph/applications@v1.0' = if (empty(serviceManagementReference)) {
+  uniqueName: appUniqueName
+  displayName: appDisplayName
   signInAudience: 'AzureADMyOrg'
-  serviceManagementReference: empty(serviceManagementReference) ? null : serviceManagementReference
   owners: owners
   spa: {
     redirectUris: [
       'http://localhost:5173/'
     ]
   }
-  requiredResourceAccess: [
-    {
-      resourceAppId: foundryApiAppId
-      resourceAccess: [
-        {
-          id: foundryUserImpersonationScopeId
-          type: 'Scope'
-        }
-      ]
-    }
-    {
-      resourceAppId: logAnalyticsApiAppId
-      resourceAccess: [
-        {
-          id: logAnalyticsDataReadScopeId
-          type: 'Scope'
-        }
-      ]
-    }
-    {
-      resourceAppId: azureMonitorApiAppId
-      resourceAccess: [
-        {
-          id: azureMonitorIngestScopeId
-          type: 'Scope'
-        }
-      ]
-    }
-  ]
+  requiredResourceAccess: requiredResourceAccess
 }
 
+resource appWithReference 'Microsoft.Graph/applications@v1.0' = if (!empty(serviceManagementReference)) {
+  uniqueName: appUniqueName
+  displayName: appDisplayName
+  signInAudience: 'AzureADMyOrg'
+  serviceManagementReference: serviceManagementReference
+  owners: owners
+  spa: {
+    redirectUris: [
+      'http://localhost:5173/'
+    ]
+  }
+  requiredResourceAccess: requiredResourceAccess
+}
+
+var registeredAppId = empty(serviceManagementReference)
+  ? (appWithoutReference.?appId ?? '')
+  : (appWithReference.?appId ?? '')
+
 resource servicePrincipal 'Microsoft.Graph/servicePrincipals@v1.0' = {
-  appId: app.appId
+  appId: registeredAppId
   owners: owners
 }
 
-output clientId string = app.appId
+output clientId string = registeredAppId

@@ -92,9 +92,13 @@ authentication so `/mcp` needs a token for that app, and assigns you and the
 project identity the `Inventory.Read` app role that the server checks. `/health` and `/images/*`
 stay public. Creating the app registration requires permission to register
 applications, and `azd down` doesn't delete it. If your tenant requires a service
-management reference on new app registrations, such as a Service Tree ID in
-Microsoft's tenant, set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` before setup.
-The plan shows it, and setup adds it to the app registration.
+management reference on new app registrations, set
+`WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` before setup.
+Interactive setup warns when the value is empty. The app registrations are
+created before the billable Foundry, Search, monitoring, and Container Apps
+resources on a first run. A registration failure on a retry does not remove
+resources from an earlier attempt. The plan shows a supplied value, and setup
+adds it to the app registration.
 Retries stop old revisions and cause downtime. Do not run concurrent deployments.
 
 `WORKSHOP_GRANT_ROLES` defaults to `true`. If set to `false`, infrastructure
