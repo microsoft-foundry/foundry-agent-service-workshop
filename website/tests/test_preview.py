@@ -252,7 +252,9 @@ class PreviewAcceptance(unittest.TestCase):
         self.assertGreater(code.locator("span").count(), 0, "Syntax highlighting is missing")
         block.get_by_role("button", name="Copy code", exact=True).click()
         expect(block.get_by_role("button", name="Copied code")).to_be_attached()
-        self.assertEqual(self.page.evaluate("navigator.clipboard.readText()"), snippet)
+        self.assertEqual(
+            self.page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n"), snippet
+        )
         self.visit("labs/01-hosted-agent/02-deploy-to-foundry-agents/")
         text_block = (
             self.page.locator("article pre > code")
@@ -261,7 +263,7 @@ class PreviewAcceptance(unittest.TestCase):
         )
         text_block.get_by_role("button", name="Copy code", exact=True).click()
         self.assertEqual(
-            self.page.evaluate("navigator.clipboard.readText()"),
+            self.page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n"),
             text_block.locator("code").text_content(),
         )
         self.visit("labs/00-getting-ready/02-coding-agent/")
@@ -288,6 +290,8 @@ class PreviewAcceptance(unittest.TestCase):
                 self.assertGreater(bash_count, 0)
                 self.assertEqual(bash_count, powershell_count)
                 self.visit(route)
+                self.page.evaluate("localStorage.removeItem('workshop-shell-tab')")
+                self.visit(route)
                 groups = self.page.locator("article .tabbed-set")
                 expect(groups).to_have_count(bash_count)
                 for group in groups.all():
@@ -304,7 +308,10 @@ class PreviewAcceptance(unittest.TestCase):
                         snippet = panel.locator("code").text_content()
                         panel.get_by_role("button", name="Copy code", exact=True).click()
                         self.assertEqual(
-                            self.page.evaluate("navigator.clipboard.readText()"), snippet
+                            self.page.evaluate("navigator.clipboard.readText()").replace(
+                                "\r\n", "\n"
+                            ),
+                            snippet,
                         )
 
     def test_shell_tabs_keyboard_dark_and_mobile(self):
@@ -314,6 +321,8 @@ class PreviewAcceptance(unittest.TestCase):
             "labs/03-tools-toolbox/01-foundry-iq/",
         ):
             with self.subTest(route=route):
+                self.visit(route)
+                self.page.evaluate("localStorage.removeItem('workshop-shell-tab')")
                 self.visit(route)
                 group = self.page.locator("article .tabbed-set").first
                 expect(group).to_have_count(1)
@@ -340,6 +349,59 @@ class PreviewAcceptance(unittest.TestCase):
                 group.screenshot(path=self.screenshots / f"{lesson}-shell-tabs-dark-mobile.png")
                 self.page.set_viewport_size({"width": 1440, "height": 1000})
                 self.page.get_by_role("button", name="Switch to light theme").click()
+
+    def test_shell_tabs_sync_persist_scroll_and_storage_fallback(self):
+        first_route = "labs/01-hosted-agent/02-deploy-to-foundry-agents/"
+        second_route = "labs/03-tools-toolbox/01-foundry-iq/"
+        self.visit(first_route)
+        groups = self.page.locator("article .tabbed-set")
+        count = groups.count()
+        self.assertGreater(count, 1)
+
+        # Scroll to a lower tab group, switch it to PowerShell, and check sync + scroll stability.
+        target_group = groups.last
+        target_group.scroll_into_view_if_needed()
+        top_before = target_group.evaluate("el => el.getBoundingClientRect().top")
+        target_group.locator(":scope > label").nth(1).click()
+        top_after = target_group.evaluate("el => el.getBoundingClientRect().top")
+        self.assertLessEqual(abs(top_after - top_before), 2)
+        for index in range(count):
+            expect(
+                groups.nth(index).get_by_role("radio", name="Windows (PowerShell)")
+            ).to_be_checked()
+            expect(groups.nth(index).locator(":scope > .tabbed-content").nth(1)).to_be_visible()
+
+        # Reloading and navigating to another lesson preserves the PowerShell choice.
+        self.page.reload(wait_until="networkidle")
+        for index in range(count):
+            expect(
+                groups.nth(index).get_by_role("radio", name="Windows (PowerShell)")
+            ).to_be_checked()
+        self.visit(second_route)
+        other_groups = self.page.locator("article .tabbed-set")
+        self.assertGreater(other_groups.count(), 1)
+        for index in range(other_groups.count()):
+            expect(
+                other_groups.nth(index).get_by_role("radio", name="Windows (PowerShell)")
+            ).to_be_checked()
+
+        # Blocked localStorage must not break tab switching or same-page sync.
+        blocked_context = self.browser.new_context(viewport={"width": 1440, "height": 1000})
+        self.addCleanup(blocked_context.close)
+        blocked_context.add_init_script(
+            "Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } });"
+        )
+        blocked_page = blocked_context.new_page()
+        blocked_errors = []
+        blocked_page.on("pageerror", lambda error: blocked_errors.append(str(error)))
+        blocked_page.goto(self.base + first_route, wait_until="networkidle")
+        blocked_groups = blocked_page.locator("article .tabbed-set")
+        blocked_groups.first.locator(":scope > label").nth(1).click()
+        for index in range(blocked_groups.count()):
+            expect(
+                blocked_groups.nth(index).get_by_role("radio", name="Windows (PowerShell)")
+            ).to_be_checked()
+        self.assertEqual(blocked_errors, [])
 
     def test_home_journeys_and_canonical_cross_links_stay_on_the_site(self):
         self.visit()
@@ -1141,6 +1203,15 @@ class PreviewAcceptance(unittest.TestCase):
         ):
             self.page.locator("article").get_by_role("link", name=label, exact=True).click()
             expect(self.page).to_have_url(self.base + route)
+            if route.endswith("01-observability/"):
+                for otel_label in ("OpenTelemetry", "OpenTelemetry overview"):
+                    expect(
+                        self.page.locator("article").get_by_role(
+                            "link", name=otel_label, exact=True
+                        )
+                    ).to_have_attribute(
+                        "href", "https://opentelemetry.io/docs/what-is-opentelemetry/"
+                    )
             images = self.page.locator("article img")
             self.assertGreater(images.count(), 0)
             for image in images.all():
@@ -1715,27 +1786,47 @@ class PreviewAcceptance(unittest.TestCase):
         )
         expect(self.page.locator(".wordmark")).to_have_text(workshop_name)
         expect(self.page.locator(".footer-brand")).to_have_text(workshop_name)
+        expect(self.page.locator(".footer-note")).to_have_text(
+            "A hands-on workshop: you build a sample shopping assistant with synthetic data. It isn't a live service."
+        )
         expect(self.page.get_by_role("heading", level=1)).to_have_count(1)
         expect(self.page.get_by_role("term")).to_have_count(0)
         expect(self.page.get_by_role("navigation", name="Learning path")).to_have_count(0)
         expect(self.page.get_by_text("On This Page", exact=True)).not_to_be_attached()
         primary = self.page.get_by_role("navigation", name="Primary navigation")
+        footer = self.page.locator("footer")
         expect(primary).to_be_visible()
-        expect(primary.get_by_role("link", name="Documentation")).to_have_attribute(
-            "href", "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
-        )
-        expect(primary.get_by_role("link", name="Documentation")).to_have_attribute(
-            "target", "_blank"
-        )
-        expect(primary.get_by_role("link", name="Documentation")).to_have_attribute(
-            "rel", "noopener noreferrer"
-        )
-        footer_docs = self.page.get_by_role("link", name="Microsoft Foundry docs")
-        expect(footer_docs).to_have_attribute(
-            "href", "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
-        )
-        expect(footer_docs).to_have_attribute("target", "_blank")
-        expect(footer_docs).to_have_attribute("rel", "noopener noreferrer")
+        for link, href in (
+            (
+                primary.get_by_role("link", name="Documentation (opens in a new tab)", exact=True),
+                "https://learn.microsoft.com/en-us/azure/foundry/agents/overview",
+            ),
+            (
+                primary.get_by_role(
+                    "link", name="Foundry samples (opens in a new tab)", exact=True
+                ),
+                "https://github.com/microsoft-foundry/foundry-samples",
+            ),
+            (
+                self.page.locator("header").get_by_role(
+                    "link", name="GitHub repository (opens in a new tab)", exact=True
+                ),
+                "https://github.com/microsoft-foundry/foundry-agent-service-workshop",
+            ),
+            (
+                footer.get_by_role(
+                    "link", name="Microsoft Foundry docs (opens in a new tab)", exact=True
+                ),
+                "https://learn.microsoft.com/en-us/azure/foundry/agents/overview",
+            ),
+            (
+                footer.get_by_role("link", name="Repository (opens in a new tab)", exact=True),
+                "https://github.com/microsoft-foundry/foundry-agent-service-workshop",
+            ),
+        ):
+            expect(link).to_have_attribute("href", href)
+            expect(link).to_have_attribute("target", "_blank")
+            expect(link).to_have_attribute("rel", "noopener noreferrer")
         expect(self.page.get_by_role("link", name="Optional labs", exact=True)).to_have_count(0)
         primary.get_by_role("link", name="Core labs", exact=True).click()
         self.assertTrue(self.page.url.endswith("#core-journey"))

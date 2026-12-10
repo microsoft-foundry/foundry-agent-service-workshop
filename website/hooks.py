@@ -51,7 +51,7 @@ def on_config(config):
     # Navigation is the lesson allowlist, not a recursive repository copy.
     LESSONS.clear()
     LESSONS.update(
-        (str(Path(destination).with_name("README.md")), destination)
+        (Path(destination).with_name("README.md").as_posix(), destination)
         for destination in selected_pages(config.nav)
     )
     return config
