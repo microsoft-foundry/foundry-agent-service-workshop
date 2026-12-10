@@ -157,6 +157,9 @@ Use two terminals from the repository root. These commands install the API
 packages into the same Python 3.14 environment as the earlier labs and install
 the frontend packages.
 
+If either install fails, see
+[Package installation troubleshooting](../00-getting-ready/01-prerequisites/#package-installation-troubleshooting).
+
 === "macOS / Linux (bash)"
 
     ```bash

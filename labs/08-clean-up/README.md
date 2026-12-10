@@ -185,6 +185,9 @@ same project. The store, other learners' memories, and your conversations stay.
 On an Intel Mac, use a Linux or Windows environment for this script; see
 [macOS on Intel](../00-getting-ready/01-prerequisites/#macos-on-intel).
 
+If installation fails, see
+[Package installation troubleshooting](../00-getting-ready/01-prerequisites/#package-installation-troubleshooting).
+
 === "macOS / Linux (bash)"
 
     ```bash

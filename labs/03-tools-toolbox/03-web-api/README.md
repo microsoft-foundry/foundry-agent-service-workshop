@@ -153,6 +153,9 @@ Before the agent uses the API, call it yourself. Install this lesson's
 agent dependencies into the existing root virtual environment, then list
 the operations the API offers:
 
+If installation fails, see
+[Package installation troubleshooting](../../00-getting-ready/01-prerequisites/#package-installation-troubleshooting).
+
 === "macOS / Linux (bash)"
 
     ```bash
