@@ -59,6 +59,7 @@ module webChatAuth 'webchat-entra.bicep' = if (groupOwner == ownerToken && setup
   params: {
     suffix: webChatSuffix
     principalId: principalId
+    webChatOrigin: webChatOrigin
     serviceManagementReference: serviceManagementReference
   }
 }

@@ -75,7 +75,7 @@ resource appWithReference 'Microsoft.Graph/applications@v1.0' = if (!empty(servi
   owners: owners
   spa: {
     redirectUris: [
-      'http://localhost:5173/'
+      '${webChatOrigin}/'
     ]
   }
   requiredResourceAccess: requiredResourceAccess

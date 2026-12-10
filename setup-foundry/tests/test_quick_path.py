@@ -2107,6 +2107,7 @@ class QuickPathInfrastructureTests(unittest.TestCase):
             template = Path(os.path.relpath(HOOK.parent / "infra" / "main.bicep", temp))
             for mode in ("default", "https", "disabled", "advanced", "configured"):
                 with self.subTest(mode=mode):
+                    use_https = mode in {"https", "configured"}
                     parameters = Path(temp) / f"webchat-{mode}.bicepparam"
                     parameters.write_text(
                         f"using '{template.as_posix()}'\n"
@@ -2115,19 +2116,17 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                         f"param principalId = '{PRINCIPAL_ID}'\n"
                         "param reuseResourceGroup = 'true'\n"
                         + (
-                            "param deployInventoryApps = 'false'\n"
-                            if mode != "configured"
-                            else ""
+                            "param serviceManagementReference = 'test-reference'\n"
+                            if mode == "configured"
+                            else "param deployInventoryApps = 'false'\n"
                         )
                         + (
                             "param webChatOrigin = 'https://localhost:5173'\n"
-                            if mode == "https"
+                            if use_https
                             else "param deployWebChatAuth = 'false'\n"
                             if mode == "disabled"
                             else "param setupMode = 'advanced'\n"
                             if mode == "advanced"
-                            else "param serviceManagementReference = 'test-reference'\n"
-                            if mode == "configured"
                             else ""
                         )
                     )
@@ -2168,7 +2167,7 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                         )
                         expected_redirect = (
                             "https://localhost:5173/"
-                            if mode == "https"
+                            if use_https
                             else "http://localhost:5173/"
                         )
                         self.assertEqual(app["properties"]["signInAudience"], "AzureADMyOrg")
