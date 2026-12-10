@@ -10,13 +10,15 @@ role handoff, and what remains for later labs.
 
 ## Prerequisites and state
 
-- Requires `az`, `azd`, `uv`, Python 3.14, Bicep CLI 0.38.3+, and the same Entra identity for `az login` and `azd auth login`.
+- Requires the tools and versions in [Prerequisites](../01-prerequisites/#check-your-setup) and the same Entra identity for `az login` and `azd auth login`.
 - Requires Contributor on the subscription and permission to assign roles, or an administrator to apply missing roles. MCP client-list changes also require Container App authentication write access.
 - Create a unique azd environment and dedicated resource group for
   `setup-foundry`. Retry with the same environment; never target a shared group.
 - The default deploys the REST API and MCP server with ACR remote builds; local Docker is not required.
-- No separate preflight script exists; `azd -C setup-foundry up` runs
-  checks through its hooks.
+- Before sign-in or `azd up`, run `python scripts/check_prereqs.py` from the
+  repository root (or `python3`). Pass `--shell pwsh` or `--shell bash` to match
+  the learner's shell. Stop if a required check fails. The `azd up` hooks still
+  check cloud prerequisites.
 
 ## Settings
 

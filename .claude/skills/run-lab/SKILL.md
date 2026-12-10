@@ -16,7 +16,10 @@ throughout.
 3. **Choose.** If the lab has more than one path, ask the learner which one to take.
 4. **Set up.** Use the `workshop-env` skill to create the lab's `.env` if it's
    missing. Then run preflight. If preflight fails, fix only what it names and run it
-   again. Don't continue until preflight passes.
+   again. For Setting up Foundry, run `python scripts/check_prereqs.py` (or
+   `python3`) from the repository root before sign-in or `azd up`, passing
+   `--shell pwsh` or `--shell bash` to match the learner's shell. Warnings alone
+   don't block setup. Don't continue until required preflight checks pass.
 5. **For each exercise:**
    - Explain the concept in two or three sentences.
    - Ask the learner to predict the result. Wait for an answer.
