@@ -249,42 +249,49 @@ def get_setting(name: str, environment: str) -> str | None:
     return result.stdout.strip()
 
 
+def list_role_assignments(
+    subscription: str, scope: str, *, include_inherited: bool = False
+) -> list[dict[str, str]] | None:
+    assignments = az_json(
+        "role",
+        "assignment",
+        "list",
+        "--scope",
+        scope,
+        *(("--include-inherited",) if include_inherited else ()),
+        "--subscription",
+        subscription,
+        "--fill-principal-name",
+        "false",
+        "--fill-role-definition-name",
+        "false",
+    )
+    fields = ("principalId", "roleDefinitionId", "scope")
+    if not isinstance(assignments, list) or any(
+        not isinstance(item, dict)
+        or any(
+            not isinstance(item.get(field), str) or not item[field].strip()
+            for field in fields
+        )
+        for item in assignments
+    ):
+        return None
+    return assignments
+
+
 def has_role_assignment(
     subscription: str, principal_id: str, role_id: str, scope: str
 ) -> bool | None:
-    result = subprocess.run(
-        [
-            AZ,
-            "role",
-            "assignment",
-            "list",
-            "--scope",
-            scope,
-            "--include-inherited",
-            "--subscription",
-            subscription,
-            "--output",
-            "json",
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode:
-        return None
-    try:
-        assignments = json.loads(result.stdout)
-    except ValueError:
-        return None
-    if not isinstance(assignments, list):
+    assignments = list_role_assignments(subscription, scope, include_inherited=True)
+    if assignments is None:
         return None
     target = scope.rstrip("/").lower()
     return any(
-        item.get("principalId", "").lower() == principal_id.lower()
-        and item.get("roleDefinitionId", "").rstrip("/").split("/")[-1].lower()
+        item["principalId"].lower() == principal_id.lower()
+        and item["roleDefinitionId"].rstrip("/").split("/")[-1].lower()
         == role_id.lower()
         and (
-            target == (assigned := item.get("scope", "").rstrip("/").lower())
+            target == (assigned := item["scope"].rstrip("/").lower())
             or target.startswith(assigned + "/")
         )
         for item in assignments

@@ -3219,6 +3219,104 @@ class MemoryStoreTests(unittest.TestCase):
         self.assertIn("Service message withheld", output.getvalue())
 
 
+class RoleAssignmentVerificationTests(unittest.TestCase):
+    SCOPE = f"/subscriptions/{SUBSCRIPTION}"
+    ROLE = "7f951dda-4ed3-4680-a7ca-43fe172d538d"
+    ASSIGNMENT = {
+        "id": SCOPE + "/providers/Microsoft.Authorization/roleAssignments/"
+        "00000000-0000-0000-0000-000000000005",
+        "principalId": PRINCIPAL_ID,
+        "roleDefinitionId": SCOPE + "/providers/Microsoft.Authorization/roleDefinitions/" + ROLE,
+        "scope": SCOPE,
+    }
+
+    def check_id_only_listing(self, command):
+        self.assertEqual(command[1:4], ["role", "assignment", "list"])
+        for flag in ("--fill-principal-name", "--fill-role-definition-name"):
+            self.assertIn(flag, command)
+            self.assertEqual(command[command.index(flag) + 1], "false")
+
+    def test_inherited_role_is_verified_without_name_expansion(self):
+        child = self.SCOPE + "/resourceGroups/rg-test"
+        result = subprocess.CompletedProcess([], 0, json.dumps([self.ASSIGNMENT]))
+        with mock.patch.object(shared.subprocess, "run", return_value=result) as run:
+            self.assertIs(shared.has_role_assignment(SUBSCRIPTION, PRINCIPAL_ID, self.ROLE, child), True)
+        command = run.call_args.args[0]
+        self.check_id_only_listing(command)
+        self.assertIn("--include-inherited", command)
+        self.assertEqual(command[command.index("--scope") + 1], child)
+
+    def test_rollback_deletes_only_a_verified_assignment(self):
+        spec = importlib.util.spec_from_file_location("setup_module", HOOK.parent / "setup.py")
+        setup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(setup)
+        args = Namespace(
+            subscription=SUBSCRIPTION, resource_group="rg-test", account="aif-test",
+            project="project-test", reuse_foundry_project=False,
+            log_analytics_workspace_name=None, application_insights_name=None,
+            embedding_deployment="embedding", search_service_name="search-test",
+        )
+        record = {
+            "id": self.ASSIGNMENT["id"], "principal_id": PRINCIPAL_ID,
+            "role_id": self.ROLE, "scope": self.SCOPE, "run_id": "current",
+        }
+        cases = [
+            ("matching", 0, json.dumps([self.ASSIGNMENT]), None),
+            ("failed listing", 1, json.dumps([self.ASSIGNMENT]), "verification was unavailable"),
+            ("invalid JSON", 0, "{", "verification was unavailable"),
+            ("invalid fields", 0, json.dumps([{**self.ASSIGNMENT, "principalId": None}]),
+             "verification was unavailable"),
+            ("missing ID", 0, json.dumps([{**self.ASSIGNMENT, "id": None}]),
+             "verification was unavailable"),
+            ("duplicate", 0, json.dumps([self.ASSIGNMENT, self.ASSIGNMENT]),
+             "No unique role assignment matched"),
+        ]
+        cases.extend(
+            (field, 0, json.dumps([{**self.ASSIGNMENT, field: value}]),
+             "No unique role assignment matched")
+            for field, value in (
+                ("id", self.ASSIGNMENT["id"].rsplit("/", 1)[0] + "/" + PRINCIPAL_ID),
+                ("principalId", SUBSCRIPTION),
+                ("roleDefinitionId", self.ASSIGNMENT["roleDefinitionId"].rsplit("/", 1)[0] + "/" + SUBSCRIPTION),
+                ("scope", self.SCOPE + "/resourceGroups/rg-other"),
+            )
+        )
+        for label, returncode, body, message in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
+                output = io.StringIO()
+                state = {"owner_token": "synthetic-owner", "role_assignments": [record]}
+                state_file = Path(directory) / "state.json"
+
+                def run_command(command, **_):
+                    if command[1:4] == ["role", "assignment", "list"]:
+                        self.check_id_only_listing(command)
+                        self.assertNotIn("--include-inherited", command)
+                        return subprocess.CompletedProcess(command, returncode, body)
+                    if command[1:3] == ["resource", "show"]:
+                        return subprocess.CompletedProcess(command, 1, "", "NotFound")
+                    self.assertEqual(command[1:4], ["role", "assignment", "delete"])
+                    self.assertEqual(command[command.index("--ids") + 1], record["id"])
+                    return subprocess.CompletedProcess(command, 0)
+
+                with (
+                    mock.patch("builtins.input", return_value="yes"),
+                    mock.patch.object(setup, "search_has_no_assets", return_value=True),
+                    mock.patch.object(setup, "project_has_no_assets", return_value=True),
+                    mock.patch.object(setup.subprocess, "run", side_effect=run_command) as run,
+                    contextlib.redirect_stdout(output),
+                ):
+                    setup.rollback_run(args, state, state_file, "current", set())
+                deletes = [
+                    call for call in run.call_args_list
+                    if call.args[0][1:4] == ["role", "assignment", "delete"]
+                ]
+                self.assertEqual(len(deletes), 1 if message is None else 0)
+                saved = json.loads(state_file.read_text(encoding="utf-8"))
+                self.assertEqual(saved["role_assignments"], [] if message is None else [record])
+                if message is not None:
+                    self.assertIn(message, output.getvalue())
+
+
 class PolicyKnowledgeBaseTests(unittest.TestCase):
     def test_uploads_only_missing_customer_documents(self):
         spec = importlib.util.spec_from_file_location("setup_module", HOOK.parent / "setup.py")
