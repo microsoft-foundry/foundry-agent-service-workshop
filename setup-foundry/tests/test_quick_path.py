@@ -3905,7 +3905,11 @@ class SearchRegionTests(unittest.TestCase):
                 side_effect=lambda values, environment: saved.update(values) or True,
             ) as set_settings_mock,
             mock.patch.object(hooks, "current_subscription", return_value=SUBSCRIPTION),
-            mock.patch.object(hooks, "current_principal_id", return_value=PRINCIPAL_ID),
+            mock.patch.object(
+                hooks, "learner_identity",
+                return_value=shared.LearnerIdentity(PRINCIPAL_ID, "token", None),
+            ),
+            mock.patch.object(hooks, "signed_in_accounts_differ", return_value=False),
             mock.patch.object(hooks, "subscription_name", return_value="Workshop Test"),
             mock.patch.object(hooks, "az_json", side_effect=fake_az_json),
             mock.patch.object(shared, "az_json", side_effect=fake_az_json),

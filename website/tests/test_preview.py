@@ -650,6 +650,7 @@ class PreviewAcceptance(unittest.TestCase):
                 "check-your-azure-access",
                 "check-your-permissions",
                 "check-your-local-tools",
+                "package-installation-troubleshooting",
                 "check-your-setup",
                 "next-steps",
             ],
@@ -672,7 +673,7 @@ class PreviewAcceptance(unittest.TestCase):
             expect(self.page.locator(target)).to_be_visible()
         card.get_by_role("link", name="roles you need", exact=True).click()
         card.get_by_role("link", name="tools you'll use", exact=True).click()
-        expect(self.page.get_by_role("table")).to_have_count(2)
+        expect(self.page.get_by_role("table")).to_have_count(3)
         expect(self.page.get_by_role("cell", name="Foundry User", exact=True)).to_have_count(2)
         expect(
             self.page.get_by_role("cell", name="Foundry Project Manager", exact=True)

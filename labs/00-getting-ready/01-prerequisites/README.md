@@ -227,6 +227,137 @@ remove it from any terminal where you set it with
 
 The two extensions are add-ons for `azd`, not separate applications.
 
+## Package installation troubleshooting
+
+The labs install exact Python versions with hashes and npm packages from a
+lockfile with integrity hashes. These checks protect you regardless of which
+registry supplies the package. Don't turn them off to get past an install error.
+
+### Identify the failure
+
+| What you see | Likely cause | What to do |
+| --- | --- | --- |
+| Timeout, connection refused, or name-resolution error | The network can't reach the registry | Check public registry reachability below; use an organization-approved mirror if needed |
+| `401` or `403` from an organization mirror | The mirror requires sign-in or access | Follow your organization's sign-in and access instructions |
+| Certificate verification error, such as `certificate verify failed` or `UNABLE_TO_GET_ISSUER_CERT` | TLS inspection or a missing trusted certificate | Follow your organization's guidance to trust its root certificate |
+| `hash mismatch` or `EINTEGRITY` | The downloaded file differs from the locked package | Stop and ask the registry or mirror administrator to check the package |
+
+These requests show only the HTTP status, not response headers or credentials.
+`000` or a request error means the registry could not be reached:
+
+=== "macOS / Linux (bash)"
+
+    ```bash
+    curl -sS -o /dev/null -w 'PyPI HTTP %{http_code}\n' --max-time 10 https://pypi.org/simple/
+    curl -sS -o /dev/null -w 'npm HTTP %{http_code}\n' --max-time 10 https://registry.npmjs.org/
+    if [ -n "${UV_DEFAULT_INDEX:-}" ]; then
+      printf 'UV_DEFAULT_INDEX is set (value hidden)\n'
+    else
+      printf 'UV_DEFAULT_INDEX is not set; uv uses its default\n'
+    fi
+    node -e 'const {execFileSync}=require("node:child_process"); const {URL}=require("node:url"); const value=execFileSync("npm",["config","get","registry"],{encoding:"utf8"}).trim(); try { console.log("npm registry host:",new URL(value).host) } catch { console.log("npm registry host: unavailable") }'
+    ```
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    $registries = @{
+      PyPI = 'https://pypi.org/simple/'
+      npm = 'https://registry.npmjs.org/'
+    }
+    foreach ($registry in $registries.GetEnumerator()) {
+      try {
+        $response = Invoke-WebRequest -Method Head -Uri $registry.Value -TimeoutSec 10 -SkipHttpErrorCheck
+        "$($registry.Key) HTTP $([int]$response.StatusCode)"
+      } catch {
+        "$($registry.Key) request failed ($($_.Exception.GetType().Name))"
+      }
+    }
+    if ($env:UV_DEFAULT_INDEX) {
+      'UV_DEFAULT_INDEX is set (value hidden)'
+    } else {
+      'UV_DEFAULT_INDEX is not set; uv uses its default'
+    }
+    $npmRegistry = npm config get registry
+    try { "npm registry host: $(([uri]$npmRegistry).Host)" } catch { 'npm registry host: unavailable' }
+    ```
+
+The npm check prints only the registry host; it doesn't display username,
+password, or path components. The uv check tells you whether the
+`UV_DEFAULT_INDEX` environment variable is set without displaying its value.
+Other uv or npm settings may also configure a registry.
+
+### Use an approved mirror
+
+Use only a mirror approved by your organization. Replace each placeholder with
+the mirror address provided by your administrator. Don't include credentials in
+the URL; follow your organization's sign-in instructions if the mirror requires
+authentication. These commands apply only to your current shell (uv) or your
+user-level npm configuration; they don't change project files.
+
+=== "macOS / Linux (bash)"
+
+    ```bash
+    export UV_DEFAULT_INDEX='https://<approved-python-mirror>/simple/'
+    npm config set registry 'https://<approved-npm-mirror>/' --location=user
+    ```
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    $env:UV_DEFAULT_INDEX = 'https://<approved-python-mirror>/simple/'
+    npm config set registry 'https://<approved-npm-mirror>/' --location=user
+    ```
+
+`UV_DEFAULT_INDEX` applies to the current terminal. Remove it later with
+`unset UV_DEFAULT_INDEX` in Bash or `Remove-Item Env:\UV_DEFAULT_INDEX` in
+PowerShell. The npm registry setting is saved in your user configuration;
+remove it with `npm config delete registry --location=user`.
+
+### Trust your organization's TLS certificate
+
+If your organization inspects TLS traffic, follow its instructions to install
+and trust the corporate root certificate. Don't bypass certificate checks.
+After the certificate is trusted by your operating system, these settings let
+the tools use it:
+
+=== "macOS / Linux (bash)"
+
+    ```bash
+    export UV_SYSTEM_CERTS=true
+    npm config set cafile '<path-to-approved-root-certificate.pem>' --location=user
+    ```
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    $env:UV_SYSTEM_CERTS = 'true'
+    npm config set cafile '<path-to-approved-root-certificate.pem>' --location=user
+    ```
+
+`UV_SYSTEM_CERTS` applies to the current terminal. The npm certificate path is
+saved in your user configuration; remove it with
+`npm config delete cafile --location=user`. Ask your organization's IT team
+where to obtain and install its certificate.
+
+### If a hash or integrity check fails
+
+A mirror may be serving different package bytes than the version recorded in
+the lockfile. Don't regenerate the lockfile or remove its hashes to make the
+install pass. Report the package name and version to the mirror administrator,
+or retry from a network that can reach the public registry. For TLS errors,
+ask your organization how to trust its root certificate.
+
+**Never:**
+
+- Commit an index, mirror URL, registry, trusted host, certificate path, or
+  credential to `requirements*.txt`, `uv.lock`, `package-lock.json`, `.npmrc`,
+  or `.env`.
+- Add `--trusted-host`, set `strict-ssl=false` or
+  `NODE_TLS_REJECT_UNAUTHORIZED=0`, or otherwise disable TLS verification.
+- Remove `--require-hashes` or `--only-binary :all:` from a Python requirements
+  file, remove npm integrity hashes, or replace `npm ci` with `npm install`.
+
 ## Check your setup
 
 Run these checks in either shell to see what is installed. They don't sign you

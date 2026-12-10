@@ -148,6 +148,9 @@ because it had no token; the inventory code never ran.
 Before the agent uses the server, call its tools yourself. Install this
 lesson's agent dependencies into the existing root virtual environment:
 
+If installation fails, see
+[Package installation troubleshooting](../../00-getting-ready/01-prerequisites/#package-installation-troubleshooting).
+
 === "macOS / Linux (bash)"
 
     ```bash

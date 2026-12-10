@@ -56,6 +56,9 @@ install its dependencies, and create `.env`. If we already created this `.venv`
 or a configured `.env`, skip the matching creation step. Choose the commands
 for our shell:
 
+If an install fails, see
+[Package installation troubleshooting](../../00-getting-ready/01-prerequisites/#package-installation-troubleshooting).
+
 === "macOS / Linux (bash)"
 
     ```bash
