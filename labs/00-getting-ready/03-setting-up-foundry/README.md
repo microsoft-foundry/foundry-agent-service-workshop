@@ -27,8 +27,9 @@ delete later.
 
 ## Before you begin
 
-1. **Check your tools.** Complete [Prerequisites](../01-prerequisites/). You
-   also need `uv` and Bicep CLI 0.38.3 or later.
+1. **Check your tools.** Complete [Prerequisites](../01-prerequisites/), then run
+   the [local prerequisite checker](../01-prerequisites/#check-your-setup) before
+   signing in or running `azd up`.
 2. **Check your permissions.** You need Contributor on the subscription. Review
    [role grants and administrator help](#role-grants-and-administrator-help)
    if you can't assign roles.
