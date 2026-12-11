@@ -13,8 +13,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@azure/msal-browser": "^5.30.0",
-    "@azure/msal-react": "^5.8.3",
+    "@azure/msal-browser": "^5.31.0",
+    "@azure/msal-react": "^5.9.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
