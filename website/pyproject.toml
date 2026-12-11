@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["playwright==1.65.2", "ruff==0.17.6"]
+dev = ["playwright==1.65.3", "ruff==0.17.6"]
 
 [tool.ruff]
 line-length = 100
