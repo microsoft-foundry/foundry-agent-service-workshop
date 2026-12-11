@@ -41,9 +41,10 @@ Four ideas matter in this lesson:
   with its Microsoft Entra identity. The Toolbox then uses project
   connections to reach each target. The agent's code holds no tool URLs
   and no API key.
-- **Versions are immutable.** Each change creates a new version. Agents
-  use the **default version**, and only publishing a version changes the
-  default. Every agent that uses the Toolbox sees the change at once.
+- **Versions are immutable.** Each change creates a new version, and
+  only publishing a version changes the **default version**. Agents can
+  track the default version to pick up published updates automatically,
+  or pin to a specific version and upgrade on their own schedule.
 - **Names carry their source.** The Toolbox prefixes each tool with its
   target's label and `___`, so the model and your traces show where every
   call goes.
@@ -444,7 +445,7 @@ you publish it. Replace `2` with the version the script printed:
     ```
 
 When you're satisfied, publish it. This makes it the default for every
-agent that uses the Toolbox:
+agent tracking the default version:
 
 === "macOS / Linux (bash)"
 
@@ -468,6 +469,22 @@ agent that uses the Toolbox:
 > version. Here, you play both roles. The setup owns the platform
 > definition: if someone reruns the setup's `azd up`, it publishes that
 > definition again, without web search.
+
+In this lab, the shopping assistant connects to the Toolbox's default
+version (`/toolboxes/{name}/mcp`), so publishing updates it immediately.
+In production, teams choose between two version-consumption patterns
+depending on the agent:
+
+- **Pin to a specific version** (`/toolboxes/{name}/versions/{version}/mcp`):
+  Custom deployed agents, such as a production shopping assistant, often
+  pin to an explicit Toolbox version. When the platform team creates a
+  new version, the agent team runs evaluations against it before updating
+  the pin, preventing unexpected tool schema changes, behavior shifts, or
+  regressions.
+- **Use the default version** (`/toolboxes/{name}/mcp`): General-purpose
+  agents, such as Copilot-style assistants, often track the default
+  version so they automatically receive the latest verified release
+  whenever the platform team publishes it.
 
 ## 8. Approve or decline a search
 
@@ -525,9 +542,11 @@ prompt.
 You replaced three sets of tool code with one Toolbox endpoint. The
 platform team owns the targets, their credentials, and the default
 version. Your agent owns its own rules, such as asking before a web
-search. Adding a tool took a new Toolbox version and a publish, not a
-change to the agent's code. Every agent that uses the Toolbox gets the
-tool, and every one of them must still decide when to ask the customer.
+search. Adding a tool took a new Toolbox version and a publish, not a change to
+the agent's code. Every agent tracking the default version gets the tool
+automatically—while pinned agents can evaluate and adopt it on their own
+schedule—and every one of them must still decide when to ask the
+customer.
 
 The assistant now answers from orders, policies, two catalogs, and the
 web. But each new conversation starts from nothing: it doesn't remember
