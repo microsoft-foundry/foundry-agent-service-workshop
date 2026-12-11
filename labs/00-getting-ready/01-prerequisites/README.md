@@ -16,10 +16,13 @@ resources yet; the first-agent instructions will walk you through that.
    and ask your administrator about anything missing.
 3. **Check your local tools.** Choose your editor and shell, then check the
    [tools you'll use](#check-your-local-tools).
+4. **Check app-registration requirements.** Ask your tenant administrator
+   whether new app registrations need a service management reference or other
+   required metadata, and get the value before setting up Foundry.
 
 </div>
 
-Work through all three checks, then use **Check your setup** to confirm your
+Work through all four checks, then use **Check your setup** to confirm your
 tools are ready.
 
 ## Check your Azure access
@@ -79,7 +82,7 @@ the local web chat, and makes you their owner. Most tenants let every user
 register apps. If yours doesn't, ask an administrator for the
 [Application Developer](https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference#application-developer)
 role, the narrowest Entra role that can register apps, or ask them to run setup
-for you. Some tenants, including Microsoft's, also require a service management
+for you. Some tenants also require a service management
 reference on new apps.
 [Setting up Foundry](../03-setting-up-foundry/#role-grants-and-administrator-help)
 shows how to add one. Setting `WORKSHOP_DEPLOY_INVENTORY_APPS` to `false` skips
@@ -113,7 +116,7 @@ choose **PowerShell or Bash** and use it throughout the workshop. You won't need
 to install both shells.
 
 - **[PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell).**
-  Use version 7.4 or later. This is separate from the older Windows PowerShell
+  This is separate from the older Windows PowerShell
   that may already be on your computer.
 - **[Bash](https://www.gnu.org/software/bash/).** A shell commonly available on
   macOS and Linux.
@@ -126,20 +129,20 @@ below.
 
 #### Get the workshop code
 
-- **[Git](https://git-scm.com/downloads) - current release.** Downloads a local copy
+- **[Git](https://git-scm.com/downloads).** Downloads a local copy
   of the workshop code so you can work with it on your computer.
 
 #### Run the assistant on your computer
 
-- **[Python](https://www.python.org/downloads/) - current release.** Runs the
+- **[Python](https://www.python.org/downloads/).** Runs the
   assistant. The labs use Python 3.14, matching the assistant's runtime in
   Foundry.
-- **[uv](https://docs.astral.sh/uv/getting-started/installation/) - current
-  release.** Creates Python environments and installs packages. It can install
+- **[uv](https://docs.astral.sh/uv/getting-started/installation/).**
+  Creates Python environments and installs packages. It can install
   Python 3.14 if you don't already have it.
 - **pip - a recent version that supports `--group`.** Installs the Python
   packages the assistant needs.
-- **[Node.js](https://nodejs.org/en/download) - 22 or later, with npm.** Runs the
+- **[Node.js](https://nodejs.org/en/download), with npm.** Runs the
   local web chat and supports the optional coding-agent tools.
 
 [Create your agent](../../01-hosted-agent/01-create-langgraph-agent/) explains
@@ -215,15 +218,15 @@ remove it from any terminal where you set it with
 #### Connect to Azure
 
 - **[Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli)
-  (`az`) - current release.** Lets you sign in and work with Azure resources
+  (`az`).** Lets you sign in and work with Azure resources
   from your terminal.
 - **[Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/install-azd)
-  (`azd`) - current release.** Sets up the Foundry project and deploys the
+  (`azd`).** Sets up the Foundry project and deploys the
   assistant.
 - **[Projects extension](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/install-cli-foundry-extensions)
-  (`azure.ai.projects`) - current release.** Adds project and model setup to `azd`.
+  (`azure.ai.projects`).** Adds project and model setup to `azd`.
 - **[Agents extension](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/install-cli-foundry-extensions)
-  (`azure.ai.agents`) - current release.** Adds agent deployment to `azd`.
+  (`azure.ai.agents`).** Adds agent deployment to `azd`.
 
 The two extensions are add-ons for `azd`, not separate applications.
 
@@ -360,12 +363,47 @@ ask your organization how to trust its root certificate.
 
 ## Check your setup
 
-Run these checks in either shell to see what is installed. They don't sign you
-in, create resources, or change settings:
+From the repository root, run this in Bash or PowerShell. Use `python3` if
+that's the name of your Python command:
+
+```text
+python scripts/check_prereqs.py
+```
+
+The checker uses only local commands. It doesn't install tools, sign in, or
+check Azure access. It checks PowerShell on Windows and Bash elsewhere by
+default; pass `--shell pwsh` or `--shell bash` if you chose the other shell.
+Pass `--json` for machine-readable results.
+
+**Check:** `RESULT: ready` means all required tools passed. Warnings don't
+prevent you from continuing. Fix any `missing` or `too old` result using its
+install link, then run the checker again.
+
+Compare versions with these workshop minimums. For Python, use the 3.14
+release series, not a newer minor version.
+
+| Tool | Minimum | Installation |
+| --- | --- | --- |
+| `git` | 2.39 | [Install](https://git-scm.com/downloads) |
+| `az` | 2.91 | [Install](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) |
+| `azd` | 1.40.1 | [Install](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/install-azd) |
+| `uv` | 0.13.8 | [Install](https://docs.astral.sh/uv/getting-started/installation/) |
+| `node` | 22 | [Install](https://nodejs.org/en/download) |
+| `npm` | 10 | [Install](https://nodejs.org/en/download) |
+| `bicep` | 0.38.3 | [Install](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/install) |
+| `python` | 3.14 | [Install](https://docs.astral.sh/uv/guides/install-python/) |
+| `azure.ai.projects` | 1.1.1 | [Install](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/install-cli-foundry-extensions) |
+| `azure.ai.agents` | 1.2.0 | [Install](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/install-cli-foundry-extensions) |
+| `bash` | 3.2 | [Install](https://www.gnu.org/software/bash/) |
+| `pwsh` | 7.4 | [Install](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell) |
+
+If Python isn't installed or you prefer to check manually, run these commands
+and compare the installed versions with the table:
 
 ```text
 git --version
 az --version
+az bicep version
 azd version
 azd ext list
 python --version
@@ -384,8 +422,8 @@ Check only the shell you chose: `pwsh --version` for PowerShell or
 > hooks still require PowerShell, so a Bash-only setup may not run every lab
 > unchanged yet. Check each lab's current requirements during this transition.
 
-Compare the results with [Check your local tools](#check-your-local-tools).
-In `azd ext list`, look for both `azure.ai.projects` and `azure.ai.agents`.
+In `azd ext list`, check the installed versions for both `azure.ai.projects`
+and `azure.ai.agents`.
 If a command isn't found, use its installation link in that section, then
 reopen your terminal and check again. If your Python command is `python3`, use
 that instead of `python` in these checks. If `uv` can't find Python 3.14, run

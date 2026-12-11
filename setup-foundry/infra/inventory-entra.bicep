@@ -15,61 +15,81 @@ var owners = {
     deployer().objectId
   ]
 }
+var api = {
+  requestedAccessTokenVersion: 2
+  oauth2PermissionScopes: [
+    {
+      id: scopeId
+      value: 'user_impersonation'
+      type: 'User'
+      isEnabled: true
+      adminConsentDisplayName: 'Access the inventory MCP server'
+      adminConsentDescription: 'Lets the app call the inventory MCP server for the signed-in user.'
+      userConsentDisplayName: 'Access the inventory MCP server'
+      userConsentDescription: 'Lets the app call the inventory MCP server for you.'
+    }
+  ]
+  preAuthorizedApplications: [
+    {
+      appId: azureCliAppId
+      delegatedPermissionIds: [
+        scopeId
+      ]
+    }
+  ]
+}
+var appRoles = [
+  {
+    id: readRoleId
+    value: 'Inventory.Read'
+    displayName: 'Read inventory'
+    description: 'Search products and read stock levels through the inventory MCP server.'
+    allowedMemberTypes: [
+      'User'
+      'Application'
+    ]
+    isEnabled: true
+  }
+]
+var appUniqueName = 'street-archive-inventory-${suffix}'
+var appDisplayName = 'Street Archive Inventory MCP (${suffix})'
 
-resource app 'Microsoft.Graph/applications@v1.0' = {
-  uniqueName: 'street-archive-inventory-${suffix}'
-  displayName: 'Street Archive Inventory MCP (${suffix})'
+resource appWithoutReference 'Microsoft.Graph/applications@v1.0' = if (empty(serviceManagementReference)) {
+  uniqueName: appUniqueName
+  displayName: appDisplayName
   signInAudience: 'AzureADMyOrg'
-  serviceManagementReference: empty(serviceManagementReference) ? null : serviceManagementReference
   owners: owners
   identifierUris: [
     identifierUri
   ]
-  api: {
-    requestedAccessTokenVersion: 2
-    oauth2PermissionScopes: [
-      {
-        id: scopeId
-        value: 'user_impersonation'
-        type: 'User'
-        isEnabled: true
-        adminConsentDisplayName: 'Access the inventory MCP server'
-        adminConsentDescription: 'Lets the app call the inventory MCP server for the signed-in user.'
-        userConsentDisplayName: 'Access the inventory MCP server'
-        userConsentDescription: 'Lets the app call the inventory MCP server for you.'
-      }
-    ]
-    preAuthorizedApplications: [
-      {
-        appId: azureCliAppId
-        delegatedPermissionIds: [
-          scopeId
-        ]
-      }
-    ]
-  }
-  appRoles: [
-    {
-      id: readRoleId
-      value: 'Inventory.Read'
-      displayName: 'Read inventory'
-      description: 'Search products and read stock levels through the inventory MCP server.'
-      allowedMemberTypes: [
-        'User'
-        'Application'
-      ]
-      isEnabled: true
-    }
-  ]
+  api: api
+  appRoles: appRoles
 }
 
+resource appWithReference 'Microsoft.Graph/applications@v1.0' = if (!empty(serviceManagementReference)) {
+  uniqueName: appUniqueName
+  displayName: appDisplayName
+  signInAudience: 'AzureADMyOrg'
+  serviceManagementReference: serviceManagementReference
+  owners: owners
+  identifierUris: [
+    identifierUri
+  ]
+  api: api
+  appRoles: appRoles
+}
+
+var registeredAppId = empty(serviceManagementReference)
+  ? (appWithoutReference.?appId ?? '')
+  : (appWithReference.?appId ?? '')
+
 resource servicePrincipal 'Microsoft.Graph/servicePrincipals@v1.0' = {
-  appId: app.appId
+  appId: registeredAppId
   appRoleAssignmentRequired: true
   owners: owners
 }
 
-output clientId string = app.appId
+output clientId string = registeredAppId
 output azureCliClientId string = azureCliAppId
 output identifierUri string = identifierUri
 output servicePrincipalId string = servicePrincipal.id

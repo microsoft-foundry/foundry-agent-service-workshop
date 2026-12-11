@@ -10,13 +10,15 @@ role handoff, and what remains for later labs.
 
 ## Prerequisites and state
 
-- Requires `az`, `azd`, `uv`, Python 3.14, Bicep CLI 0.38.3+, and the same Entra identity for `az login` and `azd auth login`.
+- Requires the tools and versions in [Prerequisites](../01-prerequisites/#check-your-setup) and the same Entra identity for `az login` and `azd auth login`.
 - Requires Contributor on the subscription and permission to assign roles, or an administrator to apply missing roles. MCP client-list changes also require Container App authentication write access.
 - Create a unique azd environment and dedicated resource group for
   `setup-foundry`. Retry with the same environment; never target a shared group.
 - The default deploys the REST API and MCP server with ACR remote builds; local Docker is not required.
-- No separate preflight script exists; `azd -C setup-foundry up` runs
-  checks through its hooks.
+- Before sign-in or `azd up`, run `python scripts/check_prereqs.py` from the
+  repository root (or `python3`). Pass `--shell pwsh` or `--shell bash` to match
+  the learner's shell. Stop if a required check fails. The `azd up` hooks still
+  check cloud prerequisites.
 
 ## Settings
 
@@ -65,7 +67,7 @@ the old model. Use `workshop-env` for later labs.
 - `Memory store: ready` means the `shopping-assistant-memory` store exists for Lab 04.
 - When enabled, require both inventory URLs `set`, both health readiness checks `ready`, both `Inventory MCP access: ready` role messages, `Inventory MCP client authorization: ready`, and `Inventory MCP authenticated call: ready`. When disabled, the inventory checks say `skipped`.
 - The normal setup creates the web chat app registration with delegated Foundry, Log Analytics, and Azure Monitor permissions by default; `WEBCHAT_CLIENT_ID` and `WEBCHAT_TENANT_ID` are `set` afterward. If opted out, the client ID is missing. Consent is handled at sign-in or by an authorized administrator.
-- If `Inventory MCP access: not ready`, follow its admin handoff: the learner sends the printed `az rest` command to the app owner or a Cloud Application Administrator, who runs it in Azure Cloud Shell (Bash). Don't run it yourself.
+- If the learner's `Inventory.Read` assignment is not ready, check whether they own the app. If they do, explain that the assignment may still be replicating and have them wait, then rerun setup. If they do not, ask a current app owner or Cloud Application Administrator to run the printed command. For the project identity's service-principal assignment, send the command to a Cloud Application Administrator or Application Administrator. Don't run role-assignment commands yourself.
 - If client authorization cannot be updated, ask a Container App operator for help; don't overwrite the existing client list. Serialize setup reruns and client-list updates.
 - Sign-in errors are specific: subscription not chosen, not signed in, `az`/`azd` signed in as different accounts, a selected subscription in another directory than `az`'s current one, a service principal sign-in, or a blocked directory lookup. For the last one, the learner sets `AZURE_PRINCIPAL_ID` (non-secret) to their user object ID from an administrator; don't look it up yourself.
 - If a service deployment fails, setup names it and reports both readiness checks as `not checked`; neither is verified.
@@ -115,7 +117,7 @@ azd is non-interactive, have the learner run cleanup in an interactive terminal.
 | Policy knowledge source or base is not ready | Read the reported error, resolve it, and retry provisioning in the same environment after approval. |
 | Learner switched chat models | `azd -C setup-foundry up` updated lab `.env` files and the root setting (see the output). With approval, run `azd deploy` from the root to move hosted agents. The old deployment is kept. |
 | Bicep deployment fails after starting | Partial resources may remain billable; resolve the error and retry in the same environment. |
-| `ServiceTreeValueMissing` when creating an app registration | The tenant requires a service management reference. Ask the learner for the ID their tenant administrator gives them, never guess it, then set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` and retry in the same environment. |
+| `ServiceTreeValueMissing` or `ServiceTreeNullValueProvided` when creating an app registration | The tenant requires metadata on new app registrations. Resources created before the failure may still cost money. Ask the learner for the value their tenant administrator gives them, never guess it, set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE`, then retry `azd -C setup-foundry up` in the same environment; don't create a new environment. |
 | `RedirectUriSchemeNotAllowed` (`Spa.ReplyUrl`) when creating the web chat app registration | The tenant blocks `http://` SPA redirect URIs. Ask the learner whether to enable HTTPS (`azd -C setup-foundry env set WORKSHOP_WEBCHAT_ORIGIN https://localhost:5173`) or skip web chat auth for now (`azd -C setup-foundry env set WORKSHOP_DEPLOY_WEBCHAT_AUTH false`), then retry in the same environment. |
 
 ## Don't

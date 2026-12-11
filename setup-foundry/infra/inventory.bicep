@@ -6,7 +6,11 @@ param grantRoles string
 @minLength(3)
 @maxLength(13)
 param suffixOverride string = '__auto__'
-param serviceManagementReference string = ''
+param entraClientId string
+param azureCliClientId string
+param entraIdentifierUri string
+param entraServicePrincipalId string
+param entraReadRoleId string
 @secure()
 param apiKey string = newGuid()
 
@@ -219,14 +223,6 @@ resource mcp 'Microsoft.App/containerApps@2024-03-01' = {
   }
 }
 
-module entra 'inventory-entra.bicep' = {
-  name: 'inventory-entra-${take(deploymentId, 32)}'
-  params: {
-    suffix: suffix
-    serviceManagementReference: serviceManagementReference
-  }
-}
-
 // Container Apps validates the Entra token before a request reaches the server.
 // Later setup runs must not replace client IDs added for deployed agents.
 @onlyIfNotExists()
@@ -246,17 +242,17 @@ resource mcpAuth 'Microsoft.App/containerApps/authConfigs@2024-03-01' = {
       azureActiveDirectory: {
         enabled: true
         registration: {
-          clientId: entra.outputs.clientId
+          clientId: entraClientId
           openIdIssuer: '${az.environment().authentication.loginEndpoint}${tenant().tenantId}/v2.0'
         }
         validation: {
           allowedAudiences: [
-            entra.outputs.clientId
-            entra.outputs.identifierUri
+            entraClientId
+            entraIdentifierUri
           ]
           defaultAuthorizationPolicy: {
             allowedApplications: [
-              entra.outputs.azureCliClientId
+              azureCliClientId
             ]
           }
         }
@@ -272,6 +268,6 @@ output apiName string = api.name
 output apiUrl string = 'https://${api.properties.configuration.ingress.fqdn}'
 output mcpName string = mcp.name
 output mcpUrl string = 'https://${mcp.properties.configuration.ingress.fqdn}'
-output mcpAudience string = entra.outputs.identifierUri
-output mcpServicePrincipalId string = entra.outputs.servicePrincipalId
-output mcpReadRoleId string = entra.outputs.readRoleId
+output mcpAudience string = entraIdentifierUri
+output mcpServicePrincipalId string = entraServicePrincipalId
+output mcpReadRoleId string = entraReadRoleId

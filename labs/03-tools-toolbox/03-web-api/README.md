@@ -21,14 +21,66 @@ and deploy a **new version of the same shopping assistant**.
 
 ## From an HTTP endpoint to a tool
 
-An **OpenAPI document** describes an API's paths, HTTP methods, parameters,
-responses, and authentication. It doesn't make those operations available
-to the model by itself.
+During setup, you deployed a sample outdoor inventory web API
+(`inventoryapi`) protected by a static API key sent in the `X-API-Key`
+header. It serves read-only outdoor gear catalog queries: searching
+products by keywords, price limit, and availability, and looking up an
+exact SKU's pricing, attributes, and live stock count.
 
-We'll expose just two operations as Python functions decorated with
-`@tool`. LangChain gives the model their names, descriptions, and argument
-schemas. When the model selects one, Python builds the HTTP request and
-adds the API key. The result goes back to the model to write the reply.
+An **OpenAPI document** at `/openapi.json` describes the API's paths,
+HTTP methods, parameters, responses, and authentication. Here is a
+shortened excerpt showing the authentication scheme and the two catalog
+operations we'll wrap:
+
+```json
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Sales Inventory Demo API",
+    "version": "1.0.0"
+  },
+  "security": [{ "ApiKey": [] }],
+  "paths": {
+    "/products": {
+      "get": {
+        "operationId": "findProducts",
+        "summary": "List, search, and filter sellable SKUs",
+        "parameters": [
+          { "name": "query", "in": "query", "schema": { "type": "string", "maxLength": 200 } },
+          { "name": "inStock", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "maxPrice", "in": "query", "schema": { "type": "string", "pattern": "^(0|[1-9]\\d{0,6})\\.\\d{2}$" } },
+          { "name": "currency", "in": "query", "schema": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+        ]
+      }
+    },
+    "/products/{sku}": {
+      "get": {
+        "operationId": "getProduct",
+        "summary": "Get SKU details and live available quantity",
+        "parameters": [
+          { "name": "sku", "in": "path", "required": true, "schema": { "type": "string" } }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  }
+}
+```
+
+The OpenAPI document doesn't make those operations available to the model
+by itself. We'll expose just two operations as Python functions decorated
+with `@tool`. LangChain gives the model their names, descriptions, and
+argument schemas. When the model selects one, Python builds the HTTP
+request and adds the API key. The result goes back to the model to write
+the reply.
 
 | Local tool | HTTP request | What it answers |
 | --- | --- | --- |
@@ -356,6 +408,18 @@ The agent service should now look like this:
 Keep the service name, model, identity, Search settings, and MCP binding.
 Use the literal `${INVENTORY_API_KEY}` placeholder shown above, **not the
 key's value**. azd fills it from the root environment at deployment time.
+
+> [!WARNING]
+> **Demonstration pattern only — do not store API keys in plain text in
+> production.** Passing `INVENTORY_API_KEY` through `env:` in `azure.yaml`
+> stores the resolved key in plain text in the hosted agent's environment
+> configuration. Anyone with permission to run `azd ai agent show` or
+> inspect resolved agent settings can read it. This workshop uses a
+> plaintext environment variable here strictly to demonstrate how local
+> API tool wrappers work. In [Lab 03.4 - Toolbox](../04-toolbox/), you'll
+> replace this with the production-appropriate pattern: storing the key in
+> a Foundry project connection that the agent never sees, while the agent
+> authenticates with its Microsoft Entra identity.
 
 **Check:** The existing service points to `03-web-api/shopping-assistant`,
 retains its Search and MCP bindings, has both API bindings, and the

@@ -92,9 +92,13 @@ authentication so `/mcp` needs a token for that app, and assigns you and the
 project identity the `Inventory.Read` app role that the server checks. `/health` and `/images/*`
 stay public. Creating the app registration requires permission to register
 applications, and `azd down` doesn't delete it. If your tenant requires a service
-management reference on new app registrations, such as a Service Tree ID in
-Microsoft's tenant, set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` before setup.
-The plan shows it, and setup adds it to the app registration.
+management reference on new app registrations, set
+`WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` before setup.
+Interactive setup warns when the value is empty. The app registrations are
+created before the billable Foundry, Search, monitoring, and Container Apps
+resources on a first run. A registration failure on a retry does not remove
+resources from an earlier attempt. The plan shows a supplied value, and setup
+adds it to the app registration.
 Retries stop old revisions and cause downtime. Do not run concurrent deployments.
 
 `WORKSHOP_GRANT_ROLES` defaults to `true`. If set to `false`, infrastructure
@@ -129,6 +133,11 @@ and project identity, adds the Azure CLI and project client IDs to the
 Container App's allowed list, then discovers and calls `list_locations` using
 the learner's sign-in. These are separate readiness checks: a healthy server or
 an assigned role alone doesn't prove an authenticated call works.
+The learner's app ownership permits the user assignment, but the project
+identity's service-principal assignment grants an application permission and
+requires a Cloud Application Administrator or Application Administrator unless
+the learner already holds one of those roles. Setup reports sanitized
+assignment failures and gives a principal-specific handoff.
 
 The client list is retained on setup reruns. Adding the project or an agent
 client requires write access to the MCP Container App's authentication

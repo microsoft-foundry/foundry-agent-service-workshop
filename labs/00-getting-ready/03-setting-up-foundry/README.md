@@ -27,8 +27,9 @@ delete later.
 
 ## Before you begin
 
-1. **Check your tools.** Complete [Prerequisites](../01-prerequisites/). You
-   also need `uv` and Bicep CLI 0.38.3 or later.
+1. **Check your tools.** Complete [Prerequisites](../01-prerequisites/), then run
+   the [local prerequisite checker](../01-prerequisites/#check-your-setup) before
+   signing in or running `azd up`.
 2. **Check your permissions.** You need Contributor on the subscription. Review
    [role grants and administrator help](#role-grants-and-administrator-help)
    if you can't assign roles.
@@ -450,11 +451,22 @@ The setup doesn't assign that role.
 | You | Inventory.Read app role, and owner of the app registration | Street Archive Inventory MCP app, when inventory is enabled |
 | Project identity | Inventory.Read app role, for the shopping Toolbox | Street Archive Inventory MCP app, when inventory is enabled |
 
+Who can assign `Inventory.Read` depends on the assignee:
+
+| Assignee | Who can assign the app role | Microsoft Learn |
+| --- | --- | --- |
+| User or group, including you | An owner of the service principal, or a Cloud Application Administrator, Application Administrator, or User Administrator | [Manage users and groups assignment to an application](https://learn.microsoft.com/entra/identity/enterprise-apps/assign-user-or-group-access-portal#prerequisites) |
+| Service principal, such as the project or agent identity | Assigning the role grants an application permission. For a custom API role such as `Inventory.Read`, use a Cloud Application Administrator or Application Administrator. Privileged Role Administrator is needed for Microsoft Graph app roles. | [Grant an appRoleAssignment for a service principal](https://learn.microsoft.com/graph/api/serviceprincipal-post-approleassignedto), [Grant tenant-wide admin consent](https://learn.microsoft.com/entra/identity/enterprise-apps/grant-admin-consent) |
+
 The inventory MCP and web chat app registrations are Microsoft Entra objects,
 not Azure resources. To create them, your account must be allowed to register
 applications. Setup stops before making any changes if it isn't. Because setup
-makes you the inventory app's owner, you can assign its role without an Entra
-administrator role. You'll use that in Lab 03.2 to give your agent access.
+makes you the inventory app's owner, you can assign `Inventory.Read` to
+yourself without an Entra administrator role. Assigning the role to the project
+or agent identity is different: those service-principal assignments need an
+Cloud Application Administrator or Application Administrator role, unless you
+already hold one of those roles.
+Lab 03.2 explains the agent identity handoff.
 The web chat registration requests Foundry's delegated `user_impersonation`
 permission. When you sign in to the chat, you or an administrator must consent
 according to your tenant's policy; setup doesn't grant tenant-wide consent.
@@ -464,12 +476,16 @@ that list requires write access to the Container App's authentication settings.
 If you don't have it, ask the person who ran setup or another Container App
 operator to help. The list doesn't replace the `Inventory.Read` role.
 
-Some tenants, including Microsoft's, also require a service management
-reference, such as a Service Tree ID, on every new app registration. Setup
-can't check for that in advance. Without it, provisioning fails with
-`ServiceTreeValueMissing` when it creates the app. Ask your tenant administrator
-which ID to use. Then run this in Bash or PowerShell with that ID and your own
-environment name, and run `azd -C setup-foundry up` again:
+Some tenants require a service management reference on every new app
+registration. Setup
+shows a notice before approval when this setting is empty and setup will create
+an app registration. Ask your tenant administrator whether metadata is required
+and which value to use; setup won't guess or block. Registration runs before
+billable Azure resources are created. Without a required value, provisioning
+can fail with `ServiceTreeValueMissing` or
+`ServiceTreeNullValueProvided`. Set the value with this command in Bash or
+PowerShell, using the value from your administrator and your own environment
+name, then run `azd -C setup-foundry up` again in the same environment:
 
 ```text
 azd -C setup-foundry env set WORKSHOP_SERVICE_MANAGEMENT_REFERENCE "your-service-id" -e "choose-a-unique-environment-name"
@@ -491,10 +507,15 @@ azd -C setup-foundry env set WORKSHOP_GRANT_ROLES false -e "choose-a-unique-envi
 ```
 
 Provisioning still completes, but the access checks say **not ready** and print
-the commands an administrator needs to run. Have an authorized administrator
-run them, then run `azd -C setup-foundry up` again in the same environment to confirm
-access. Don't paste IDs or commands into a chat, and don't assign roles
-without approval.
+the commands needed for the missing assignments. If setup tried your user
+assignment and confirms you own the app, the role may still be replicating, so
+wait and rerun setup. If you aren't an owner, ask a current app owner or a
+Cloud Application Administrator to run the command. If automatic grants are
+disabled, you can run the command yourself when you own the app. For a
+service-principal assignment, send the command to a Cloud Application
+Administrator or Application Administrator. Then run `azd -C setup-foundry up`
+again in the same environment to confirm access. Don't paste IDs or commands
+into a chat, and don't assign roles without approval.
 
 For the API's AcrPull handoff, an authorized administrator can open the setup
 resource group in the Azure portal, select the Container Registry, then choose
@@ -503,10 +524,12 @@ resource group in the Azure portal, select the Container Registry, then choose
 whose name starts with `id-inventory-`. Review and assign the role, then retry
 setup. The services remain **not ready** until their access and readiness checks pass.
 
-For the MCP handoff, setup prints one `az rest` command that assigns you the
-**Read inventory** role. Send it to the app's owner or a Cloud Application
-Administrator to run in [Azure Cloud Shell](https://shell.azure.com) (Bash).
-It contains only IDs, no secrets.
+For the MCP handoff, setup prints an `az rest` command for each missing
+**Read inventory** assignment. For your user assignment, follow the ownership
+check above. For the project identity's service-principal assignment, send its
+command to a Cloud Application Administrator or Application Administrator to
+run in [Azure Cloud Shell](https://shell.azure.com) (Bash). The command contains
+only object and role IDs, no secrets; setup doesn't print raw Graph errors.
 
 </details>
 
@@ -541,7 +564,7 @@ section if something goes wrong.
 | Existing inventory MCP authentication could not be verified | Ask the setup operator to check the selected tenant and Azure cloud, directory access, and inventory app registration. If setup could not read the existing configuration, ask the Container App operator to check access. Neither message means the configuration is wrong. |
 | Existing inventory MCP authentication does not match the setup's Entra security settings | Ask the Container App operator to restore the expected security settings before retrying. Setup preserves the existing configuration rather than overwriting it. |
 | Provisioning fails partway through | A failure doesn't roll back. Resources created before it remain and may cost money. Fix the error, then run `azd -C setup-foundry up` again in the **same** environment so it reuses the same names. If you're unsure what's left, ask an administrator before deleting anything. |
-| Provisioning fails with `ServiceTreeValueMissing` | Your tenant requires a service management reference on new app registrations. Set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` as described in [Role grants and administrator help](#role-grants-and-administrator-help), then run `azd -C setup-foundry up` again in the same environment. |
+| Provisioning fails with `ServiceTreeValueMissing` or `ServiceTreeNullValueProvided` | Your tenant requires metadata on new app registrations. Resources created before the failure may still cost money. Set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` as described in [Role grants and administrator help](#role-grants-and-administrator-help), then retry `azd -C setup-foundry up` in the same environment; don't create a new environment. |
 | Provisioning fails with `RedirectUriSchemeNotAllowed` (`Spa.ReplyUrl`) | Your tenant blocks `http://` SPA redirect URIs on app registrations. To use Lab 06 over HTTPS, run `azd -C setup-foundry env set WORKSHOP_WEBCHAT_ORIGIN https://localhost:5173` and rerun `azd -C setup-foundry up` in the same environment (then follow the HTTPS steps in Lab 06). If you want to skip the web chat app registration for now and continue setup, run `azd -C setup-foundry env set WORKSHOP_DEPLOY_WEBCHAT_AUTH false` and rerun `azd -C setup-foundry up` in the same environment. |
 | The `postprovision` hook fails or a check says **not ready** | Resources may already exist and cost money. Find the failed check and its error details in the output. For missing access, have an administrator apply the roles printed (see [Role grants and administrator help](#role-grants-and-administrator-help)). Resolve the error, then run `azd -C setup-foundry up` again in the same environment. |
 | Container Registry Tasks refuses the remote build | Ask an administrator or Azure support to check Tasks availability, then retry. Setup won't fall back to a local container build. |

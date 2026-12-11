@@ -1298,6 +1298,63 @@ class QuickPathHookTests(unittest.TestCase):
             "service management reference 00000000-0000-0000-0000-000000000001", plan
         )
 
+    def test_interactive_setup_warns_when_registration_metadata_is_unset(self):
+        class InteractiveInput(io.StringIO):
+            def isatty(self):
+                return True
+
+        output = io.StringIO()
+        with (
+            mock.patch.object(hooks.sys, "stdin", InteractiveInput()),
+            mock.patch.object(hooks.sys, "stdout", output),
+            mock.patch.dict(os.environ),
+        ):
+            os.environ.pop("WORKSHOP_APPROVE_PROVISION", None)
+            hooks.show_app_registration_metadata_notice("true", "true", "__none__")
+
+        self.assertIn(
+            "Some organizations require a service management reference",
+            output.getvalue(),
+        )
+        self.assertIn("WORKSHOP_SERVICE_MANAGEMENT_REFERENCE", output.getvalue())
+        self.assertIn("billable resources", output.getvalue())
+
+    def test_app_registration_metadata_notice_is_skipped_when_not_applicable(self):
+        class NonInteractiveInput(io.StringIO):
+            def isatty(self):
+                return False
+
+        class InteractiveInput(io.StringIO):
+            def isatty(self):
+                return True
+
+        for stdin, environment, inventory, webchat, reference in (
+            (NonInteractiveInput(), {}, "true", "true", "__none__"),
+            (
+                InteractiveInput(),
+                {"WORKSHOP_APPROVE_PROVISION": "yes"},
+                "true",
+                "true",
+                "__none__",
+            ),
+            (InteractiveInput(), {}, "false", "false", "__none__"),
+            (InteractiveInput(), {}, "true", "true", "tenant-reference"),
+        ):
+            with self.subTest(environment=environment, reference=reference):
+                output = io.StringIO()
+                with (
+                    mock.patch.object(hooks.sys, "stdin", stdin),
+                    mock.patch.object(hooks.sys, "stdout", output),
+                    mock.patch.dict(os.environ, environment),
+                ):
+                    if not environment:
+                        os.environ.pop("WORKSHOP_APPROVE_PROVISION", None)
+                    hooks.show_app_registration_metadata_notice(
+                        inventory, webchat, reference
+                    )
+
+                self.assertEqual(output.getvalue(), "")
+
     def test_preprovision_rejects_malformed_service_management_reference(self):
         result, environment_changes = self.run_preprovision(
             "yes\n", service_reference='abc" def'
@@ -1930,6 +1987,18 @@ class QuickPathInfrastructureTests(unittest.TestCase):
         self.assertIn("Microsoft.ManagedIdentity/userAssignedIdentities", resources)
         self.assertNotIn("Microsoft.Storage/storageAccounts", set(resources))
         self.assertNotIn("Microsoft.App/managedEnvironments/storages", set(resources))
+        registrations = [
+            resource
+            for resource in snapshot["predictedResources"]
+            if resource["type"] == "Microsoft.Graph/applications@v1.0"
+        ]
+        self.assertEqual(len(registrations), 2)
+        self.assertTrue(
+            all(
+                "serviceManagementReference" not in registration["properties"]
+                for registration in registrations
+            )
+        )
         self.assertTrue(any(
             resource["type"] == "Microsoft.Authorization/roleAssignments"
             and str(resource.get("properties", {}).get("roleDefinitionId", "")).endswith(
@@ -2036,8 +2105,9 @@ class QuickPathInfrastructureTests(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as temp:
             template = Path(os.path.relpath(HOOK.parent / "infra" / "main.bicep", temp))
-            for mode in ("default", "https", "disabled", "advanced"):
+            for mode in ("default", "https", "disabled", "advanced", "configured"):
                 with self.subTest(mode=mode):
+                    use_https = mode in {"https", "configured"}
                     parameters = Path(temp) / f"webchat-{mode}.bicepparam"
                     parameters.write_text(
                         f"using '{template.as_posix()}'\n"
@@ -2045,10 +2115,14 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                         "param environmentName = 'workshop-test'\n"
                         f"param principalId = '{PRINCIPAL_ID}'\n"
                         "param reuseResourceGroup = 'true'\n"
-                        "param deployInventoryApps = 'false'\n"
+                        + (
+                            "param serviceManagementReference = 'test-reference'\n"
+                            if mode == "configured"
+                            else "param deployInventoryApps = 'false'\n"
+                        )
                         + (
                             "param webChatOrigin = 'https://localhost:5173'\n"
-                            if mode == "https"
+                            if use_https
                             else "param deployWebChatAuth = 'false'\n"
                             if mode == "disabled"
                             else "param setupMode = 'advanced'\n"
@@ -2076,19 +2150,41 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                         "Microsoft.Graph/servicePrincipals@v1.0",
                     ):
                         self.assertEqual(
-                            resource_type in types, mode in {"default", "https"}, types
+                            resource_type in types,
+                            mode in {"default", "https", "configured"},
+                            types,
                         )
-                    if mode in {"default", "https"}:
-                        app = next(
+                    if mode in {"default", "https", "configured"}:
+                        apps = [
                             resource for resource in snapshot["predictedResources"]
                             if resource["type"] == "Microsoft.Graph/applications@v1.0"
+                        ]
+                        app = next(
+                            resource
+                            for resource in apps
+                            if "foundry-workshop-webchat-"
+                            in resource["properties"]["uniqueName"]
                         )
                         expected_redirect = (
                             "https://localhost:5173/"
-                            if mode == "https"
+                            if use_https
                             else "http://localhost:5173/"
                         )
                         self.assertEqual(app["properties"]["signInAudience"], "AzureADMyOrg")
+                        if mode == "configured":
+                            self.assertEqual(len(apps), 2)
+                            self.assertTrue(
+                                all(
+                                    item["properties"]["serviceManagementReference"]
+                                    == "test-reference"
+                                    for item in apps
+                                )
+                            )
+                        else:
+                            self.assertEqual(len(apps), 1)
+                            self.assertNotIn(
+                                "serviceManagementReference", app["properties"]
+                            )
                         self.assertEqual(
                             app["properties"]["spa"]["redirectUris"], [expected_redirect]
                         )
@@ -2118,6 +2214,40 @@ class QuickPathInfrastructureTests(unittest.TestCase):
                                 },
                             ],
                         )
+
+    @unittest.skipUnless(shutil.which("az"), "Azure CLI is required to compile Bicep")
+    def test_app_registrations_precede_foundation_provisioning(self):
+        result = subprocess.run(
+            [
+                "az",
+                "bicep",
+                "build",
+                "--file",
+                str(HOOK.parent / "infra" / "guarded-foundation.bicep"),
+                "--stdout",
+                "--only-show-errors",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        resources = json.loads(result.stdout)["resources"]
+        if isinstance(resources, dict):
+            resources = list(resources.values())
+
+        foundation = next(
+            resource
+            for resource in resources
+            if resource.get("type") == "Microsoft.Resources/deployments"
+            and "foundation-{0}" in resource.get("name", "")
+        )
+        dependencies = foundation.get("dependsOn", [])
+        for module_name in ("inventory-entra", "webchat-entra"):
+            self.assertTrue(
+                any(module_name in dependency for dependency in dependencies),
+                f"The foundation deployment must wait for {module_name}.",
+            )
 
     @unittest.skipUnless(shutil.which("az"), "Azure CLI is required for Bicep snapshots")
     def test_web_chat_registration_requires_an_owned_group(self):
@@ -2751,20 +2881,103 @@ class InventoryMcpAccessTests(unittest.TestCase):
         )
 
     def test_denied_assignment_hands_off_to_an_administrator(self):
-        def az_rest(method, url, **_):
-            return {"value": []} if method == "GET" else None
+        def az_rest(method, url, **kwargs):
+            if url.endswith("/owners"):
+                return {"value": []}
+            if method == "GET":
+                return {"value": []}
+            if kwargs["body"]["principalId"] == "project-principal":
+                kwargs["on_error"]("ERROR: (Authorization_RequestDenied) denied")
+                return None
+            return {}
 
         output, _ = self.grant(az_rest)
 
-        self.assertIn("Inventory MCP access for you: not ready", output)
+        self.assertIn("Inventory MCP access for the project identity: not ready", output)
         self.assertIn("Cloud Application Administrator", output)
+        self.assertIn("Application Administrator", output)
+        self.assertNotIn("app's owner", output)
+        self.assertNotIn("person who ran setup", output)
+        self.assertNotIn("Authorization_RequestDenied", output)
         self.assertIn(
             "az rest --method post --url https://graph.microsoft.com/v1.0/"
             "servicePrincipals/resource-sp/appRoleAssignedTo --body "
-            f"'{{\"principalId\": \"{PRINCIPAL_ID}\", \"resourceId\": \"resource-sp\", "
+            "'{\"principalId\": \"project-principal\", \"resourceId\": \"resource-sp\", "
             "\"appRoleId\": \"read-role\"}'",
             output,
         )
+
+    def test_owner_user_assignment_failure_reports_likely_replication_delay(self):
+        def az_rest(method, url, **kwargs):
+            if url.endswith("/owners"):
+                return {"value": [{"id": PRINCIPAL_ID}]}
+            if method == "GET":
+                return {"value": []}
+            if kwargs["body"]["principalId"] == PRINCIPAL_ID:
+                kwargs["on_error"]("ERROR: (Authorization_RequestDenied) denied")
+                return None
+            return {}
+
+        output, _ = self.grant(az_rest)
+
+        self.assertIn("your app ownership was confirmed", output)
+        self.assertIn("may not have replicated yet", output)
+        self.assertIn("Inventory.Read assigned to the project identity", output)
+        self.assertNotIn("Authorization_RequestDenied", output)
+        self.assertNotIn("Insufficient privileges", output)
+
+    def test_non_owner_user_assignment_failure_hands_off_to_owner_or_admin(self):
+        def az_rest(method, url, **kwargs):
+            if url.endswith("/owners"):
+                return {"value": []}
+            if method == "GET":
+                return {"value": []}
+            if kwargs["body"]["principalId"] == PRINCIPAL_ID:
+                kwargs["on_error"]("ERROR: (Authorization_RequestDenied) denied")
+                return None
+            return {}
+
+        output, _ = self.grant(az_rest)
+
+        self.assertIn("you aren't an owner of the app", output)
+        self.assertIn("a current app owner or a Cloud Application Administrator", output)
+        self.assertIn(f'"principalId": "{PRINCIPAL_ID}"', output)
+        self.assertNotIn("Authorization_RequestDenied", output)
+
+    def test_unknown_service_principal_failure_is_sanitized(self):
+        def az_rest(method, url, **kwargs):
+            if method == "GET":
+                return {"value": []}
+            if kwargs["body"]["principalId"] == "project-principal":
+                kwargs["on_error"]("ERROR: private raw Graph response")
+                return None
+            return {}
+
+        output, _ = self.grant(az_rest)
+
+        self.assertIn("the cause couldn't be verified", output)
+        self.assertIn("Cloud Application Administrator or Application Administrator", output)
+        self.assertNotIn("private raw Graph response", output)
+
+    def test_az_rest_error_callback_receives_failure_without_printing_it(self):
+        detail = "ERROR: (Authorization_RequestDenied) private Graph response"
+        received = []
+        output = io.StringIO()
+        with mock.patch.object(
+            shared.subprocess,
+            "run",
+            return_value=subprocess.CompletedProcess([], 1, "", detail),
+        ), contextlib.redirect_stderr(output):
+            result = shared.az_rest(
+                "POST",
+                "https://graph.microsoft.com/v1.0/servicePrincipals/resource-sp/appRoleAssignedTo",
+                body={"principalId": "principal", "resourceId": "resource", "appRoleId": "role"},
+                on_error=received.append,
+            )
+
+        self.assertIsNone(result)
+        self.assertEqual(received, [detail])
+        self.assertNotIn(detail, output.getvalue())
 
     def test_role_opt_out_only_checks_the_assignment(self):
         output, rest = self.grant(lambda method, url, **_: {"value": []}, grant_roles="false")
@@ -2778,7 +2991,10 @@ class InventoryMcpAccessTests(unittest.TestCase):
             {"value": [], "@odata.nextLink": f"{base}?%24skiptoken=next"},
             {"value": [{"principalId": PRINCIPAL_ID, "appRoleId": "read-role"}]},
         ]) as rest:
-            self.assertTrue(hooks.assign_app_role("resource-sp", PRINCIPAL_ID, "read-role"))
+            self.assertEqual(
+                hooks.assign_app_role("resource-sp", PRINCIPAL_ID, "read-role"),
+                "assigned",
+            )
         self.assertEqual([call.args[0] for call in rest.call_args_list], ["GET", "GET"])
 
     def test_untrusted_or_repeated_role_assignment_page_is_not_followed(self):

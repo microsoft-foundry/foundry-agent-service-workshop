@@ -667,13 +667,16 @@ class PreviewAcceptance(unittest.TestCase):
         ):
             expect(self.page.get_by_role("heading", name=heading, exact=True)).not_to_be_attached()
         card = self.page.locator("article .next-actions")
-        expect(card.get_by_role("listitem")).to_have_count(3)
+        expect(card.get_by_role("listitem")).to_have_count(4)
+        expect(
+            card.get_by_role("listitem").filter(has_text="Check app-registration requirements.")
+        ).to_be_visible()
         for link in card.get_by_role("link").all():
             target = link.get_attribute("href")
             expect(self.page.locator(target)).to_be_visible()
         card.get_by_role("link", name="roles you need", exact=True).click()
         card.get_by_role("link", name="tools you'll use", exact=True).click()
-        expect(self.page.get_by_role("table")).to_have_count(3)
+        expect(self.page.get_by_role("table")).to_have_count(4)
         expect(self.page.get_by_role("cell", name="Foundry User", exact=True)).to_have_count(2)
         expect(
             self.page.get_by_role("cell", name="Foundry Project Manager", exact=True)
@@ -695,7 +698,6 @@ class PreviewAcceptance(unittest.TestCase):
             has=self.page.get_by_role("link", name="PowerShell", exact=True)
         )
         expect(shells.get_by_role("listitem")).to_have_count(2)
-        expect(shells).to_contain_text("7.4 or later")
         expect(shells.get_by_role("link", name="Bash", exact=True)).to_be_visible()
         expect(
             self.page.get_by_text("You won't need to install both shells.", exact=False)
@@ -709,24 +711,20 @@ class PreviewAcceptance(unittest.TestCase):
             "Connect to Azure",
         ):
             expect(self.page.get_by_role("heading", level=4, name=heading)).to_be_visible()
-        for tool, release_text in (
-            ("Python", "current release"),
-            ("uv", "current release"),
-            ("Node.js", "22 or later"),
-            ("Azure Developer CLI", "current release"),
-            ("Projects extension", "current release"),
-            ("Agents extension", "current release"),
-        ):
-            requirement = self.page.locator("article li").filter(
-                has=self.page.get_by_role("link", name=tool, exact=True)
-            )
-            expect(requirement).to_contain_text(release_text)
+        examples = self.page.locator("article pre > code")
+        expect(examples.filter(has_text="python scripts/check_prereqs.py")).to_be_visible()
+        minimums = self.page.get_by_role("table").filter(
+            has=self.page.get_by_role("columnheader", name="Minimum", exact=True)
+        )
+        expect(minimums.get_by_role("row").filter(has_text="azure.ai.agents")).to_be_visible()
+        expect(minimums.get_by_role("row").filter(has_text="pwsh")).to_be_visible()
         code = self.page.locator("article pre > code").filter(has_text="git --version")
         self.assertEqual(
             code.text_content().strip().splitlines(),
             [
                 "git --version",
                 "az --version",
+                "az bicep version",
                 "azd version",
                 "azd ext list",
                 "python --version",
