@@ -373,9 +373,13 @@ get `403 Forbidden` during discovery and fail to start.
 reuse your access?
 
 New versions keep the same identity, so we grant the role now, before
-deploying. Setup made you an owner of the inventory app registration, and an
-owner can assign its roles. These commands read the agent identity's object and
-client IDs and the IDs that setup saved, then create the app role assignment:
+deploying. As the app's owner, you can assign `Inventory.Read` to yourself.
+Assigning the role to the agent identity is a service-principal assignment: it
+grants an application permission and needs a Cloud Application Administrator
+or Application Administrator unless you hold one of those roles. See Microsoft's
+[service-principal app-role assignment requirements](https://learn.microsoft.com/graph/api/serviceprincipal-post-approleassignedto).
+These commands read the agent identity's object and client IDs and the IDs that
+setup saved, then create the app role assignment:
 
 === "macOS / Linux (bash)"
 
@@ -421,7 +425,9 @@ client IDs and the IDs that setup saved, then create the app role assignment:
 
 **Check:** The command finishes without an error. If it reports that the
 permission already exists, the role was assigned earlier and you can continue.
-If it reports `Authorization_RequestDenied`, you aren't an owner of the app.
+If it reports `Authorization_RequestDenied`, your account can't grant
+application permissions. Send the printed command to a Cloud Application
+Administrator or Application Administrator.
 Print the command with your IDs filled in. It contains only IDs, no secrets:
 
 === "macOS / Linux (bash)"
@@ -436,9 +442,9 @@ Print the command with your IDs filled in. It contains only IDs, no secrets:
     "az rest --method post --url https://graph.microsoft.com/v1.0/servicePrincipals/$inventorySp/appRoleAssignedTo --body '{`"principalId`": `"$agentId`", `"resourceId`": `"$inventorySp`", `"appRoleId`": `"$readRole`"}'"
     ```
 
-Send it to the person who ran setup, or a Cloud Application Administrator, to
-run in [Azure Cloud Shell](https://shell.azure.com) (Bash). Continue after
-they confirm.
+Send it to a Cloud Application Administrator or Application Administrator to
+run in [Azure Cloud Shell](https://shell.azure.com) (Bash). Continue after they
+confirm.
 
 Next, add the agent's **client ID** to the Container App's client list. The
 helper retains the existing clients and checks the Entra configuration; the

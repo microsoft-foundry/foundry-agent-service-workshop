@@ -39,7 +39,7 @@ Check azd exit codes before using captured settings; errors can appear on stdout
 9. Have the learner compare the stock answer with the direct lookup, confirm the trace, and ask the teach-back questions.
 
 ## Human steps
-- Step 5, only if the assignment is denied: the app owner or a Cloud Application Administrator assigns `Inventory.Read` to the agent identity.
+- Step 5, only if the assignment is denied: a Cloud Application Administrator or Application Administrator assigns `Inventory.Read` to the agent identity. This is a service-principal application-permission assignment; an app owner alone can't grant it.
 - Step 5, only if client-list access is denied: a Container App operator runs the helper using the same setup environment and the agent's client ID.
 - Step 6: learner opens the Foundry portal and inspects inventory and policy tool spans.
 

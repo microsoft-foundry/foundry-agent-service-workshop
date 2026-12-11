@@ -651,57 +651,144 @@ def has_app_role(resource_id: str, principal_id: str, role_id: str) -> bool | No
     return None
 
 
-def assign_app_role(resource_id: str, principal_id: str, role_id: str) -> bool:
+def has_service_principal_owner(resource_id: str, principal_id: str) -> bool | None:
+    base = f"{GRAPH}/servicePrincipals/{resource_id}/owners"
+    url = base
+    seen = set()
+    while url not in seen:
+        seen.add(url)
+        owners = az_rest("GET", url)
+        if not isinstance(owners, dict) or not isinstance(owners.get("value"), list):
+            return None
+        if any(
+            isinstance(item, dict)
+            and isinstance(item.get("id"), str)
+            and item["id"].casefold() == principal_id.casefold()
+            for item in owners["value"]
+        ):
+            return True
+        next_page = owners.get("@odata.nextLink")
+        if not next_page:
+            return False
+        if not isinstance(next_page, str) or not next_page.startswith(f"{base}?"):
+            return None
+        url = next_page
+    return None
+
+
+def assign_app_role(resource_id: str, principal_id: str, role_id: str) -> str:
     body = {"principalId": principal_id, "resourceId": resource_id, "appRoleId": role_id}
+    denied = False
+
+    def capture_error(detail: str) -> None:
+        nonlocal denied
+        denied = "Authorization_RequestDenied" in detail
+
     # A new app can take a minute to replicate across Entra.
     for _ in range(6):
         assigned = has_app_role(resource_id, principal_id, role_id)
         if assigned:
-            return True
+            return "assigned"
         if assigned is False:
             created = az_rest(
                 "POST",
                 f"{GRAPH}/servicePrincipals/{resource_id}/appRoleAssignedTo",
                 body=body,
                 allow_empty=True,
+                on_error=capture_error,
             )
             if created is not None:
-                return True
+                return "assigned"
+            if denied:
+                verified = has_app_role(resource_id, principal_id, role_id)
+                if verified is True:
+                    return "assigned"
+                return "denied" if verified is False else "unknown"
         time.sleep(10)
-    return False
+    return "unknown"
 
 
 def grant_inventory_mcp_access() -> bool:
     """Give you and the project identity, which the Toolbox uses, Inventory.Read."""
     resource_id = setting("INVENTORY_MCP_SP_ID")
     role_id = setting("INVENTORY_MCP_READ_ROLE_ID")
-    principals = {
-        "you": current_principal_id(),
-        "the project identity": setting("AZURE_AI_PROJECT_IDENTITY_PRINCIPAL_ID"),
-    }
-    if not resource_id or not role_id or not all(principals.values()):
+    user_id = current_principal_id()
+    project_id = setting("AZURE_AI_PROJECT_IDENTITY_PRINCIPAL_ID")
+    if not resource_id or not role_id or not user_id or not project_id:
         print("Inventory MCP access: not ready; setup settings are missing.")
         return False
+    principals = (
+        ("you", user_id, "user"),
+        ("the project identity", project_id, "service principal"),
+    )
     grant = (setting("WORKSHOP_GRANT_ROLES", "true") or "true").lower() != "false"
     ready = True
-    for label, principal_id in principals.items():
-        if grant and assign_app_role(resource_id, principal_id, role_id):
+    for label, principal_id, principal_type in principals:
+        assignment = has_app_role(resource_id, principal_id, role_id)
+        if assignment is True:
             print(f"Inventory MCP access: ready (Inventory.Read assigned to {label})")
             continue
-        if not grant and has_app_role(resource_id, principal_id, role_id):
-            print(f"Inventory MCP access: ready (Inventory.Read assigned to {label})")
-            continue
+        if grant and assignment is False:
+            assignment = assign_app_role(resource_id, principal_id, role_id)
+            if assignment == "assigned":
+                print(f"Inventory MCP access: ready (Inventory.Read assigned to {label})")
+                continue
+
         ready = False
         body = json.dumps(
             {"principalId": principal_id, "resourceId": resource_id, "appRoleId": role_id}
         )
-        print(
-            f"Inventory MCP access for {label}: not ready. Ask the app's owner or a "
-            "Cloud Application Administrator to run this command in Azure Cloud Shell "
-            "(Bash), then rerun azd up:\n"
+        command = (
             f"  az rest --method post --url {GRAPH}/servicePrincipals/{resource_id}"
             f"/appRoleAssignedTo --body '{body}'"
         )
+        if principal_type == "user":
+            owner = has_service_principal_owner(resource_id, principal_id)
+            if owner is True and grant:
+                print(
+                    f"Inventory MCP access for {label}: not ready; your app ownership "
+                    "was confirmed, but the assignment may not have replicated yet. "
+                    "Wait, then rerun azd up."
+                )
+            elif owner is True:
+                print(
+                    f"Inventory MCP access for {label}: not ready; automatic role "
+                    "grants are disabled. As the app's owner, you can run this command "
+                    "to assign Inventory.Read to yourself, then rerun azd up:\n"
+                    f"{command}"
+                )
+            elif owner is False:
+                print(
+                    f"Inventory MCP access for {label}: not ready; you aren't an owner "
+                    "of the app. Ask a current app owner or a Cloud Application "
+                    f"Administrator to run this command, then rerun azd up:\n{command}"
+                )
+            else:
+                print(
+                    f"Inventory MCP access for {label}: not ready; the assignment or "
+                    "app ownership couldn't be verified. Retry setup; if it persists, "
+                    "ask a Cloud Application Administrator to investigate."
+                )
+        elif not grant:
+            print(
+                f"Inventory MCP access for {label}: not ready; automatic role grants "
+                "are disabled. Assigning an app role to a service principal grants an "
+                "application permission. Ask a Cloud Application Administrator or "
+                f"Application Administrator to run this command, then rerun azd up:\n{command}"
+            )
+        elif assignment == "denied":
+            print(
+                f"Inventory MCP access for {label}: not ready; your account can't "
+                "grant application permissions. Ask a Cloud Application Administrator "
+                f"or Application Administrator to run this command, then rerun azd up:\n{command}"
+            )
+        else:
+            print(
+                f"Inventory MCP access for {label}: not ready; the cause couldn't be "
+                "verified. Retry setup; if it persists, ask a Cloud Application "
+                "Administrator or Application Administrator to run this command:\n"
+                f"{command}"
+            )
     return ready
 
 

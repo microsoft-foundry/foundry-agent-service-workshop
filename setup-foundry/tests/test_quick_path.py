@@ -2881,20 +2881,103 @@ class InventoryMcpAccessTests(unittest.TestCase):
         )
 
     def test_denied_assignment_hands_off_to_an_administrator(self):
-        def az_rest(method, url, **_):
-            return {"value": []} if method == "GET" else None
+        def az_rest(method, url, **kwargs):
+            if url.endswith("/owners"):
+                return {"value": []}
+            if method == "GET":
+                return {"value": []}
+            if kwargs["body"]["principalId"] == "project-principal":
+                kwargs["on_error"]("ERROR: (Authorization_RequestDenied) denied")
+                return None
+            return {}
 
         output, _ = self.grant(az_rest)
 
-        self.assertIn("Inventory MCP access for you: not ready", output)
+        self.assertIn("Inventory MCP access for the project identity: not ready", output)
         self.assertIn("Cloud Application Administrator", output)
+        self.assertIn("Application Administrator", output)
+        self.assertNotIn("app's owner", output)
+        self.assertNotIn("person who ran setup", output)
+        self.assertNotIn("Authorization_RequestDenied", output)
         self.assertIn(
             "az rest --method post --url https://graph.microsoft.com/v1.0/"
             "servicePrincipals/resource-sp/appRoleAssignedTo --body "
-            f"'{{\"principalId\": \"{PRINCIPAL_ID}\", \"resourceId\": \"resource-sp\", "
+            "'{\"principalId\": \"project-principal\", \"resourceId\": \"resource-sp\", "
             "\"appRoleId\": \"read-role\"}'",
             output,
         )
+
+    def test_owner_user_assignment_failure_reports_likely_replication_delay(self):
+        def az_rest(method, url, **kwargs):
+            if url.endswith("/owners"):
+                return {"value": [{"id": PRINCIPAL_ID}]}
+            if method == "GET":
+                return {"value": []}
+            if kwargs["body"]["principalId"] == PRINCIPAL_ID:
+                kwargs["on_error"]("ERROR: (Authorization_RequestDenied) denied")
+                return None
+            return {}
+
+        output, _ = self.grant(az_rest)
+
+        self.assertIn("your app ownership was confirmed", output)
+        self.assertIn("may not have replicated yet", output)
+        self.assertIn("Inventory.Read assigned to the project identity", output)
+        self.assertNotIn("Authorization_RequestDenied", output)
+        self.assertNotIn("Insufficient privileges", output)
+
+    def test_non_owner_user_assignment_failure_hands_off_to_owner_or_admin(self):
+        def az_rest(method, url, **kwargs):
+            if url.endswith("/owners"):
+                return {"value": []}
+            if method == "GET":
+                return {"value": []}
+            if kwargs["body"]["principalId"] == PRINCIPAL_ID:
+                kwargs["on_error"]("ERROR: (Authorization_RequestDenied) denied")
+                return None
+            return {}
+
+        output, _ = self.grant(az_rest)
+
+        self.assertIn("you aren't an owner of the app", output)
+        self.assertIn("a current app owner or a Cloud Application Administrator", output)
+        self.assertIn(f'"principalId": "{PRINCIPAL_ID}"', output)
+        self.assertNotIn("Authorization_RequestDenied", output)
+
+    def test_unknown_service_principal_failure_is_sanitized(self):
+        def az_rest(method, url, **kwargs):
+            if method == "GET":
+                return {"value": []}
+            if kwargs["body"]["principalId"] == "project-principal":
+                kwargs["on_error"]("ERROR: private raw Graph response")
+                return None
+            return {}
+
+        output, _ = self.grant(az_rest)
+
+        self.assertIn("the cause couldn't be verified", output)
+        self.assertIn("Cloud Application Administrator or Application Administrator", output)
+        self.assertNotIn("private raw Graph response", output)
+
+    def test_az_rest_error_callback_receives_failure_without_printing_it(self):
+        detail = "ERROR: (Authorization_RequestDenied) private Graph response"
+        received = []
+        output = io.StringIO()
+        with mock.patch.object(
+            shared.subprocess,
+            "run",
+            return_value=subprocess.CompletedProcess([], 1, "", detail),
+        ), contextlib.redirect_stderr(output):
+            result = shared.az_rest(
+                "POST",
+                "https://graph.microsoft.com/v1.0/servicePrincipals/resource-sp/appRoleAssignedTo",
+                body={"principalId": "principal", "resourceId": "resource", "appRoleId": "role"},
+                on_error=received.append,
+            )
+
+        self.assertIsNone(result)
+        self.assertEqual(received, [detail])
+        self.assertNotIn(detail, output.getvalue())
 
     def test_role_opt_out_only_checks_the_assignment(self):
         output, rest = self.grant(lambda method, url, **_: {"value": []}, grant_roles="false")
@@ -2908,7 +2991,10 @@ class InventoryMcpAccessTests(unittest.TestCase):
             {"value": [], "@odata.nextLink": f"{base}?%24skiptoken=next"},
             {"value": [{"principalId": PRINCIPAL_ID, "appRoleId": "read-role"}]},
         ]) as rest:
-            self.assertTrue(hooks.assign_app_role("resource-sp", PRINCIPAL_ID, "read-role"))
+            self.assertEqual(
+                hooks.assign_app_role("resource-sp", PRINCIPAL_ID, "read-role"),
+                "assigned",
+            )
         self.assertEqual([call.args[0] for call in rest.call_args_list], ["GET", "GET"])
 
     def test_untrusted_or_repeated_role_assignment_page_is_not_followed(self):

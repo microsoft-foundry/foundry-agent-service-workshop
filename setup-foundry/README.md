@@ -133,6 +133,11 @@ and project identity, adds the Azure CLI and project client IDs to the
 Container App's allowed list, then discovers and calls `list_locations` using
 the learner's sign-in. These are separate readiness checks: a healthy server or
 an assigned role alone doesn't prove an authenticated call works.
+The learner's app ownership permits the user assignment, but the project
+identity's service-principal assignment grants an application permission and
+requires a Cloud Application Administrator or Application Administrator unless
+the learner already holds one of those roles. Setup reports sanitized
+assignment failures and gives a principal-specific handoff.
 
 The client list is retained on setup reruns. Adding the project or an agent
 client requires write access to the MCP Container App's authentication
