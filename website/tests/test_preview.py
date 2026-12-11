@@ -667,7 +667,10 @@ class PreviewAcceptance(unittest.TestCase):
         ):
             expect(self.page.get_by_role("heading", name=heading, exact=True)).not_to_be_attached()
         card = self.page.locator("article .next-actions")
-        expect(card.get_by_role("listitem")).to_have_count(3)
+        expect(card.get_by_role("listitem")).to_have_count(4)
+        expect(
+            card.get_by_role("listitem").filter(has_text="Check app-registration requirements.")
+        ).to_be_visible()
         for link in card.get_by_role("link").all():
             target = link.get_attribute("href")
             expect(self.page.locator(target)).to_be_visible()

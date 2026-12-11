@@ -464,12 +464,16 @@ that list requires write access to the Container App's authentication settings.
 If you don't have it, ask the person who ran setup or another Container App
 operator to help. The list doesn't replace the `Inventory.Read` role.
 
-Some tenants, including Microsoft's, also require a service management
-reference, such as a Service Tree ID, on every new app registration. Setup
-can't check for that in advance. Without it, provisioning fails with
-`ServiceTreeValueMissing` when it creates the app. Ask your tenant administrator
-which ID to use. Then run this in Bash or PowerShell with that ID and your own
-environment name, and run `azd -C setup-foundry up` again:
+Some tenants require a service management reference on every new app
+registration. Setup
+shows a notice before approval when this setting is empty and setup will create
+an app registration. Ask your tenant administrator whether metadata is required
+and which value to use; setup won't guess or block. Registration runs before
+billable Azure resources are created. Without a required value, provisioning
+can fail with `ServiceTreeValueMissing` or
+`ServiceTreeNullValueProvided`. Set the value with this command in Bash or
+PowerShell, using the value from your administrator and your own environment
+name, then run `azd -C setup-foundry up` again in the same environment:
 
 ```text
 azd -C setup-foundry env set WORKSHOP_SERVICE_MANAGEMENT_REFERENCE "your-service-id" -e "choose-a-unique-environment-name"
@@ -541,7 +545,7 @@ section if something goes wrong.
 | Existing inventory MCP authentication could not be verified | Ask the setup operator to check the selected tenant and Azure cloud, directory access, and inventory app registration. If setup could not read the existing configuration, ask the Container App operator to check access. Neither message means the configuration is wrong. |
 | Existing inventory MCP authentication does not match the setup's Entra security settings | Ask the Container App operator to restore the expected security settings before retrying. Setup preserves the existing configuration rather than overwriting it. |
 | Provisioning fails partway through | A failure doesn't roll back. Resources created before it remain and may cost money. Fix the error, then run `azd -C setup-foundry up` again in the **same** environment so it reuses the same names. If you're unsure what's left, ask an administrator before deleting anything. |
-| Provisioning fails with `ServiceTreeValueMissing` | Your tenant requires a service management reference on new app registrations. Set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` as described in [Role grants and administrator help](#role-grants-and-administrator-help), then run `azd -C setup-foundry up` again in the same environment. |
+| Provisioning fails with `ServiceTreeValueMissing` or `ServiceTreeNullValueProvided` | Your tenant requires metadata on new app registrations. Resources created before the failure may still cost money. Set `WORKSHOP_SERVICE_MANAGEMENT_REFERENCE` as described in [Role grants and administrator help](#role-grants-and-administrator-help), then retry `azd -C setup-foundry up` in the same environment; don't create a new environment. |
 | Provisioning fails with `RedirectUriSchemeNotAllowed` (`Spa.ReplyUrl`) | Your tenant blocks `http://` SPA redirect URIs on app registrations. To use Lab 06 over HTTPS, run `azd -C setup-foundry env set WORKSHOP_WEBCHAT_ORIGIN https://localhost:5173` and rerun `azd -C setup-foundry up` in the same environment (then follow the HTTPS steps in Lab 06). If you want to skip the web chat app registration for now and continue setup, run `azd -C setup-foundry env set WORKSHOP_DEPLOY_WEBCHAT_AUTH false` and rerun `azd -C setup-foundry up` in the same environment. |
 | The `postprovision` hook fails or a check says **not ready** | Resources may already exist and cost money. Find the failed check and its error details in the output. For missing access, have an administrator apply the roles printed (see [Role grants and administrator help](#role-grants-and-administrator-help)). Resolve the error, then run `azd -C setup-foundry up` again in the same environment. |
 | Container Registry Tasks refuses the remote build | Ask an administrator or Azure support to check Tasks availability, then retry. Setup won't fall back to a local container build. |

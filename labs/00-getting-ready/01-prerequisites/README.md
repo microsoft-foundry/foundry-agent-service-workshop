@@ -16,10 +16,13 @@ resources yet; the first-agent instructions will walk you through that.
    and ask your administrator about anything missing.
 3. **Check your local tools.** Choose your editor and shell, then check the
    [tools you'll use](#check-your-local-tools).
+4. **Check app-registration requirements.** Ask your tenant administrator
+   whether new app registrations need a service management reference or other
+   required metadata, and get the value before setting up Foundry.
 
 </div>
 
-Work through all three checks, then use **Check your setup** to confirm your
+Work through all four checks, then use **Check your setup** to confirm your
 tools are ready.
 
 ## Check your Azure access
@@ -79,7 +82,7 @@ the local web chat, and makes you their owner. Most tenants let every user
 register apps. If yours doesn't, ask an administrator for the
 [Application Developer](https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference#application-developer)
 role, the narrowest Entra role that can register apps, or ask them to run setup
-for you. Some tenants, including Microsoft's, also require a service management
+for you. Some tenants also require a service management
 reference on new apps.
 [Setting up Foundry](../03-setting-up-foundry/#role-grants-and-administrator-help)
 shows how to add one. Setting `WORKSHOP_DEPLOY_INVENTORY_APPS` to `false` skips

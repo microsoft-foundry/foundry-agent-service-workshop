@@ -40,6 +40,29 @@ param webChatSuffix string
 param inventorySuffix string
 param serviceManagementReference string = ''
 var moduleSuffix = take(deploymentId, 32)
+var resolvedInventorySuffix = inventorySuffix == '__auto__'
+  ? uniqueString(subscriptionResourceId('Microsoft.Resources/resourceGroups', resourceGroupName))
+  : inventorySuffix
+
+module inventoryEntra 'inventory-entra.bicep' = if (groupOwner == ownerToken && setupMode != 'advanced' && deployInventoryApps == 'true') {
+  name: 'inventory-entra-${moduleSuffix}'
+  scope: resourceGroup(resourceGroupName)
+  params: {
+    suffix: resolvedInventorySuffix
+    serviceManagementReference: serviceManagementReference
+  }
+}
+
+module webChatAuth 'webchat-entra.bicep' = if (groupOwner == ownerToken && setupMode != 'advanced' && deployWebChatAuth == 'true') {
+  name: 'webchat-entra-${moduleSuffix}'
+  scope: resourceGroup(resourceGroupName)
+  params: {
+    suffix: webChatSuffix
+    principalId: principalId
+    webChatOrigin: webChatOrigin
+    serviceManagementReference: serviceManagementReference
+  }
+}
 
 module foundation 'foundation.bicep' = if (groupOwner == ownerToken) {
   name: 'foundation-${moduleSuffix}'
@@ -72,6 +95,10 @@ module foundation 'foundation.bicep' = if (groupOwner == ownerToken) {
     principalId: principalId
     grantRoles: grantRoles
   }
+  dependsOn: [
+    inventoryEntra
+    webChatAuth
+  ]
 }
 
 module inventory 'inventory.bicep' = if (groupOwner == ownerToken && setupMode != 'advanced' && deployInventoryApps == 'true') {
@@ -84,22 +111,15 @@ module inventory 'inventory.bicep' = if (groupOwner == ownerToken && setupMode !
     deploymentId: deploymentId
     grantRoles: grantRoles
     suffixOverride: inventorySuffix
-    serviceManagementReference: serviceManagementReference
+    entraClientId: inventoryEntra.?outputs.clientId ?? ''
+    azureCliClientId: inventoryEntra.?outputs.azureCliClientId ?? ''
+    entraIdentifierUri: inventoryEntra.?outputs.identifierUri ?? ''
+    entraServicePrincipalId: inventoryEntra.?outputs.servicePrincipalId ?? ''
+    entraReadRoleId: inventoryEntra.?outputs.readRoleId ?? ''
   }
   dependsOn: [
     foundation
   ]
-}
-
-module webChatAuth 'webchat-entra.bicep' = if (groupOwner == ownerToken && setupMode != 'advanced' && deployWebChatAuth == 'true') {
-  name: 'webchat-entra-${moduleSuffix}'
-  scope: resourceGroup(resourceGroupName)
-  params: {
-    suffix: webChatSuffix
-    principalId: principalId
-    webChatOrigin: webChatOrigin
-    serviceManagementReference: serviceManagementReference
-  }
 }
 
 module toolboxConnections 'toolbox-connections.bicep' = if (groupOwner == ownerToken && setupMode != 'advanced' && deployInventoryApps == 'true') {

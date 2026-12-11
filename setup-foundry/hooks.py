@@ -455,6 +455,28 @@ def prompt_for_approval() -> bool:
     return False
 
 
+def show_app_registration_metadata_notice(
+    deploy_inventory: str,
+    deploy_webchat_auth: str,
+    service_reference: str,
+) -> None:
+    if (
+        not sys.stdin.isatty()
+        or os.environ.get("WORKSHOP_APPROVE_PROVISION") is not None
+        or service_reference not in {"", "__none__"}
+        or (deploy_inventory != "true" and deploy_webchat_auth != "true")
+    ):
+        return
+    print(
+        "Notice: Some organizations require a service management reference or "
+        "other metadata on new app registrations. Ask your tenant administrator "
+        "for the value and set WORKSHOP_SERVICE_MANAGEMENT_REFERENCE before "
+        "approving. Setup will not guess or block. App registrations run before "
+        "billable resources; later provisioning failures may leave billable "
+        "resources behind."
+    )
+
+
 def read_line(prompt: str) -> str | None:
     try:
         return input(prompt).strip()
@@ -1610,6 +1632,9 @@ def preprovision() -> int:
             )
             return 1
 
+    show_app_registration_metadata_notice(
+        deploy_inventory, deploy_webchat_auth, service_reference
+    )
     print("Proposed resources:")
     name = subscription_name(subscription)
     label = f"{name} ({subscription})" if name else subscription
