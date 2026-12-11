@@ -85,8 +85,13 @@ var registeredAppId = empty(serviceManagementReference)
   ? (appWithoutReference.?appId ?? '')
   : (appWithReference.?appId ?? '')
 
-resource servicePrincipal 'Microsoft.Graph/servicePrincipals@v1.0' = {
-  appId: registeredAppId
+resource servicePrincipalWithoutReference 'Microsoft.Graph/servicePrincipals@v1.0' = if (empty(serviceManagementReference)) {
+  appId: appWithoutReference!.appId
+  owners: owners
+}
+
+resource servicePrincipalWithReference 'Microsoft.Graph/servicePrincipals@v1.0' = if (!empty(serviceManagementReference)) {
+  appId: appWithReference!.appId
   owners: owners
 }
 
