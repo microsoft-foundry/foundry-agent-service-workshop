@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 from argparse import Namespace
+from datetime import datetime, timezone
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -27,6 +28,7 @@ from setup_foundry.shared import (
     HOSTED_AGENT_REGIONS,
     PICKER_SKUS,
     available_quota,
+    azure_cli_token_claims,
     az_json,
     az_rest,
     chat_model_options,
@@ -1221,19 +1223,34 @@ def inspect_mcp_tools(url: str, token: str, required: set[str], call_tool: str) 
     return names
 
 
-def verify_inventory_mcp_call(environment: str | None = None) -> bool:
+def verify_inventory_mcp_call(environment: str | None = None) -> bool | None:
+    """Return None when Azure CLI's cached token predates the Inventory.Read grant."""
     environment = environment or os.environ.get("AZURE_ENV_NAME", "")
     audience = get_setting("INVENTORY_MCP_AUDIENCE", environment)
     endpoint = get_setting("INVENTORY_MCP_URL", environment)
     if not audience or not endpoint:
         print("Inventory MCP authenticated call: not ready; setup settings are missing.")
         return False
-    attempts = 13
-    for attempt in range(attempts):
-        token = az_json("account", "get-access-token", "--resource", audience)
-        if not isinstance(token, dict) or not token.get("accessToken"):
-            print("Inventory MCP authenticated call: not ready; run az login and retry.")
-            return False
+    token = az_json("account", "get-access-token", "--resource", audience)
+    if not isinstance(token, dict) or not token.get("accessToken"):
+        print("Inventory MCP authenticated call: not ready; run az login and retry.")
+        return False
+    claims = azure_cli_token_claims(token)
+    if isinstance(claims, dict) and "Inventory.Read" not in (claims.get("roles") or []):
+        # Azure CLI reuses a cached access token until it expires, so retrying can't help.
+        expires = token.get("expires_on")
+        when = (
+            datetime.fromtimestamp(int(expires), timezone.utc).strftime("%H:%M UTC")
+            if str(expires).isdigit() else "it expires"
+        )
+        print(
+            "Inventory MCP authenticated call: deferred. Azure CLI cached your "
+            "inventory token before Inventory.Read was assigned and reuses it until "
+            f"{when}. After that, run: python setup-foundry/hooks.py "
+            f"verify-inventory-mcp {environment}"
+        )
+        return None
+    for attempt in range(6):
         try:
             inspect_mcp_tools(
                 f"{endpoint.rstrip('/')}/mcp", token["accessToken"],
@@ -1242,19 +1259,14 @@ def verify_inventory_mcp_call(environment: str | None = None) -> bool:
             )
             break
         except McpProbeError as error:
-            if error.status == 403 and attempt < attempts - 1:
+            if error.status == 403 and attempt < 5:
                 if attempt == 0:
-                    print(
-                        f"Inventory MCP access not ready yet ({error}); "
-                        "retrying after deployment.",
-                        flush=True,
-                    )
-                time.sleep(10)
+                    print("Inventory MCP client authorization may be propagating; retrying.")
+                time.sleep(5)
                 continue
             print(
                 f"Inventory MCP authenticated call: not ready ({error}). "
-                "Check the role and client authorization; after a new role grant, "
-                "sign in again or wait for it to propagate."
+                "Check the role and client authorization."
             )
             return False
     print("Inventory MCP authenticated call: ready (discovery and list_locations)")
@@ -2356,6 +2368,8 @@ def deployinventory() -> int:
         grant_roles = setting("WORKSHOP_GRANT_ROLES", "true") or "true"
         return 0 if grant_roles.lower() == "false" else 1
 
+    # Grant before the build so the role propagates before the first token is cached.
+    roles_ready = grant_inventory_mcp_access()
     print("Building both inventory services remotely and deploying them.")
     failed_service = None
     result = None
@@ -2425,7 +2439,6 @@ def deployinventory() -> int:
             print(f"Inventory {name} readiness: ready")
         else:
             print(f"Inventory {name} readiness: not ready; rerun azd up after checking the app.")
-    roles_ready = grant_inventory_mcp_access()
     auth_ready = allow_inventory_project_client() if roles_ready else False
     if not roles_ready:
         print("Inventory MCP client authorization: not checked; app roles are not ready.")
@@ -2434,13 +2447,15 @@ def deployinventory() -> int:
     else:
         call_ready = False
         print("Inventory MCP authenticated call: not checked; its prerequisites are not ready.")
+    toolbox_ready = False
     if all(ready.values()) and auth_ready:
-        ensure_shopping_toolbox()
+        toolbox_ready = ensure_shopping_toolbox()
     if not all(ready.values()):
         return 1
     if not roles_ready:
         return 0 if (setting("WORKSHOP_GRANT_ROLES", "true") or "true").lower() == "false" else 1
-    return 0 if auth_ready and call_ready else 1
+    # A stale cached learner token (None) is not a deployment failure when the Toolbox works.
+    return 0 if auth_ready and (call_ready or (call_ready is None and toolbox_ready)) else 1
 
 
 def main(argv: list[str] | None = None) -> int:

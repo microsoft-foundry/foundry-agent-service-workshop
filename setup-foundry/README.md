@@ -126,25 +126,31 @@ It does not create or run evaluations or verify later workshop services.
 Hosted-agent traces need a separate **Monitoring Metrics Publisher** grant for
 the agent identity after deployment.
 
-After both deployments, the hook reports `INVENTORY_API_URL` and
-`INVENTORY_MCP_URL` as set or missing and checks the API's `/openapi.json` and
-MCP server's `/health` separately. It assigns `Inventory.Read` to the learner
-and project identity, adds the Azure CLI and project client IDs to the
-Container App's allowed list, then discovers and calls `list_locations` using
-the learner's sign-in. These are separate readiness checks: a healthy server or
-an assigned role alone doesn't prove an authenticated call works.
-After a `403`, the hook allows two minutes of retry delays and asks Azure CLI
-for a token on each attempt. If the check still fails, you can rerun just the
-learner's authenticated probe from the repository root, without rebuilding
-or changing resources (replace `your-workshop-env` with your setup environment):
+Before building, the hook assigns `Inventory.Read` to the learner and project
+identity, so the assignment can propagate during the build. After both
+deployments, it reports `INVENTORY_API_URL` and `INVENTORY_MCP_URL` as set or
+missing and checks the API's `/openapi.json` and MCP server's `/health`
+separately. It then adds the Azure CLI and project client IDs to the Container
+App's allowed list, and discovers and calls `list_locations` using the learner's
+sign-in. These are separate readiness checks: a healthy server or an assigned
+role alone doesn't prove an authenticated call works.
+
+Azure CLI caches each access token until it expires, often 60 to 90 minutes. If
+your cached inventory token was issued before `Inventory.Read` was assigned, it
+doesn't carry the role and the server would return `403` until it expires. The
+hook detects this without printing the token, reports the learner check as
+deferred with the expiry time, and still completes when the Toolbox call works,
+because that call proves the server and its authentication. After the expiry
+time, rerun just the learner's probe from the repository root, without
+rebuilding or changing resources (replace `your-workshop-env` with your setup
+environment):
 
 ```text
 python setup-foundry/hooks.py verify-inventory-mcp your-workshop-env
 ```
 
-If the MCP server reports that it didn't receive `Inventory.Read`, verify your
-assignment and sign in again with `az login` before repeating the probe. A
-successful Toolbox call checks the project identity, not your sign-in.
+If your token carries the role and the call still returns `403`, check the
+Container App's client authorization.
 
 The learner's app ownership permits the user assignment, but the project
 identity's service-principal assignment grants an application permission and

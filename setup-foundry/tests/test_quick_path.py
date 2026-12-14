@@ -237,24 +237,28 @@ class QuickPathHookTests(unittest.TestCase):
             result.status = 200
             return result
 
-        output = io.StringIO()
-        with mock.patch.dict(
-            os.environ,
-            {"AZURE_ENV_NAME": "workshop-test", "AZURE_SUBSCRIPTION_ID": SUBSCRIPTION},
-        ), mock.patch("subprocess.run", side_effect=run_command), mock.patch(
-            "hooks.urlopen", side_effect=response
-        ), mock.patch.object(
-            hooks, "grant_inventory_mcp_access", return_value=True
-        ), mock.patch.object(
-            hooks, "allow_inventory_project_client", return_value=True
-        ), mock.patch.object(
-            hooks, "verify_inventory_mcp_call", return_value=True
-        ), mock.patch.object(
-            hooks, "ensure_shopping_toolbox", return_value=True
-        ), contextlib.redirect_stdout(output):
-            status = hooks.main(["deployinventory"])
+        # A stale cached learner token (None) passes only when the Toolbox call works.
+        for call_ready, toolbox_ready, expected in (
+            (True, True, 0), (None, True, 0), (None, False, 1), (False, True, 1),
+        ):
+            commands.clear()
+            output = io.StringIO()
+            with self.subTest(call_ready=call_ready, toolbox_ready=toolbox_ready), mock.patch.dict(
+                os.environ,
+                {"AZURE_ENV_NAME": "workshop-test", "AZURE_SUBSCRIPTION_ID": SUBSCRIPTION},
+            ), mock.patch("subprocess.run", side_effect=run_command), mock.patch(
+                "hooks.urlopen", side_effect=response
+            ), mock.patch.object(
+                hooks, "grant_inventory_mcp_access", return_value=True
+            ), mock.patch.object(
+                hooks, "allow_inventory_project_client", return_value=True
+            ), mock.patch.object(
+                hooks, "verify_inventory_mcp_call", return_value=call_ready
+            ), mock.patch.object(
+                hooks, "ensure_shopping_toolbox", return_value=toolbox_ready
+            ), contextlib.redirect_stdout(output):
+                self.assertEqual(hooks.main(["deployinventory"]), expected)
 
-        self.assertEqual(status, 0)
         self.assertEqual(
             [command[2] for command in commands if command[1:2] == ["deploy"]],
             ["inventoryapi", "inventorymcp"],
@@ -3287,22 +3291,24 @@ class InventoryMcpReadinessTests(unittest.TestCase):
             "INVENTORY_MCP_AUDIENCE": "api://audience",
             "INVENTORY_MCP_URL": "https://example.invalid",
         }
+        token = fake_token({"roles": ["Inventory.Read"], "oid": "private-object-id"})
         output = io.StringIO()
         with mock.patch.object(
             hooks, "get_setting", side_effect=lambda name, _: settings.get(name)
         ), mock.patch.object(
-            hooks, "az_json", return_value={"accessToken": "test-token"}
+            hooks, "az_json", return_value=token
         ), mock.patch.object(
             hooks, "urlopen",
             side_effect=[
                 HTTPError("https://example.invalid", 403, "", {}, None)
-                for _ in range(13)
+                for _ in range(6)
             ],
         ) as probe, mock.patch.object(hooks.time, "sleep"), contextlib.redirect_stdout(output):
             self.assertEqual(hooks.main(["verify-inventory-mcp", "workshop"]), 1)
-        self.assertEqual(probe.call_count, 13)
+        self.assertEqual(probe.call_count, 6)
         self.assertIn("initialize: HTTP 403", output.getvalue())
-        self.assertNotIn("test-token", output.getvalue())
+        self.assertNotIn(token["accessToken"], output.getvalue())
+        self.assertNotIn("private-object-id", output.getvalue())
 
         responses = [
             self.mcp_response({}), self.mcp_response(),
@@ -3316,47 +3322,30 @@ class InventoryMcpReadinessTests(unittest.TestCase):
         self.assertIsInstance(result, str)
         self.assertIn("tools/call: the inventory MCP tool call failed", result)
 
-    def test_inventory_probe_recovers_after_the_old_retry_window(self):
+    def test_cached_token_without_role_defers_instead_of_retrying(self):
         settings = {
             "INVENTORY_MCP_AUDIENCE": "api://audience",
             "INVENTORY_MCP_URL": "https://example.invalid",
         }
-        rejected = [
-            HTTPError(
-                "https://example.invalid/mcp", 403, "", {},
-                io.BytesIO(b'{"error":"forbidden","required_role":"Inventory.Read"}'),
-            )
-            for _ in range(6)
-        ]
-        tools = [
-            {"name": name}
-            for name in ("search_products", "get_product", "get_stock", "list_locations")
-        ]
-        responses = rejected + [
-            self.mcp_response({}), self.mcp_response(), self.mcp_response({"tools": tools}),
-            self.mcp_response({"content": [{"type": "text", "text": "locations"}]}),
-        ]
+        stale_token = fake_token({"oid": "private-object-id"})
+        stale_token["expires_on"] = 1797290462
         output = io.StringIO()
         with mock.patch.object(
             hooks, "get_setting", side_effect=lambda name, _: settings.get(name)
-        ) as setting, mock.patch.object(
-            hooks, "az_json",
-            side_effect=[{"accessToken": "stale-token"}] * 6 + [{"accessToken": "new-token"}],
-        ), mock.patch.object(
-            hooks, "urlopen", side_effect=responses
-        ) as request, mock.patch.object(hooks.time, "sleep"), contextlib.redirect_stdout(output):
-            self.assertEqual(hooks.main(["verify-inventory-mcp", "workshop"]), 0)
-        self.assertEqual(setting.call_args_list, [
-            mock.call("INVENTORY_MCP_AUDIENCE", "workshop"),
-            mock.call("INVENTORY_MCP_URL", "workshop"),
-        ])
-        self.assertEqual(
-            request.call_args.args[0].get_header("Authorization"), "Bearer new-token"
-        )
-        self.assertIn("Inventory MCP did not receive the Inventory.Read role", output.getvalue())
-        self.assertIn("Inventory MCP authenticated call: ready", output.getvalue())
-        self.assertNotIn("stale-token", output.getvalue())
-        self.assertNotIn("new-token", output.getvalue())
+        ), mock.patch.object(hooks, "az_json", return_value=stale_token), mock.patch.object(
+            hooks, "urlopen"
+        ) as request, mock.patch.object(hooks.time, "sleep") as sleep, contextlib.redirect_stdout(
+            output
+        ):
+            self.assertIsNone(hooks.verify_inventory_mcp_call("workshop"))
+            self.assertEqual(hooks.main(["verify-inventory-mcp", "workshop"]), 1)
+        request.assert_not_called()
+        sleep.assert_not_called()
+        self.assertIn("deferred", output.getvalue())
+        self.assertIn("23:21 UTC", output.getvalue())
+        self.assertIn("verify-inventory-mcp workshop", output.getvalue())
+        self.assertNotIn(stale_token["accessToken"], output.getvalue())
+        self.assertNotIn("private-object-id", output.getvalue())
 
     def test_toolbox_json_rpc_error_reports_step_and_code_without_response_details(self):
         private_output = "test-sensitive-mcp-response"
