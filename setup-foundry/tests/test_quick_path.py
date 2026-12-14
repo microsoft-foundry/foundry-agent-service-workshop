@@ -431,7 +431,7 @@ class QuickPathHookTests(unittest.TestCase):
         }
         private_output = "test-sensitive-deployment-output"
 
-        for failing in ("API", "MCP"):
+        for failing, code in (("API", ""), ("MCP", "AuthorizationFailed")):
             with self.subTest(failing=failing):
                 def run_command(command, **_):
                     if command[1:3] == ["env", "get-value"]:
@@ -452,7 +452,8 @@ class QuickPathHookTests(unittest.TestCase):
                         )
                     failed = command[2] in ("--all", f"inventory{failing.lower()}")
                     return subprocess.CompletedProcess(
-                        command, int(failed), stdout=private_output, stderr=private_output
+                        command, int(failed), stdout=private_output,
+                        stderr=f"{code} {private_output}",
                     )
 
                 output = io.StringIO()
@@ -468,7 +469,12 @@ class QuickPathHookTests(unittest.TestCase):
                 self.assertIn(f"Inventory {failing} deployment: failed", output.getvalue())
                 self.assertIn("Inventory API readiness: not checked", output.getvalue())
                 self.assertIn("Inventory MCP readiness: not checked", output.getvalue())
-                self.assertIn("remote build or deployment failed", output.getvalue())
+                self.assertIn("azd exited with code 1", output.getvalue())
+                if code:
+                    self.assertIn(f"({code})", output.getvalue())
+                    self.assertIn("Check the deployer's Azure permissions", output.getvalue())
+                else:
+                    self.assertIn("remote build or deployment failed", output.getvalue())
                 self.assertNotIn(private_output, output.getvalue())
                 request.assert_not_called()
 
@@ -3287,12 +3293,12 @@ class InventoryMcpReadinessTests(unittest.TestCase):
         ), mock.patch.object(
             hooks, "az_json", return_value={"accessToken": "test-token"}
         ), mock.patch.object(
-            hooks, "inspect_mcp_tools",
+            hooks, "urlopen",
             side_effect=HTTPError("https://example.invalid", 403, "", {}, None),
         ) as probe, mock.patch.object(hooks.time, "sleep"), contextlib.redirect_stdout(output):
             self.assertFalse(hooks.verify_inventory_mcp_call())
         self.assertEqual(probe.call_count, 6)
-        self.assertIn("HTTP 403", output.getvalue())
+        self.assertIn("initialize: HTTP 403", output.getvalue())
         self.assertNotIn("test-token", output.getvalue())
 
         responses = [
@@ -3305,7 +3311,30 @@ class InventoryMcpReadinessTests(unittest.TestCase):
         ), mock.patch.object(hooks, "urlopen", side_effect=responses):
             result = hooks.list_toolbox_tools("https://example.invalid", "1")
         self.assertIsInstance(result, str)
-        self.assertIn("tool call failed", result)
+        self.assertIn("tools/call: the inventory MCP tool call failed", result)
+
+    def test_toolbox_json_rpc_error_reports_step_and_code_without_response_details(self):
+        private_output = "test-sensitive-mcp-response"
+        for code, expected in (
+            (-32603, "JSON-RPC error (code -32603)"),
+            (private_output, "JSON-RPC error"),
+        ):
+            with self.subTest(expected=expected):
+                error = self.mcp_response()
+                error.write(
+                    b"data: " + json.dumps(
+                        {"error": {"code": code, "message": private_output,
+                                   "data": {"credential": private_output}}}
+                    ).encode() + b"\n\n"
+                )
+                error.seek(0)
+                responses = [self.mcp_response({}), self.mcp_response(), error]
+                with mock.patch.object(
+                    hooks, "az_json", return_value={"accessToken": "test-token"}
+                ), mock.patch.object(hooks, "urlopen", side_effect=responses):
+                    result = hooks.list_toolbox_tools("https://example.invalid", "2")
+                self.assertEqual(result, f"tools/list: MCP server returned a {expected}")
+                self.assertNotIn(private_output, result)
 
 
 class ShoppingToolboxTests(unittest.TestCase):
@@ -3351,9 +3380,12 @@ class ShoppingToolboxTests(unittest.TestCase):
         return ready, calls, output.getvalue(), saved
 
     def test_failed_inventory_call_reports_toolbox_not_ready(self):
-        ready, _, output, _ = self.publish(tools="HTTP 403")
+        ready, _, output, _ = self.publish(tools="tools/call: HTTP 403")
         self.assertFalse(ready)
-        self.assertIn("Shopping Toolbox inventory call: not ready; HTTP 403", output)
+        self.assertIn(
+            "Shopping Toolbox inventory call: not ready; version 2: tools/call: HTTP 403",
+            output,
+        )
         self.assertNotIn("Shopping Toolbox inventory call: ready", output)
 
     def test_first_run_publishes_three_governed_targets_without_printing_the_key(self):
