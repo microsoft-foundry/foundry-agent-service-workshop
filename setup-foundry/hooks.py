@@ -1155,8 +1155,16 @@ def mcp_call(
             session = response.headers.get("Mcp-Session-Id") or session
             text = response.read().decode("utf-8")
     except HTTPError as error:
-        error.close()
-        raise McpProbeError(method, f"HTTP {error.code}", status=error.code) from None
+        detail = f"HTTP {error.code}"
+        with error:
+            if error.code == 403 and error.fp is not None:
+                try:
+                    body = json.loads(error.read(1024))
+                except (ValueError, OSError, HTTPException):
+                    body = None
+                if body == {"error": "forbidden", "required_role": "Inventory.Read"}:
+                    detail += " (Inventory MCP did not receive the Inventory.Read role)"
+        raise McpProbeError(method, detail, status=error.code) from None
     except (TimeoutError, URLError) as error:
         timed_out = isinstance(error, TimeoutError) or isinstance(
             getattr(error, "reason", None), TimeoutError
@@ -1213,17 +1221,19 @@ def inspect_mcp_tools(url: str, token: str, required: set[str], call_tool: str) 
     return names
 
 
-def verify_inventory_mcp_call() -> bool:
-    audience = setting("INVENTORY_MCP_AUDIENCE")
-    endpoint = setting("INVENTORY_MCP_URL")
+def verify_inventory_mcp_call(environment: str | None = None) -> bool:
+    environment = environment or os.environ.get("AZURE_ENV_NAME", "")
+    audience = get_setting("INVENTORY_MCP_AUDIENCE", environment)
+    endpoint = get_setting("INVENTORY_MCP_URL", environment)
     if not audience or not endpoint:
         print("Inventory MCP authenticated call: not ready; setup settings are missing.")
         return False
-    token = az_json("account", "get-access-token", "--resource", audience)
-    if not isinstance(token, dict) or not token.get("accessToken"):
-        print("Inventory MCP authenticated call: not ready; run az login and retry.")
-        return False
-    for attempt in range(6):
+    attempts = 13
+    for attempt in range(attempts):
+        token = az_json("account", "get-access-token", "--resource", audience)
+        if not isinstance(token, dict) or not token.get("accessToken"):
+            print("Inventory MCP authenticated call: not ready; run az login and retry.")
+            return False
         try:
             inspect_mcp_tools(
                 f"{endpoint.rstrip('/')}/mcp", token["accessToken"],
@@ -1232,10 +1242,14 @@ def verify_inventory_mcp_call() -> bool:
             )
             break
         except McpProbeError as error:
-            if error.status == 403 and attempt < 5:
+            if error.status == 403 and attempt < attempts - 1:
                 if attempt == 0:
-                    print("Inventory MCP access may be propagating; retrying.")
-                time.sleep(5)
+                    print(
+                        f"Inventory MCP access not ready yet ({error}); "
+                        "retrying after deployment.",
+                        flush=True,
+                    )
+                time.sleep(10)
                 continue
             print(
                 f"Inventory MCP authenticated call: not ready ({error}). "
@@ -2416,7 +2430,7 @@ def deployinventory() -> int:
     if not roles_ready:
         print("Inventory MCP client authorization: not checked; app roles are not ready.")
     if auth_ready and ready["MCP"]:
-        call_ready = verify_inventory_mcp_call()
+        call_ready = verify_inventory_mcp_call(environment)
     else:
         call_ready = False
         print("Inventory MCP authenticated call: not checked; its prerequisites are not ready.")
@@ -2441,6 +2455,8 @@ def main(argv: list[str] | None = None) -> int:
         return draininventory()
     if phase == ["drainmcp"]:
         return draininventory(mcp=True)
+    if len(phase) == 2 and phase[0] == "verify-inventory-mcp" and phase[1].strip():
+        return 0 if verify_inventory_mcp_call(phase[1]) else 1
     if len(phase) == 2 and phase[0] == "allow-mcp-client":
         # This manual lab command uses the selected setup environment, not the agent's.
         environment = os.environ.pop("AZURE_ENV_NAME", None)
@@ -2451,7 +2467,7 @@ def main(argv: list[str] | None = None) -> int:
                 os.environ["AZURE_ENV_NAME"] = environment
     print(
         "Usage: hooks.py {preprovision|postprovision|deployinventory|draininventory|drainmcp"
-        "|allow-mcp-client CLIENT_ID}"
+        "|allow-mcp-client CLIENT_ID|verify-inventory-mcp ENVIRONMENT}"
     )
     return 2
 

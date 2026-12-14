@@ -3289,15 +3289,18 @@ class InventoryMcpReadinessTests(unittest.TestCase):
         }
         output = io.StringIO()
         with mock.patch.object(
-            hooks, "setting", side_effect=lambda name, fallback=None: settings.get(name, fallback)
+            hooks, "get_setting", side_effect=lambda name, _: settings.get(name)
         ), mock.patch.object(
             hooks, "az_json", return_value={"accessToken": "test-token"}
         ), mock.patch.object(
             hooks, "urlopen",
-            side_effect=HTTPError("https://example.invalid", 403, "", {}, None),
+            side_effect=[
+                HTTPError("https://example.invalid", 403, "", {}, None)
+                for _ in range(13)
+            ],
         ) as probe, mock.patch.object(hooks.time, "sleep"), contextlib.redirect_stdout(output):
-            self.assertFalse(hooks.verify_inventory_mcp_call())
-        self.assertEqual(probe.call_count, 6)
+            self.assertEqual(hooks.main(["verify-inventory-mcp", "workshop"]), 1)
+        self.assertEqual(probe.call_count, 13)
         self.assertIn("initialize: HTTP 403", output.getvalue())
         self.assertNotIn("test-token", output.getvalue())
 
@@ -3312,6 +3315,48 @@ class InventoryMcpReadinessTests(unittest.TestCase):
             result = hooks.list_toolbox_tools("https://example.invalid", "1")
         self.assertIsInstance(result, str)
         self.assertIn("tools/call: the inventory MCP tool call failed", result)
+
+    def test_inventory_probe_recovers_after_the_old_retry_window(self):
+        settings = {
+            "INVENTORY_MCP_AUDIENCE": "api://audience",
+            "INVENTORY_MCP_URL": "https://example.invalid",
+        }
+        rejected = [
+            HTTPError(
+                "https://example.invalid/mcp", 403, "", {},
+                io.BytesIO(b'{"error":"forbidden","required_role":"Inventory.Read"}'),
+            )
+            for _ in range(6)
+        ]
+        tools = [
+            {"name": name}
+            for name in ("search_products", "get_product", "get_stock", "list_locations")
+        ]
+        responses = rejected + [
+            self.mcp_response({}), self.mcp_response(), self.mcp_response({"tools": tools}),
+            self.mcp_response({"content": [{"type": "text", "text": "locations"}]}),
+        ]
+        output = io.StringIO()
+        with mock.patch.object(
+            hooks, "get_setting", side_effect=lambda name, _: settings.get(name)
+        ) as setting, mock.patch.object(
+            hooks, "az_json",
+            side_effect=[{"accessToken": "stale-token"}] * 6 + [{"accessToken": "new-token"}],
+        ), mock.patch.object(
+            hooks, "urlopen", side_effect=responses
+        ) as request, mock.patch.object(hooks.time, "sleep"), contextlib.redirect_stdout(output):
+            self.assertEqual(hooks.main(["verify-inventory-mcp", "workshop"]), 0)
+        self.assertEqual(setting.call_args_list, [
+            mock.call("INVENTORY_MCP_AUDIENCE", "workshop"),
+            mock.call("INVENTORY_MCP_URL", "workshop"),
+        ])
+        self.assertEqual(
+            request.call_args.args[0].get_header("Authorization"), "Bearer new-token"
+        )
+        self.assertIn("Inventory MCP did not receive the Inventory.Read role", output.getvalue())
+        self.assertIn("Inventory MCP authenticated call: ready", output.getvalue())
+        self.assertNotIn("stale-token", output.getvalue())
+        self.assertNotIn("new-token", output.getvalue())
 
     def test_toolbox_json_rpc_error_reports_step_and_code_without_response_details(self):
         private_output = "test-sensitive-mcp-response"

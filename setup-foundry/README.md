@@ -133,6 +133,19 @@ and project identity, adds the Azure CLI and project client IDs to the
 Container App's allowed list, then discovers and calls `list_locations` using
 the learner's sign-in. These are separate readiness checks: a healthy server or
 an assigned role alone doesn't prove an authenticated call works.
+After a `403`, the hook allows two minutes of retry delays and asks Azure CLI
+for a token on each attempt. If the check still fails, you can rerun just the
+learner's authenticated probe from the repository root, without rebuilding
+or changing resources (replace `your-workshop-env` with your setup environment):
+
+```text
+python setup-foundry/hooks.py verify-inventory-mcp your-workshop-env
+```
+
+If the MCP server reports that it didn't receive `Inventory.Read`, verify your
+assignment and sign in again with `az login` before repeating the probe. A
+successful Toolbox call checks the project identity, not your sign-in.
+
 The learner's app ownership permits the user assignment, but the project
 identity's service-principal assignment grants an application permission and
 requires a Cloud Application Administrator or Application Administrator unless
