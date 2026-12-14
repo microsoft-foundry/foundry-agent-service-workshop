@@ -14,7 +14,7 @@ import time
 from argparse import Namespace
 from http.client import HTTPException
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 from uuid import UUID, uuid4
@@ -1120,6 +1120,12 @@ def shopping_toolbox_tools(search_endpoint: str, mcp_url: str, api_url: str) -> 
     ]
 
 
+class McpProbeError(ValueError):
+    def __init__(self, step: str, detail: str, *, status: int | None = None):
+        super().__init__(f"{step}: {detail}")
+        self.status = status
+
+
 def mcp_call(
     url: str, token: str, method: str, session: str | None, request_id: int | None,
     params: dict | None = None,
@@ -1144,18 +1150,41 @@ def mcp_call(
     if session:
         headers["Mcp-Session-Id"] = session
     request = Request(url, data=json.dumps(message).encode(), headers=headers, method="POST")
-    with urlopen(request, timeout=60) as response:
-        session = response.headers.get("Mcp-Session-Id") or session
-        text = response.read().decode("utf-8")
+    try:
+        with urlopen(request, timeout=60) as response:
+            session = response.headers.get("Mcp-Session-Id") or session
+            text = response.read().decode("utf-8")
+    except HTTPError as error:
+        error.close()
+        raise McpProbeError(method, f"HTTP {error.code}", status=error.code) from None
+    except (TimeoutError, URLError) as error:
+        timed_out = isinstance(error, TimeoutError) or isinstance(
+            getattr(error, "reason", None), TimeoutError
+        )
+        raise McpProbeError(
+            method, "request timed out" if timed_out else "connection failed"
+        ) from None
+    except (OSError, HTTPException):
+        raise McpProbeError(method, "HTTP transport failed") from None
+    except UnicodeDecodeError:
+        raise McpProbeError(method, "response is not valid UTF-8") from None
     if request_id is None:
         return None, session
     # Streamable HTTP can answer with plain JSON or a single server-sent event.
     payloads = [line[5:].strip() for line in text.splitlines() if line.startswith("data:")]
-    document = json.loads(payloads[-1] if payloads else text)
+    try:
+        document = json.loads(payloads[-1] if payloads else text)
+    except json.JSONDecodeError:
+        raise McpProbeError(method, "response is not valid JSON") from None
     if not isinstance(document, dict):
-        raise ValueError("MCP server returned an invalid response")
+        raise McpProbeError(method, "invalid MCP response")
     if document.get("error"):
-        raise ValueError("MCP server returned an error")
+        error = document["error"]
+        code = error.get("code") if isinstance(error, dict) else None
+        detail = "MCP server returned a JSON-RPC error"
+        if type(code) is int and -32768 <= code <= -32000:
+            detail += f" (code {code})"
+        raise McpProbeError(method, detail)
     return document.get("result"), session
 
 
@@ -1164,13 +1193,13 @@ def inspect_mcp_tools(url: str, token: str, required: set[str], call_tool: str) 
     mcp_call(url, token, "notifications/initialized", session, None)
     result, _ = mcp_call(url, token, "tools/list", session, 2)
     if not isinstance(result, dict) or not isinstance(result.get("tools"), list):
-        raise ValueError("MCP tool discovery returned an invalid response")
+        raise McpProbeError("tools/list", "invalid tool discovery response")
     names = sorted(
         tool["name"] for tool in result["tools"]
         if isinstance(tool, dict) and isinstance(tool.get("name"), str)
     )
     if not required.issubset(names):
-        raise ValueError("required MCP tools were not discovered")
+        raise McpProbeError("tools/list", "required MCP tools were not discovered")
     response, _ = mcp_call(
         url, token, "tools/call", session, 3,
         {"name": call_tool, "arguments": {}},
@@ -1180,16 +1209,8 @@ def inspect_mcp_tools(url: str, token: str, required: set[str], call_tool: str) 
         or response.get("isError") is True
         or not (response.get("content") or response.get("structuredContent"))
     ):
-        raise ValueError("the inventory MCP tool call failed")
+        raise McpProbeError("tools/call", "the inventory MCP tool call failed")
     return names
-
-
-def mcp_failure(error: Exception) -> str:
-    if isinstance(error, HTTPError):
-        return f"HTTP {error.code}"
-    if type(error) is ValueError:
-        return str(error)
-    return type(error).__name__
 
 
 def verify_inventory_mcp_call() -> bool:
@@ -1210,17 +1231,14 @@ def verify_inventory_mcp_call() -> bool:
                 "list_locations",
             )
             break
-        except (OSError, ValueError, HTTPException) as error:
-            forbidden = isinstance(error, HTTPError) and error.code == 403
-            if isinstance(error, HTTPError):
-                error.close()
-            if forbidden and attempt < 5:
+        except McpProbeError as error:
+            if error.status == 403 and attempt < 5:
                 if attempt == 0:
                     print("Inventory MCP access may be propagating; retrying.")
                 time.sleep(5)
                 continue
             print(
-                f"Inventory MCP authenticated call: not ready ({mcp_failure(error)}). "
+                f"Inventory MCP authenticated call: not ready ({error}). "
                 "Check the role and client authorization; after a new role grant, "
                 "sign in again or wait for it to propagate."
             )
@@ -1239,11 +1257,8 @@ def list_toolbox_tools(endpoint: str, version: str) -> list[str] | str:
             url, token["accessToken"], {"inventory___list_locations"},
             "inventory___list_locations",
         )
-    except (OSError, ValueError, HTTPException) as error:
-        detail = mcp_failure(error)
-        if isinstance(error, HTTPError):
-            error.close()
-        return detail
+    except McpProbeError as error:
+        return str(error)
 
 
 def ensure_shopping_toolbox() -> bool:
@@ -1312,7 +1327,7 @@ def ensure_shopping_toolbox() -> bool:
         return False
     names = list_toolbox_tools(endpoint, version)
     if isinstance(names, str):
-        print(f"Shopping Toolbox inventory call: not ready; {names}")
+        print(f"Shopping Toolbox inventory call: not ready; version {version}: {names}")
         return False
     print(f"Shopping Toolbox tools ({len(names)}): {', '.join(names) or 'none'}")
     print("Shopping Toolbox inventory call: ready")
@@ -2257,6 +2272,30 @@ def draininventory(mcp: bool = False) -> int:
     return 0 if drain(expected) else 1
 
 
+def inventory_deployment_failure(result: subprocess.CompletedProcess[str] | None) -> str:
+    if result is None:
+        return "Could not start the remote deployment; check local azd and temporary directory access."
+    # Only emit known error codes and fixed guidance, never captured CLI output.
+    output = f"{result.stderr}\n{result.stdout}"
+    guidance = {
+        "TasksOperationsNotAllowed": (
+            "Container Registry Tasks refused the remote build; ask an administrator "
+            "or Azure support to check its availability. No local image was built."
+        ),
+        "AuthorizationFailed": "Check the deployer's Azure permissions for the registry and Container App.",
+        "RequestDisallowedByPolicy": "Ask the subscription administrator which Azure Policy denied the deployment.",
+        "ContainerAppOperationError": "Inspect the Container App revision and system logs in Azure.",
+        "TooManyRequests": "Azure throttled the deployment; wait before retrying.",
+    }
+    for code, advice in guidance.items():
+        if re.search(rf"\b{code}\b", output):
+            return f"azd exited with code {result.returncode} ({code}). {advice}"
+    return (
+        f"azd exited with code {result.returncode}. The remote build or deployment failed; "
+        "check the Container Registry task runs and Container App activity log before retrying."
+    )
+
+
 def deployinventory() -> int:
     if (setting("WORKSHOP_DEPLOY_INVENTORY_APPS", "true") or "true").lower() == "false":
         print("Inventory API readiness: skipped.")
@@ -2338,20 +2377,7 @@ def deployinventory() -> int:
         result = None
     if result is None or result.returncode:
         label = f"Inventory {failed_service}" if failed_service else "Inventory"
-        if result is not None and "TasksOperationsNotAllowed" in (
-            result.stdout + result.stderr
-        ):
-            detail = (
-                "Container Registry Tasks "
-                "refused the remote build; ask an administrator or Azure support "
-                "to check its availability, then rerun azd up. No local image was built."
-            )
-        else:
-            detail = (
-                "The remote build or deployment failed; inspect the Azure resources "
-                "and rerun azd up."
-            )
-        print(f"{label} deployment: failed. {detail}")
+        print(f"{label} deployment: failed. {inventory_deployment_failure(result)}")
         for name in ("API", "MCP"):
             print(f"Inventory {name} readiness: not checked; deployment did not complete.")
         print("Inventory MCP authenticated call: not checked; deployment did not complete.")

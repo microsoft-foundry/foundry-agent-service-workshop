@@ -150,8 +150,10 @@ retrying; setup won't overwrite an existing authentication configuration.
 Both base URLs are non-secret settings in this azd environment; append `/mcp`
 to the MCP base URL for its protocol endpoint. The generated API key is a
 Container App secret and must not be printed or stored in azd settings. A
-failed deployment can leave either service stopped; fix the issue and rerun
-`azd up` in the same environment.
+failed deployment can leave either service stopped. The hook reports the failed
+service, `azd` exit code, and recognized Azure error codes without dumping CLI
+output. If no Azure code is reported, check the Container Registry task runs and
+the Container App activity log before rerunning `azd up` in the same environment.
 
 ## Shopping assistant Toolbox
 
@@ -175,8 +177,9 @@ The hook publishes a new Toolbox version only when the definition changes, makes
 it the default, reports the tool names from `tools/list`, and calls
 `inventory___list_locations` through the Toolbox to check the project identity's
 downstream access. It saves the non-secret `SHOPPING_TOOLBOX_NAME` and
-`SHOPPING_TOOLBOX_ENDPOINT` settings. A Toolbox problem doesn't fail `azd up`;
-fix the reported issue and rerun it.
+`SHOPPING_TOOLBOX_ENDPOINT` settings. A failed Toolbox inventory probe reports
+the Toolbox version, failing MCP step, and a safe status, error code, or failure
+category without dumping response data. This warning doesn't fail `azd up`.
 
 The setup environment is separate from the repository-root azd environment and
 lab `.env` files. Later lessons must explicitly consume the non-secret settings
