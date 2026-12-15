@@ -71,7 +71,7 @@ Read root `AGENTS.md` and the selected sub-lab README before running steps.
 | Trace not visible | Wait, check time range, and confirm Log Analytics Reader. |
 | Trace has agent and model spans but no `execute_tool` | Assign the agent identity Monitoring Metrics Publisher (README step 1), then send a new message. |
 | Human-review script cannot find a span | Check the Trace ID and wait for trace ingestion. |
-| Human-review script gets an authorization error | Check the learner's Monitoring Metrics Publisher role on Application Insights. |
+| Human-review script gets an authorization error | Confirm [local credential selection](../01-hosted-agent/01-create-langgraph-agent/README.md#use-your-azure-cli-sign-in-for-a-local-run) first, then verify Monitoring Metrics Publisher on Application Insights for the selected identity. |
 | Human-review dependencies fail on Intel macOS | Use a Linux or Windows environment; see [macOS on Intel](../00-getting-ready/01-prerequisites/README.md#macos-on-intel). |
 | Evaluator is registered but `init` rejects it | Match its name exactly in the top-level local catalog; remote registration alone isn't sufficient. |
 | Judge says lookup evidence is missing | Inspect the trace; don't assume that the tool wasn't called. Check claims against the rubric's reference records. |

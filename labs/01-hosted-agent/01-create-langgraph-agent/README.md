@@ -29,7 +29,7 @@ use hardcoded sample orders. In
 agent tools and knowledge.
 
 <!-- Keep this image in sync with website/overrides/diagrams/local-agent.html. -->
-![Local LangGraph request flow: You chat with the assistant in your terminal without signing in to an agent endpoint. The local graph sends model requests to a Foundry deployment using an Entra token from your az login session, runs local Python tools against hardcoded sample orders when needed, and keeps conversation checkpoints in MemorySaver until the app stops.](images/local-agent-flow.svg)
+![Local LangGraph request flow: You chat with the assistant in your terminal without signing in to an agent endpoint. The local graph sends model requests to a Foundry deployment using an Entra token from DefaultAzureCredential, runs local Python tools against hardcoded sample orders when needed, and keeps conversation checkpoints in MemorySaver until the app stops.](images/local-agent-flow.svg)
 
 ## Before you start
 
@@ -131,9 +131,14 @@ you don't need to edit it in this step. Let's review how it configures the
 model connection and passes it to the LangGraph agent.
 
 The project endpoint and model deployment name come from `.env`.
-`DefaultAzureCredential` uses our `az login` session to authenticate, so we
-don't store an API key. `main.py` passes these
-settings to LangChain's `ChatOpenAI`:
+`DefaultAzureCredential` tries an ordered chain to get a Microsoft Entra token;
+we don't store an API key. On a developer machine it often reaches Azure CLI,
+but environment and workload identity credentials, then managed identity, come
+before Azure CLI. On an Azure VM with managed identity enabled, the script can
+get a token as the VM instead of as the learner who ran `az login`. Neither of
+these is the deployed Foundry agent's identity. See the [Azure Identity
+credential chain](https://learn.microsoft.com/azure/developer/python/sdk/authentication/credential-chains).
+`main.py` passes these settings to LangChain's `ChatOpenAI`:
 
 ```python
 load_dotenv(Path(__file__).with_name(".env"))
@@ -325,6 +330,9 @@ Start a chat with the agent. This command works on both Windows and macOS:
 uv run python "$app/main.py"
 ```
 
+On an Azure VM, follow [Use your Azure CLI sign-in for a local run](#use-your-azure-cli-sign-in-for-a-local-run)
+if you want the script to use your learner account.
+
 ### Help someone choose
 
 Start with a shopping question:
@@ -432,10 +440,65 @@ applications can call the agent.
 | Symptom | Check |
 | --- | --- |
 | Missing setting | Run the step 1 commands that copy settings into `.env` again, or edit `.env` beside `main.py`; don't paste its contents into chat. |
-| Authentication or access error | Run `az login` with the account that has Foundry User access to the project. |
+| Authentication or access error | First [select the intended credential](#use-your-azure-cli-sign-in-for-a-local-run). If token acquisition fails with Azure CLI selected, check your CLI sign-in. If Foundry rejects the request with `403`, check Foundry User access for the identity the script actually used. |
 | Deployment not found | Check the project endpoint and model deployment name in `.env`. |
 | On Intel macOS, `uv` reports no compatible wheel for `cryptography` | See [macOS on Intel](../../00-getting-ready/01-prerequisites/#macos-on-intel) and use a Linux or Windows environment. |
 | On Windows on Arm, `uv` reports no compatible wheel for `cryptography` or `tiktoken` | Follow the [Windows on Arm setup](../../00-getting-ready/01-prerequisites/#windows-on-arm), including the steps for an existing virtual environment, then install the requirements again. |
+
+### Use your Azure CLI sign-in for a local run
+
+Complete `az login` with the intended learner account and the tenant that hosts
+the Foundry project. Signing in again or selecting a different CLI subscription
+doesn't change the credential order. A token can be acquired successfully and
+still get a `403` from the service. That response doesn't make
+`DefaultAzureCredential` fall back to another identity.
+
+To select **only** Azure CLI, use `AZURE_TOKEN_CREDENTIALS=AzureCliCredential`
+with the local Python command. The `dev` setting still allows other developer
+credentials. For another lab, replace the `uv run python` line with that lab's
+local command, including its arguments.
+
+=== "macOS / Linux (bash)"
+
+    ```bash
+    AZURE_TOKEN_CREDENTIALS=AzureCliCredential uv run python "$app/main.py"
+    ```
+
+    The prefix only applies to this command and its child processes.
+
+=== "Windows (PowerShell)"
+
+    In a dedicated local-run terminal, after completing step 1:
+
+    ```powershell
+    $previousCredential = $env:AZURE_TOKEN_CREDENTIALS
+    try {
+        $env:AZURE_TOKEN_CREDENTIALS = 'AzureCliCredential'
+        uv run python "$app/main.py"
+    } finally {
+        if ($null -eq $previousCredential) {
+            Remove-Item Env:AZURE_TOKEN_CREDENTIALS
+        } else {
+            $env:AZURE_TOKEN_CREDENTIALS = $previousCredential
+        }
+    }
+    ```
+
+    The `finally` block removes this override or restores the previous value.
+    Closing the dedicated terminal also discards its process-local changes.
+
+Keep the override out of `.env`, `.env.example`, azd environment settings,
+`azure.yaml`, Dockerfiles, and machine- or user-wide settings. Before deploying
+from the same shell, make sure the local override is no longer active. The
+deployed agent uses its own managed identity and doesn't need a CLI sign-in
+inside the container. Selecting the CLI credential locally doesn't grant any
+roles; don't grant roles to the VM as a workaround.
+
+**Check:** On a VM with managed identity enabled, ask the backpack question with
+the override active. Azure CLI is the only credential allowed for this run.
+Record only `AzureCliCredential` and pass/fail (and, if needed, whether token
+acquisition or service authorization failed). Don't share tokens, account
+identifiers, or raw Azure Identity logs.
 
 ## References
 

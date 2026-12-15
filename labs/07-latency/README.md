@@ -335,10 +335,10 @@ If cleanup still reports `FAIL`, keep the JSON artifact, give it to your instruc
 
 | Symptom | Check |
 |---|---|
-| `401` or `403` | Run `az login`; confirm the signed-in identity has `Foundry User` on the Foundry project |
+| `401` or `403` | The local runner uses `DefaultAzureCredential`. Check [local credential selection](../01-hosted-agent/01-create-langgraph-agent/#use-your-azure-cli-sign-in-for-a-local-run), then confirm `Foundry User` on the project for the selected identity. |
 | Agent inspection returns `404` | Verify the project endpoint and exact agent name |
 | Agent is not active | Wait for your agent deployment to finish, then run preflight again |
-| The agent reports that the caller user ID is missing | Run through the checked-in Responses runner after `az login`; the Lab 04 memory agent scopes recall to the authenticated caller |
+| The agent reports that the caller user ID is missing | Use the checked-in Responses runner with [Azure CLI selected](../01-hosted-agent/01-create-langgraph-agent/#use-your-azure-cli-sign-in-for-a-local-run); the Lab 04 memory agent scopes recall to the authenticated caller. |
 | Snapshot preflight fails | Confirm the primary has snapshots enabled and the comparator has them disabled |
 | Invocation returns HTTP `400` mentioning checkpointing or `store=False` | Use the checked-in runner without overriding its request body. It sends `store=true` because checkpointed hosted agents require Responses storage |
 | Debug fields are `N/A` | Confirm the request reached the hosted agent endpoint; retain request IDs because a region or service version may expose different diagnostics |

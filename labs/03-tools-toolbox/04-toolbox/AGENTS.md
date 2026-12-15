@@ -61,6 +61,7 @@ Check CLI exit codes before using captured settings. Don't dump resolved configu
 | Symptom | Fix |
 |---|---|
 | `Toolbox settings are missing` | Repeat step 1 in the current terminal. |
+| A local Toolbox helper can't get a token or gets `403` | Confirm [local credential selection](../../01-hosted-agent/01-create-langgraph-agent/README.md#use-your-azure-cli-sign-in-for-a-local-run) before checking sign-in or permissions for the selected identity. |
 | `tools/list failed ... does not support the requested protocol version` | Intermittent Toolbox error. Retry, or start a new session. |
 | `web_search` missing after publish | Start a new session; the agent lists tools when a session starts. |
 | Web search disappeared from the default | Someone reran setup, which publishes the platform definition. Repeat README step 7. |

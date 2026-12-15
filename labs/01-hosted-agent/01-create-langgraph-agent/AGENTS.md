@@ -54,7 +54,7 @@ Local inference uses the Foundry model deployment and may incur usage charges.
 Do not delete the project; [Lab 01.2](../02-deploy-to-foundry-agents/) uses it. Follow the workshop cleanup instructions only after the learner finishes the relevant labs and confirms deletion.
 
 ## Known issues
-- Authentication failures: ask the learner to complete `az login` and verify Foundry User access.
+- Local authentication or access failure: first follow [local credential selection](README.md#use-your-azure-cli-sign-in-for-a-local-run); a VM identity can take precedence over Azure CLI. Check sign-in if token acquisition fails, and check Foundry User access for the selected identity if Foundry returns `403`. Remove the override before hosted deployment; don't grant permissions automatically.
 - On Intel macOS, the locked `cryptography` has no compatible wheel. Follow [macOS on Intel](../../00-getting-ready/01-prerequisites/README.md#macos-on-intel).
 - On Windows on Arm, `uv` may report no compatible `cryptography` or `tiktoken` wheel. Follow the [Windows on Arm setup](../../00-getting-ready/01-prerequisites/README.md#windows-on-arm), including the steps for an existing virtual environment, and install the requirements again.
 

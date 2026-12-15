@@ -1,6 +1,6 @@
 <svg viewBox="0 0 1000 480" role="img" aria-labelledby="local-agent-title local-agent-description" xmlns="http://www.w3.org/2000/svg" width="1000" height="480">
       <title id="local-agent-title">Local LangGraph request flow</title>
-      <desc id="local-agent-description">You chat with the LangGraph assistant in your terminal; there is no hosted-agent endpoint or caller token. The local graph sends model requests to a Foundry deployment using an Entra token from your az login session. The model can ask the graph to run local Python tools against hardcoded sample orders. MemorySaver keeps conversation checkpoints in memory while the app runs, and the final reply appears in the terminal.</desc>
+      <desc id="local-agent-description">You chat with the LangGraph assistant in your terminal; there is no hosted-agent endpoint or caller token. The local graph sends model requests to a Foundry deployment using an Entra token from DefaultAzureCredential. The model can ask the graph to run local Python tools against hardcoded sample orders. MemorySaver keeps conversation checkpoints in memory while the app runs, and the final reply appears in the terminal.</desc>
       <style>
 .diagram-arrow { fill: #7b7987; }
 .diagram-cluster rect { fill: #f6f6f9; stroke: #e4e3ea; stroke-dasharray: 4 5; }
@@ -87,7 +87,7 @@
         <rect class="diagram-icon-tile" x="798" y="190" width="32" height="32" rx="8"/>
         <svg class="ui-icon" x="805" y="197" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.6 4.3 2.1 5.8 6.4 6.4-4.3.6-5.8 2.1-6.4 6.4-.6-4.3-2.1-5.8-6.4-6.4C10 8.8 11.4 7.3 12 3Z"/><path d="M18.5 15.2c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3Z"/></svg>
         <text x="840" y="207">Foundry model</text>
-        <text class="diagram-subtext" x="798" y="232">Entra token from az login</text>
+        <text class="diagram-subtext" x="798" y="232">Microsoft Entra token</text>
       </g>
       <g class="diagram-scope">
         <text x="208" y="198">CHAT</text>

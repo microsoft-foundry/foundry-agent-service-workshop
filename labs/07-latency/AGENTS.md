@@ -85,6 +85,7 @@ shared agents.
 
 ## Known issues
 
+- For local runner authentication errors or a missing caller user ID, check [local credential selection](../01-hosted-agent/01-create-langgraph-agent/README.md#use-your-azure-cli-sign-in-for-a-local-run) before checking sign-in or permissions.
 - Missing snapshot comparator skips only README step 5.
 - On Intel macOS, use a Linux or Windows environment; see [macOS on Intel](../00-getting-ready/01-prerequisites/README.md#macos-on-intel).
 - Checkpointed agents require Responses storage; keep the runner's `store=True`.
