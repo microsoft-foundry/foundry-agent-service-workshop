@@ -17,11 +17,13 @@ from playwright.sync_api import expect, sync_playwright
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-from hooks import LESSON_DIAGRAMS
+from hooks import LESSON_DIAGRAMS, source_path
 from manage import build, server
 
 PREFIX = "/foundry-agent-service-workshop/"
 ROUTES = ["", "labs/00-getting-ready/", "labs/01-hosted-agent/"]
+HOSTED = "hosted-agents/"
+TRACK_ROUTES = ["prompt-agents/", HOSTED, "voice-agents/"]
 LESSON_ROUTES = [
     "labs/00-getting-ready/",
     "labs/00-getting-ready/01-prerequisites/",
@@ -65,7 +67,8 @@ class Document(HTMLParser):
 
 def sources():
     paths = [ROOT / "README.md", ROOT / "GLOSSARY.md"]
-    paths += list((ROOT / "labs").rglob("README.md"))
+    for directory in ("getting-started", "hosted-agent-labs", "prompt-agent-labs"):
+        paths += list((ROOT / directory).rglob("README.md"))
     paths += list((ROOT / "docs").rglob("*.md"))
     paths += [path for path in (ROOT / "data/synthetic").rglob("*") if path.is_file()]
     return {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
@@ -176,10 +179,12 @@ class PreviewAcceptance(unittest.TestCase):
         pages = [path for path in output.rglob("*.html") if path.name != "404.html"]
         self.assertEqual(
             {path.relative_to(output).as_posix() for path in pages},
-            {"index.html"} | {route + "index.html" for route in LESSON_ROUTES},
+            {"index.html"}
+            | {track + "index.html" for track in TRACK_ROUTES}
+            | {route + "index.html" for route in LESSON_ROUTES},
         )
         documents = {}
-        published_sources = {route + "README.md" for route in LESSON_ROUTES}
+        published_sources = {source_path(route) + "README.md" for route in LESSON_ROUTES}
         for route in ["", *LESSON_ROUTES]:
             with urlopen(self.base + route) as response:
                 content = response.read().decode()
@@ -189,7 +194,7 @@ class PreviewAcceptance(unittest.TestCase):
             documents[self.base + route] = document
             if route:
                 self.assertNotRegex(content, r'class="page-eyebrow".*?(?:Preview content|Outline)')
-                source = ROOT / route / "README.md"
+                source = ROOT / source_path(route) / "README.md"
                 self.assertIn(source.read_text().splitlines()[0].removeprefix("# "), content)
         for url, document in documents.items():
             for tag, reference in document.references:
@@ -282,7 +287,7 @@ class PreviewAcceptance(unittest.TestCase):
             "labs/03-tools-toolbox/01-foundry-iq/",
         ):
             with self.subTest(route=route):
-                source = (ROOT / route / "README.md").read_text(encoding="utf-8")
+                source = (ROOT / source_path(route) / "README.md").read_text(encoding="utf-8")
                 lines = [line.rstrip() for line in source.splitlines()]
                 bash_count, powershell_count = [
                     lines.count(f'=== "{label}"') for label in shell_labels
@@ -404,7 +409,7 @@ class PreviewAcceptance(unittest.TestCase):
         self.assertEqual(blocked_errors, [])
 
     def test_home_journeys_and_canonical_cross_links_stay_on_the_site(self):
-        self.visit()
+        self.visit(HOSTED)
         core = self.page.locator("#core-journey ol a")
         self.assertEqual(
             core.evaluate_all("links => links.map(link => new URL(link.href).pathname)"),
@@ -531,10 +536,16 @@ class PreviewAcceptance(unittest.TestCase):
     def test_lab00_next_actions_and_prerequisite_handoff(self):
         self.visit(ROUTES[1])
         actions = self.page.locator("#before-you-begin + ol")
-        expect(actions.get_by_role("listitem")).to_have_count(3)
+        expect(actions.get_by_role("listitem")).to_have_count(4)
         self.assertEqual(
             actions.get_by_role("link").all_text_contents(),
-            ["Prerequisites", "Coding agent setup", "Your first agent"],
+            [
+                "Prerequisites",
+                "Coding agent setup",
+                "Setting up Foundry",
+                "Your first agent",
+                "prompt agent track",
+            ],
         )
         self.assertEqual(
             actions.get_by_role("link").evaluate_all(
@@ -543,9 +554,12 @@ class PreviewAcceptance(unittest.TestCase):
             [
                 PREFIX + "labs/00-getting-ready/01-prerequisites/",
                 PREFIX + "labs/00-getting-ready/02-coding-agent/",
+                PREFIX + "labs/00-getting-ready/03-setting-up-foundry/",
                 PREFIX + ROUTES[2],
+                "/microsoft-foundry/foundry-agent-service-workshop/blob/main/prompt-agent-labs/README.md",
             ],
         )
+        expect(actions).to_contain_text("is coming soon")
         expect(self.page.locator("article")).not_to_contain_text("environment brief")
         expect(self.page.locator('article h2[id^="step-3"]')).not_to_be_attached()
         self.visit()
@@ -569,7 +583,7 @@ class PreviewAcceptance(unittest.TestCase):
         self.assertEqual(prerequisite.evaluate("link => link.href"), self.base + ROUTES[1])
 
     def test_lab00_journey_cards_reuse_home_styles_and_friendly_names(self):
-        self.visit()
+        self.visit(HOSTED)
         home_cards = self.page.locator("#core-journey .journey-rail a")
         routes = home_cards.evaluate_all("links => links.map(link => new URL(link.href).pathname)")
         shared_style = """el => ({
@@ -987,7 +1001,7 @@ class PreviewAcceptance(unittest.TestCase):
         for index, route in enumerate(LESSON_ROUTES):
             with self.subTest(route=route):
                 expect(self.page).to_have_url(self.base + route)
-                heading = (ROOT / route / "README.md").read_text().splitlines()[0][2:]
+                heading = (ROOT / source_path(route) / "README.md").read_text().splitlines()[0][2:]
                 expect(self.page.get_by_role("heading", level=1)).to_have_text(heading)
                 learning = self.page.get_by_role("navigation", name="Learning path").first
                 current = learning.locator('a[aria-current="page"]')
@@ -1191,7 +1205,7 @@ class PreviewAcceptance(unittest.TestCase):
                     self.assertEqual(response.status, 200)
                     self.assertEqual(
                         response.read(),
-                        (ROOT / route / "shopping-assistant" / name).read_bytes(),
+                        (ROOT / source_path(route) / "shopping-assistant" / name).read_bytes(),
                     )
 
     def test_observability_and_evaluation_links_and_supporting_assets_stay_local(self):
@@ -1219,7 +1233,7 @@ class PreviewAcceptance(unittest.TestCase):
         with urlopen(urljoin(self.page.url, dataset.get_attribute("href"))) as response:
             self.assertEqual(
                 response.read(),
-                (ROOT / route / "data/refund-queries.jsonl").read_bytes(),
+                (ROOT / source_path(route) / "data/refund-queries.jsonl").read_bytes(),
             )
 
     def test_toolbox_overview_diagram_is_readable_on_small_screens(self):
@@ -1250,7 +1264,7 @@ class PreviewAcceptance(unittest.TestCase):
         self.assertEqual(set(LESSON_DIAGRAMS), expected)
         for source, (_, image_name) in LESSON_DIAGRAMS.items():
             with self.subTest(source=source):
-                readme = ROOT / source
+                readme = ROOT / source_path(source)
                 markdown = readme.read_text(encoding="utf-8")
                 image_path = next(
                     path
@@ -1481,17 +1495,17 @@ class PreviewAcceptance(unittest.TestCase):
             expect(self.page).to_have_url(self.base + route)
 
     def test_navigation_search_outline_and_pagers(self):
-        self.visit()
+        self.visit(HOSTED)
         self.page.get_by_role("link", name="Start the workshop").click()
-        heading = (ROOT / ROUTES[1] / "README.md").read_text().splitlines()[0][2:]
+        heading = (ROOT / source_path(ROUTES[1]) / "README.md").read_text().splitlines()[0][2:]
         expect(self.page.get_by_role("heading", level=1)).to_have_text(heading)
         current = self.page.get_by_role("navigation", name="Learning path").first
         expect(current.locator('a[aria-current="page"]')).to_have_attribute(
             "aria-label", "Getting ready overview"
         )
-        current.get_by_text("Core labs", exact=True).click()
+        current.get_by_text("Hosted agent labs", exact=True).click()
         expect(current.get_by_role("link", name="Your first hosted agent")).not_to_be_visible()
-        current.get_by_text("Core labs", exact=True).click()
+        current.get_by_text("Hosted agent labs", exact=True).click()
         outline = self.page.locator("#toc")
         self.page.locator("#meet-your-shopping-assistant").evaluate(
             "(heading) => heading.scrollIntoView({block: 'start'})"
@@ -1700,8 +1714,38 @@ class PreviewAcceptance(unittest.TestCase):
         self.page.emulate_media(color_scheme="dark")
         self.assertNotEqual(light_fill, mark.evaluate("el => getComputedStyle(el).fill"))
 
-    def test_landing_explains_workshop_purpose_and_audience(self):
+    def test_home_lets_learners_pick_an_agent_type(self):
         self.visit()
+        expect(self.page.locator(".hero-illustration")).to_have_count(0)
+        cards = self.page.locator("#choose-agent-type .agent-type-grid > li")
+        self.assertEqual(
+            cards.locator("h3").all_inner_texts(),
+            ["Prompt agents", "Hosted agents", "Voice agents"],
+        )
+        self.assertEqual(
+            cards.locator(".content-badge").all_inner_texts(),
+            ["Coming soon", "Available", "Coming soon"],
+        )
+        links = cards.locator("a")
+        self.assertEqual(
+            links.evaluate_all("links => links.map(link => new URL(link.href).pathname)"),
+            [PREFIX + track for track in TRACK_ROUTES],
+        )
+        links.nth(1).click()
+        expect(self.page).to_have_url(self.base + HOSTED)
+        expect(self.page.locator("#core-journey")).to_be_visible()
+        for track, name in (("prompt-agents/", "Prompt agents"), ("voice-agents/", "Voice agents")):
+            with self.subTest(track=track):
+                self.visit(track)
+                expect(self.page.get_by_role("heading", level=1)).to_have_text(
+                    re.compile(rf"^{name}\s*coming soon$")
+                )
+                expect(self.page.locator("#core-journey")).to_have_count(0)
+                self.page.get_by_role("link", name="All agent types").click()
+                self.assertTrue(self.page.url.endswith("#choose-agent-type"))
+
+    def test_landing_explains_workshop_purpose_and_audience(self):
+        self.visit(HOSTED)
         expect(self.page.get_by_role("heading", level=1)).to_have_text(
             re.compile(r"^Bringing your agent\s*to production$")
         )
@@ -1726,7 +1770,7 @@ class PreviewAcceptance(unittest.TestCase):
         expect(challenges.first).to_contain_text("No cluster to provision or manage")
         for index in range(challenges.count()):
             expect(challenges.nth(index).locator(".challenge-answer a")).to_have_attribute(
-                "href", re.compile(r"^labs/0[1-5]-")
+                "href", re.compile(r"^\.\./labs/0[1-5]-")
             )
 
         about = self.page.locator("#about-workshop")
@@ -1786,7 +1830,7 @@ class PreviewAcceptance(unittest.TestCase):
         expect(self.page.locator(".wordmark")).to_have_text(workshop_name)
         expect(self.page.locator(".footer-brand")).to_have_text(workshop_name)
         expect(self.page.locator(".footer-note")).to_have_text(
-            "A hands-on workshop: you build a sample shopping assistant with synthetic data. It isn't a live service."
+            "Build a shopping assistant with synthetic data."
         )
         expect(self.page.get_by_role("heading", level=1)).to_have_count(1)
         expect(self.page.get_by_role("term")).to_have_count(0)
@@ -1827,9 +1871,11 @@ class PreviewAcceptance(unittest.TestCase):
             expect(link).to_have_attribute("target", "_blank")
             expect(link).to_have_attribute("rel", "noopener noreferrer")
         expect(self.page.get_by_role("link", name="Optional labs", exact=True)).to_have_count(0)
-        primary.get_by_role("link", name="Core labs", exact=True).click()
-        self.assertTrue(self.page.url.endswith("#core-journey"))
-        expect(self.page.get_by_role("heading", name="The labs", exact=True)).to_be_visible()
+        primary.get_by_role("link", name="Agent types", exact=True).click()
+        self.assertTrue(self.page.url.endswith("#choose-agent-type"))
+        expect(
+            self.page.get_by_role("heading", name="Choose your agent type", exact=True)
+        ).to_be_visible()
         self.page.set_viewport_size({"width": 390, "height": 844})
         expect(primary).not_to_be_visible()
         self.page.get_by_role("button", name="Menu", exact=True).click()
@@ -1844,9 +1890,11 @@ class PreviewAcceptance(unittest.TestCase):
             "rel", "noopener noreferrer"
         )
         expect(dialog.get_by_role("link", name="Optional labs", exact=True)).to_have_count(0)
-        dialog.get_by_role("link", name="Core labs", exact=True).click()
+        dialog.get_by_role("link", name="Agent types", exact=True).click()
         expect(dialog).not_to_be_visible()
-        self.assertTrue(self.page.url.endswith("#core-journey"))
+        self.assertTrue(self.page.url.endswith("#choose-agent-type"))
+        expect(self.page.get_by_role("img", name="Workshop capability canvas")).to_have_count(0)
+        self.visit(HOSTED)
         diagram = self.page.get_by_role("img", name="Workshop capability canvas")
         expect(diagram).to_have_accessible_description(
             re.compile(
@@ -1893,7 +1941,7 @@ class PreviewAcceptance(unittest.TestCase):
             )
 
     def test_homepage_diagram_cards_are_aligned(self):
-        self.visit()
+        self.visit(HOSTED)
         diagram = self.page.get_by_role("img", name="Workshop capability canvas")
         for width in (320, 390, 640, 641, 768, 1024, 1199, 1200, 1440, 1920):
             with self.subTest(width=width):
@@ -1944,7 +1992,7 @@ class PreviewAcceptance(unittest.TestCase):
                     self.assertAlmostEqual(grid[dimension], improvement[dimension], delta=1)
 
     def test_motion_and_reduced_motion(self):
-        self.visit()
+        self.visit(HOSTED)
         overview = self.page.get_by_role("img", name="Workshop capability canvas")
         self.assertGreater(overview.locator("path").count(), 0)
         self.page.get_by_role("button", name="Pause motion").click()

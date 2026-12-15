@@ -13,7 +13,7 @@ from pathlib import Path
 
 PREREQUISITES = (
     Path(__file__).resolve().parents[1]
-    / "labs/00-getting-ready/01-prerequisites/README.md"
+    / "getting-started/01-prerequisites/README.md"
 )
 VERSION = r"[0-9]{1,6}(?:\.[0-9]{1,6}){0,2}"
 PROBES = {

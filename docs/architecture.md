@@ -65,7 +65,7 @@ diagram does not assert a deployment topology or automatic compatibility.
   financial action is authorized by this architecture.
 
 For how the labs handle identity, roles, and security risks, see
-[Security in this workshop](../labs/05-security-and-governance/01-security-in-this-workshop/)
+[Security in this workshop](../hosted-agent-labs/05-security-and-governance/01-security-in-this-workshop/)
 and the more detailed [security reference](security.md).
 
 ## References

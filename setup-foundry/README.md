@@ -18,7 +18,7 @@ The REST API source, catalog, tests, and container build live in
 lesson material.
 
 Follow the learner-facing
-[Setting up Foundry lesson](../labs/00-getting-ready/03-setting-up-foundry/README.md)
+[Setting up Foundry lesson](../getting-started/03-setting-up-foundry/README.md)
 for prerequisites, Bash and PowerShell commands, approval checkpoints,
 administrator handoff, readiness checks, and cleanup. This README records the
 azd path used by that lesson.

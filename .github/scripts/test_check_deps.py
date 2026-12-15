@@ -117,20 +117,29 @@ class CheckDepsTest(unittest.TestCase):
 
     def test_lessons_install_from_the_lockfile(self):
         lesson = (
-            "    npm --prefix labs/06/frontend install\n"
-            "    npm --prefix labs/06/frontend ci\n"
+            "    npm --prefix hosted-agent-labs/06/frontend install\n"
+            "    npm --prefix hosted-agent-labs/06/frontend ci\n"
             "    npm run dev\n"
             "The CLI clients are installed with npm and run locally.\n"
             "Then run `npm i` again.\n"
-            "    uv pip install -r labs/08/requirements.txt\n"
-            "    uv run python labs/08/delete_memories.py\n"
-            "    uv run --with-requirements labs/08/requirements.txt \\\n"
+            "    uv pip install -r hosted-agent-labs/08/requirements.txt\n"
+            "    uv run python hosted-agent-labs/08/delete_memories.py\n"
+            "    uv run --with-requirements hosted-agent-labs/08/requirements.txt \\\n"
             "    uv run -w requests python check.py\n"
             "    uv run --with-editable . python check.py\n"
         )
-        findings = self.scan({"labs/06/README.md": lesson, "docs/notes.md": "npm install\n"})
-        self.assertEqual([(f.rule, f.line) for f in findings], [("lab-install", n) for n in (1, 5, 8, 9)])
-        self.assertIn("uv run --with-requirements", findings[2].message)
+        for path in (
+            "getting-started/01-prerequisites/README.md",
+            "hosted-agent-labs/06/README.md",
+            "prompt-agent-labs/README.md",
+        ):
+            with self.subTest(path=path):
+                findings = self.scan({path: lesson, "docs/notes.md": "npm install\n"})
+                self.assertEqual(
+                    [(f.rule, f.line) for f in findings],
+                    [("lab-install", n) for n in (1, 5, 8, 9)],
+                )
+                self.assertIn("uv run --with-requirements", findings[2].message)
 
     def test_only_enforced_rules_fail(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ):

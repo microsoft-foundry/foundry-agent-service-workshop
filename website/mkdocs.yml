@@ -41,16 +41,20 @@ extra:
   documentation_url: https://learn.microsoft.com/en-us/azure/foundry/agents/overview
   samples_url: https://github.com/microsoft-foundry/foundry-samples
   lesson_status:
-    labs/00-getting-ready/README.md: Preview content
-    labs/01-hosted-agent/README.md: Preview content
+    getting-started/README.md: Preview content
+    hosted-agent-labs/01-hosted-agent/README.md: Preview content
+not_in_nav: |
+  /prompt-agents/index.md
+  /voice-agents/index.md
 nav:
   - Home: index.md
-  - Core labs:
-      - Getting ready:
-          - Getting ready: labs/00-getting-ready/index.md
-          - Prerequisites: labs/00-getting-ready/01-prerequisites/index.md
-          - Set up your coding agent: labs/00-getting-ready/02-coding-agent/index.md
-          - Setting up Foundry: labs/00-getting-ready/03-setting-up-foundry/index.md
+  - Getting ready:
+      - Getting ready: labs/00-getting-ready/index.md
+      - Prerequisites: labs/00-getting-ready/01-prerequisites/index.md
+      - Set up your coding agent: labs/00-getting-ready/02-coding-agent/index.md
+      - Setting up Foundry: labs/00-getting-ready/03-setting-up-foundry/index.md
+  - Hosted agent labs:
+      - Hosted agent labs: hosted-agents/index.md
       - Your first hosted agent:
           - Your first hosted agent: labs/01-hosted-agent/index.md
           - Create a LangGraph agent: labs/01-hosted-agent/01-create-langgraph-agent/index.md

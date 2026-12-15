@@ -34,7 +34,7 @@ class PrerequisiteTests(unittest.TestCase):
         versions = checker.requirements()
         manifest = (
             Path(__file__).resolve().parents[2]
-            / "labs/06-user-interface/frontend/package.json"
+            / "hosted-agent-labs/06-user-interface/frontend/package.json"
         )
         engine = json.loads(manifest.read_text(encoding="utf-8"))["engines"]["node"]
         self.assertEqual(engine, f">={versions['node'][0]}")

@@ -1,8 +1,8 @@
 # Workshop site
 
 This folder builds the workshop website with MkDocs. It renders the home page and
-every lab and learning subtopic README listed in `mkdocs.yml`. Core Labs 00–05
-build on each other. Lab 06 is a standalone addition after Lab 01, Lab 07 uses
+every lab and learning subtopic README listed in `mkdocs.yml`. The shared setup
+comes first, then hosted Labs 01–05 build on each other. Lab 06 is a standalone addition after Lab 01, Lab 07 uses
 the Lab 04 memory agent, and Lab 08 is cleanup after the learner finishes the labs
 they plan to run.
 The complete site can be previewed locally without executing lab code,
@@ -87,8 +87,9 @@ The unrelated MCP-server test suite is not part of this command.
   Markdown export. Never edit or commit this directory.
 - `.build/foundry-agent-service-workshop/`: disposable built output.
 
-The build never rewrites `labs/`, `docs/`, or the root README. Only referenced
-non-Markdown source assets are copied; the repository is not copied wholesale.
+The build never rewrites `getting-started/`, `hosted-agent-labs/`, `docs/`, or the
+root README. Only referenced non-Markdown source assets are copied; the repository
+is not copied wholesale.
 Keep required instructions visible. Native `<details>` sections are for optional
 depth; `<details open>` remains open. Lesson maturity is explicit, not inferred
 from polish.
@@ -96,9 +97,11 @@ from polish.
 ### Adding pages and maintaining status
 
 The `nav` entries in `mkdocs.yml` are the lesson allowlist. A selected
-`labs/.../index.md` route reads `labs/.../README.md`; no website lesson copy is
-maintained. Keep parent pages as useful overviews and nest their learning
-subtopics underneath them. The sidebar labels a group's parent page **Overview**;
+`labs/00-getting-ready/.../index.md` route reads from `getting-started/`;
+other `labs/.../index.md` routes read from `hosted-agent-labs/`. Public URLs
+stay unchanged, and no website lesson copy is maintained. Keep parent pages as
+useful overviews and nest their learning subtopics underneath them.
+The sidebar labels a group's parent page **Overview**;
 previous/next links follow the configured reading order. Its numbering does not establish prerequisites.
 Every lab has the same expandable section treatment, including labs whose only
 current child is their overview. New subtopics can be added without changing

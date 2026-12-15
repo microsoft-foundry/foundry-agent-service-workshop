@@ -1,5 +1,5 @@
 # Project config for OpenAI Codex. Codex loads it only after you trust this folder.
-# See AGENTS.md and labs/00-getting-ready/README.md.
+# See AGENTS.md and getting-started/README.md.
 
 [mcp_servers.microsoft-learn]
 url = "https://learn.microsoft.com/api/mcp"

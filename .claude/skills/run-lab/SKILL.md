@@ -8,7 +8,8 @@ description: Guide a learner through one Foundry Agents Workshop lab with explai
 Follow the root `AGENTS.md` rules for shell, settings, secrets, and guardrails
 throughout.
 
-1. **Orient.** Open `labs/<lab>/README.md` and `labs/<lab>/AGENTS.md`. If there's no
+1. **Orient.** For Setting up Foundry, open the instructions in `getting-started/03-setting-up-foundry/`.
+   For a hosted lab, open `hosted-agent-labs/<lab>/README.md` and `hosted-agent-labs/<lab>/AGENTS.md`. If there's no
    `AGENTS.md` and the README is an outline, tell the learner the lab isn't runnable
    yet and stop.
 2. **Explain.** In five bullets or fewer, say what the lab builds, the key concept,

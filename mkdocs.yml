@@ -6,7 +6,9 @@ theme:
 hooks:
   - website/hooks.py
 watch:
-  - labs
+  - getting-started
+  - hosted-agent-labs
+  - prompt-agent-labs
   - data/synthetic
   - website/overrides
   - website/mkdocs.yml

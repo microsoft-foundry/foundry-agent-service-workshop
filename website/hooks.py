@@ -14,6 +14,18 @@ ROOT = Path(__file__).resolve().parent.parent
 LESSONS = {}
 REPOSITORY = "https://github.com/microsoft-foundry/foundry-agent-service-workshop"
 LINK = re.compile(r"(!?\[[^\]]*\]\()([^\s)]+)([^)]*\))")
+# Keep published links stable when the canonical lesson sources move.
+LESSON_ROOTS = (
+    ("labs/00-getting-ready/", "getting-started/"),
+    ("labs/", "hosted-agent-labs/"),
+)
+
+
+def source_path(route):
+    for public, source in LESSON_ROOTS:
+        if route.startswith(public):
+            return source + route.removeprefix(public)
+    return route
 
 
 def on_config(config):
@@ -51,7 +63,7 @@ def on_config(config):
     # Navigation is the lesson allowlist, not a recursive repository copy.
     LESSONS.clear()
     LESSONS.update(
-        (Path(destination).with_name("README.md").as_posix(), destination)
+        (Path(source_path(destination)).with_name("README.md").as_posix(), destination)
         for destination in selected_pages(config.nav)
     )
     return config
@@ -89,7 +101,12 @@ def on_files(files, config):
                 url = f"{REPOSITORY}/blob/main/{quote(relative)}"
             elif path.suffix.lower() != ".md":
                 # Only referenced assets are included, never the entire repository.
-                asset = "references/" + relative
+                public_path = relative
+                for prefix, source_prefix in LESSON_ROOTS:
+                    if relative.startswith(source_prefix):
+                        public_path = prefix + relative.removeprefix(source_prefix)
+                        break
+                asset = "references/" + public_path
                 assets[asset] = path
                 url = "/foundry-agent-service-workshop/" + quote(asset)
             else:
@@ -115,7 +132,7 @@ def on_files(files, config):
         staging = ROOT / "website/.build/staging"
         staged = staging / destination
         staged.parent.mkdir(parents=True, exist_ok=True)
-        parts = Path(source).parts
+        parts = Path(destination).parts
         optional = parts[1] == "optional"
         subtopic = len(parts) > (4 if optional else 3)
         kind = ("Optional" if optional else "Core") + (
@@ -235,7 +252,7 @@ def on_page_content(html, page, **kwargs):
         html,
         flags=re.DOTALL,
     )
-    if page.file.src_uri == LESSONS["labs/00-getting-ready/README.md"]:
+    if page.file.src_uri == LESSONS["getting-started/README.md"]:
         html, journey_count = re.subn(
             r'<div class="lesson-journey">\s*<div class="table-wrapper">\s*'
             r"(<table>.*?</table>)\s*</div>\s*</div>",
@@ -263,15 +280,15 @@ def on_page_content(html, page, **kwargs):
         html,
     )
     sections = ()
-    if page.file.src_uri == LESSONS["labs/00-getting-ready/README.md"]:
+    if page.file.src_uri == LESSONS["getting-started/README.md"]:
         sections = ("map-your-learning-journey",)
-    elif page.file.src_uri == LESSONS["labs/00-getting-ready/01-prerequisites/README.md"]:
+    elif page.file.src_uri == LESSONS["getting-started/01-prerequisites/README.md"]:
         sections = (
             "check-your-azure-access",
             "check-your-permissions",
             "check-your-local-tools",
         )
-    elif page.file.src_uri == LESSONS["labs/00-getting-ready/02-coding-agent/README.md"]:
+    elif page.file.src_uri == LESSONS["getting-started/02-coding-agent/README.md"]:
         sections = ("prepare-your-workspace",)
     if sections:
         icons = posixpath.relpath("assets/icons.svg", posixpath.dirname(page.file.src_uri))
@@ -320,9 +337,7 @@ def on_page_content(html, page, **kwargs):
                 f"found {count}."
             )
     # Replace the GitHub-friendly diagram with the site's theme-aware figure.
-    diagram = {LESSONS[source]: entry for source, entry in LESSON_DIAGRAMS.items()}.get(
-        page.file.src_uri
-    )
+    diagram = LESSON_DIAGRAMS.get(Path(page.file.src_uri).with_name("README.md").as_posix())
     if diagram:
         fragment, image_name = diagram
         pattern = rf'<p>\s*<img\b(?=[^>]*\bsrc="[^"]*/{re.escape(image_name)}")[^>]*>\s*</p>'

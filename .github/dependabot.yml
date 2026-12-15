@@ -16,7 +16,7 @@ updates:
 
   - package-ecosystem: npm
     directories:
-      - /labs/06-user-interface/frontend
+      - /hosted-agent-labs/06-user-interface/frontend
     schedule:
       interval: weekly
     cooldown:
