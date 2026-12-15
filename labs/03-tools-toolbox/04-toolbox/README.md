@@ -144,6 +144,10 @@ Before the agent uses the Toolbox, call it yourself. Install this lesson's
 agent dependencies into the existing root virtual environment, then list
 the tools:
 
+The local helpers (`explore.py`, `add_web_search.py`, and `approve.py`) use
+`DefaultAzureCredential`. On an Azure VM, [select Azure CLI for the local command](../../01-hosted-agent/01-create-langgraph-agent/#use-your-azure-cli-sign-in-for-a-local-run)
+to use your learner account instead of the VM's managed identity.
+
 If installation fails, see
 [Package installation troubleshooting](../../00-getting-ready/01-prerequisites/#package-installation-troubleshooting).
 

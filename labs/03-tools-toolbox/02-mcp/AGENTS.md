@@ -65,8 +65,8 @@ Check azd exit codes before using captured settings; errors can appear on stdout
 |---|---|
 | Setup URL missing or `/health` fails | Check Setting up Foundry; don't provision unrelated resources. |
 | Discovery fails after a health check passes | Use the base URL plus `/mcp`; confirm the current server's four tools. |
-| `401 Unauthorized` from `explore.py` or the agent | Check `INVENTORY_MCP_AUDIENCE` is set and copied; run `az login` again. |
-| `403 Forbidden` from `explore.py` | Check the learner's role and Azure CLI client authorization in setup. Sign in again after a role is assigned; make sure DefaultAzureCredential uses Azure CLI. |
+| `401 Unauthorized` from `explore.py` or the agent | Check `INVENTORY_MCP_AUDIENCE`. For `explore.py`, confirm [local credential selection](../../01-hosted-agent/01-create-langgraph-agent/README.md#use-your-azure-cli-sign-in-for-a-local-run) before checking sign-in. For the hosted agent, check its deployment identity, not CLI sign-in. |
+| `403 Forbidden` from `explore.py` | First confirm the script uses the intended learner identity via [local credential selection](../../01-hosted-agent/01-create-langgraph-agent/README.md#use-your-azure-cli-sign-in-for-a-local-run); then verify `Inventory.Read` and Azure CLI client authorization. Don't grant permissions automatically. |
 | Agent fails to start with `403 Forbidden` | Complete both parts of README step 5 for the agent's identity, allow time for propagation, then redeploy. |
 | Missing `langchain.mcp` | Install this folder's requirements in the existing root virtual environment. |
 | Policy retrieval returns `Forbidden` | Retain Lab 03.1's Search role and settings; wait if the role was just assigned. |

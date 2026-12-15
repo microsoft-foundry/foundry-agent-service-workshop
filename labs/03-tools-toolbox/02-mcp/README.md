@@ -165,9 +165,11 @@ If installation fails, see
     uv run python labs/03-tools-toolbox/02-mcp/explore.py $inventoryUrl
     ```
 
-The supplied [`explore.py`](explore.py) signs in as you with
-`DefaultAzureCredential`, asks Microsoft Entra for a token for
-`INVENTORY_MCP_AUDIENCE`, and sends it with each MCP request. It then prints
+The supplied [`explore.py`](explore.py) uses `DefaultAzureCredential` to get
+a token for `INVENTORY_MCP_AUDIENCE` and sends it with each MCP request. On an
+Azure VM, this may use the VM identity rather than your CLI sign-in. To use
+your learner account, [select Azure CLI for the local command](../../01-hosted-agent/01-create-langgraph-agent/#use-your-azure-cli-sign-in-for-a-local-run).
+The script prints
 the discovered tool names, descriptions, and input schemas. Read the schema for `get_stock`. Why does it
 need a SKU rather than just a product name?
 

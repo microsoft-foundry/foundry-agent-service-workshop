@@ -305,7 +305,7 @@ class PreviewAcceptance(unittest.TestCase):
                         panel = panels.nth(index)
                         expect(panel).to_be_visible()
                         expect(panels.nth(1 - index)).to_be_hidden()
-                        snippet = panel.locator("code").text_content()
+                        snippet = panel.locator("pre > code").text_content()
                         panel.get_by_role("button", name="Copy code", exact=True).click()
                         self.assertEqual(
                             self.page.evaluate("navigator.clipboard.readText()").replace(
@@ -1674,7 +1674,7 @@ class PreviewAcceptance(unittest.TestCase):
             "1. Terminal",
             "Foundry model",
             "No caller token",
-            "Entra token from az login",
+            "Microsoft Entra token",
             "Hardcoded sample orders",
         ):
             expect(diagram.get_by_text(label, exact=True)).to_be_visible()

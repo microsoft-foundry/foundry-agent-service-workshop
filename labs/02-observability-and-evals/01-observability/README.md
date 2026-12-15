@@ -305,9 +305,10 @@ to record whether the response helped the customer.
           'The agent used the order lookup and its answer matches the tool result.'
         ```
 
-    Change `good` to `bad` when the answer did not help. The script uses your
-    signed-in Microsoft Entra identity to query the agent span and write the
-    review to Application Insights. It also enables the Foundry SDK's
+    Change `good` to `bad` when the answer did not help. The script uses
+    `DefaultAzureCredential` to query the agent span and write the review to
+    Application Insights. On an Azure VM, [select Azure CLI for the local command](../../01-hosted-agent/01-create-langgraph-agent/#use-your-azure-cli-sign-in-for-a-local-run)
+    if you intend to run it as your learner account. It also enables the Foundry SDK's
     experimental GenAI tracing; the script doesn't disable Azure Monitor
     tracing or metrics.
 
