@@ -313,8 +313,8 @@ class LearnerIdentity(NamedTuple):
         return LEARNER_IDENTITY_MESSAGES.get(self.failure or "", "")
 
 
-def _token_claims(token) -> dict | None:
-    """Read claims from an access token in memory; never print or store it."""
+def azure_cli_token_claims(token: object) -> dict | None:
+    """Read unverified claims in memory; never print or store the token."""
     value = token.get("accessToken") if isinstance(token, dict) else None
     parts = value.split(".") if isinstance(value, str) else []
     if len(parts) != 3:
@@ -353,7 +353,7 @@ def resolve_learner_identity(
 
     scope = ("--subscription", subscription) if subscription else ()
     token = az_json("account", "get-access-token", "--resource", ARM_RESOURCE, *scope)
-    claims = _token_claims(token)
+    claims = azure_cli_token_claims(token)
     if claims:
         # User tokens carry delegated scopes (scp); app-only tokens don't.
         if claims.get("idtyp") == "app" or "scp" not in claims:

@@ -241,8 +241,10 @@ This lesson doesn't set up private networking.
 `Inventory API readiness: ready` and `Inventory MCP readiness: ready` appear
 separately. Also check `Inventory MCP access: ready` for you and the project
 identity, `Inventory MCP client authorization: ready`, and
-`Inventory MCP authenticated call: ready`. If you opted out, the inventory checks say
-**skipped**. (**Evaluation creation and runs: unverified** is expected.) The
+`Inventory MCP authenticated call: ready`. If that check says **deferred**,
+Azure CLI cached your sign-in token before the role was assigned; setup still
+finishes when the Toolbox call is ready, and the message tells you when to rerun
+the check. If you opted out, the inventory checks say **skipped**. (**Evaluation creation and runs: unverified** is expected.) The
 API check verifies its OpenAPI endpoint, not an authenticated inventory
 operation. The MCP health and authenticated tool checks are separate. A
 `Shopping Toolbox inventory call: ready` message also confirms a call through
