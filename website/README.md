@@ -101,8 +101,9 @@ The `nav` entries in `mkdocs.yml` are the lesson allowlist. A selected
 other `labs/.../index.md` routes read from `hosted-agent-labs/`. Public URLs
 stay unchanged, and no website lesson copy is maintained. Keep parent pages as
 useful overviews and nest their learning subtopics underneath them.
-The sidebar labels a group's parent page **Overview**;
-previous/next links follow the configured reading order. Its numbering does not establish prerequisites.
+The sidebar labels a group's parent page **Overview**. Previous/next links follow
+the lesson order, skipping track landing pages. Lab numbering does not establish
+prerequisites.
 Every lab has the same expandable section treatment, including labs whose only
 current child is their overview. New subtopics can be added without changing
 that lab's navigation style.

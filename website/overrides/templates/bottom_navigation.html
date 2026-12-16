@@ -1,4 +1,12 @@
+{% set previous = page.previous_page %}
+{% set next = page.next_page %}
+{% if previous and not previous.is_homepage and previous.meta.template == "home.html" %}
+  {% set previous = previous.previous_page %}
+{% endif %}
+{% if next and next.meta.template == "home.html" %}
+  {% set next = next.next_page %}
+{% endif %}
 <nav class="lesson-pager" aria-label="Previous and next lessons">
-  {% if page.previous_page %}<a rel="prev" href="{{ page.previous_page.url | url }}"><small>← Previous</small>{{ page.previous_page.title }}</a>{% endif %}
-  {% if page.next_page %}<a rel="next" href="{{ page.next_page.url | url }}"><small>Next →</small>{{ page.next_page.title }}</a>{% endif %}
+  {% if previous %}<a rel="prev" href="{{ previous.url | url }}"><small>← Previous</small>{{ previous.title }}</a>{% endif %}
+  {% if next %}<a rel="next" href="{{ next.url | url }}"><small>Next →</small>{{ next.title }}</a>{% endif %}
 </nav>

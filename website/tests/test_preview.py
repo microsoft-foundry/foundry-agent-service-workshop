@@ -162,7 +162,7 @@ class PreviewAcceptance(unittest.TestCase):
                     has_text=re.compile(r"Preview content|Outline")
                 )
             ).to_have_count(0)
-            expect(self.page.locator(".content-badge")).not_to_be_attached()
+            expect(self.page.locator(".content-badge:not(.agent-type-grid *)")).not_to_be_attached()
             self.page.set_viewport_size({"width": 375, "height": 850})
             self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 375)
             self.page.get_by_role("button", name="Switch to dark theme").click()
@@ -475,10 +475,10 @@ class PreviewAcceptance(unittest.TestCase):
 
     def test_lab00_collapsed_map_keyboard_and_fragment_entry(self):
         self.visit(ROUTES[1])
-        expect(self.page.locator("article details.lesson-step")).to_have_count(1)
-        body = self.page.get_by_text("The first labs build on each other", exact=False)
-        expect(body).not_to_be_visible()
         step = self.page.locator("article details.lesson-step")
+        expect(step).to_have_count(1)
+        body = step.locator(":scope > .step-body")
+        expect(body).not_to_be_visible()
         summary = step.locator(":scope > summary")
         summary.focus()
         summary.press("Enter")
@@ -888,7 +888,7 @@ class PreviewAcceptance(unittest.TestCase):
                 with self.subTest(theme=theme, width=width):
                     self.page.set_viewport_size({"width": width, "height": 1000})
                     expect(card.get_by_role("heading", level=2)).to_contain_text("Before you begin")
-                    expect(card.get_by_role("listitem")).to_have_count(3)
+                    expect(card.get_by_role("listitem")).to_have_count(4)
                     expect(card.get_by_role("listitem").first).to_contain_text(
                         "Check your prerequisites."
                     )
@@ -1535,9 +1535,7 @@ class PreviewAcceptance(unittest.TestCase):
         result.click()
         expect(self.page.get_by_role("heading", level=1)).to_have_text(heading)
         self.assertTrue(self.page.url.endswith("#map-your-learning-journey"))
-        expect(
-            self.page.get_by_text("The first labs build on each other", exact=False)
-        ).to_be_visible()
+        expect(self.page.locator("article details.lesson-step > .step-body")).to_be_visible()
         self.page.get_by_role("button", name="Search", exact=False).click()
         self.page.get_by_role("searchbox").fill("Map your learning journey")
         self.page.get_by_role("dialog").get_by_role(

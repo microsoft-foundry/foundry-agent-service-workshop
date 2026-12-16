@@ -1357,12 +1357,6 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
   background: var(--cp-positive-soft);
 }
 
-.content-badge[data-state="available"] {
-  color: var(--cp-info);
-  border-color: var(--cp-info-ring);
-  background: var(--cp-info-soft);
-}
-
 /* Agent type picker ------------------------------------------------------- */
 .hero-grid-single { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
 .hero-grid-single .hero-copy { max-width: 860px; }
@@ -1389,10 +1383,25 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
   padding: 16px 20px;
   border: 1px solid var(--cp-border);
   border-radius: var(--r-l);
-  background: var(--cp-surface);
+  background: var(--cp-surface-soft);
   color: inherit;
   text-decoration: none;
   transition: border-color .15s var(--ease), box-shadow .2s var(--ease);
+}
+.agent-type-grid [data-state="available"] a {
+  border-color: color-mix(in srgb, var(--tone-ink) 55%, var(--tone-ring));
+  background: var(--tone-bg);
+  box-shadow: var(--shadow);
+}
+.agent-type-grid [data-state="available"] .content-badge {
+  color: var(--tone-ink);
+  border-color: var(--tone-ring);
+  background: var(--cp-surface);
+}
+.agent-type-grid [data-state="coming-soon"] {
+  --tone-ink: var(--cp-text-muted);
+  --tone-bg: var(--cp-surface-strong);
+  --tone-ring: var(--cp-border-strong);
 }
 .agent-type-grid a:hover { border-color: var(--tone-ink); box-shadow: var(--shadow); }
 .agent-type-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
@@ -1400,6 +1409,9 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
 .agent-type-grid h3 { margin: 0; font-size: 17px; font-weight: 620; color: var(--cp-text); }
 .agent-type-grid p { margin: 0 0 10px; font-size: 14px; line-height: 1.65; color: var(--cp-text-muted); }
 .agent-type-grid .agent-type-fit { color: var(--cp-text); }
+.agent-type-grid [data-state="coming-soon"] :is(h3, .agent-type-fit, .content-badge) {
+  color: var(--tone-ink);
+}
 .agent-type-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--cp-border); font-size: 14px; font-weight: 600; color: var(--tone-ink); }
 .agent-type-link .ui-icon { width: 16px; height: 16px; transition: transform .2s var(--ease); }
 .agent-type-grid a:hover .agent-type-link .ui-icon { transform: translateX(3px); }
