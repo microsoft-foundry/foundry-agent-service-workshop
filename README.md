@@ -22,14 +22,14 @@ pieces, so you can keep the framework you already use and focus on the agent.
 
 | Capability | What Foundry provides | What you do | Lab |
 | --- | --- | --- | --- |
-| **Hosting** | Runs and scales your container with an endpoint, versioning, and managed sessions. | Build and deploy the agent. | [01](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/01-hosted-agent/) |
-| **Conversation state** | Stores conversation history and provides a durable state store for graph checkpoints. | Connect a checkpointer to the graph. | [01](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/01-hosted-agent/) |
-| **Observability and evals** | Provides tracing in Application Insights and runs evaluations. | Configure access and evaluation criteria; review the results. | [02](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/02-observability-and-evals/) |
-| **Tools** | A Toolbox exposes policy knowledge, MCP and API tools, and web search through one endpoint. | Connect and authorize sources; handle approvals in the agent. | [03](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/03-tools-toolbox/) |
-| **Memory** | Stores and retrieves scoped profiles and chat summaries across conversations. | Add recall and save steps, and scope memory by signed-in user. | [04](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/04-memory/) |
-| **Security and governance** | Supports identity, access controls, and monitoring. | Learn how security practices apply and review gaps; nothing to provision. | [05](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/05-security-and-governance/) |
-| **Chat experience** | Authorizes signed-in users and streams agent responses. | Run a local web chat that forwards the caller's token. | [06](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/06-user-interface/) |
-| **Latency diagnostics** | Reports hosted-session start types and timing signals, and supports startup snapshots. | Compare sessions, prompts, and optional snapshots. | [07](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/07-latency/) |
+| **Hosting** | Runs and scales your container with an endpoint, versioning, and managed sessions. | Build and deploy the agent. | [01](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/01-hosted-agent/) |
+| **Conversation state** | Stores conversation history and provides a durable state store for graph checkpoints. | Connect a checkpointer to the graph. | [01](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/01-hosted-agent/) |
+| **Observability and evals** | Provides tracing in Application Insights and runs evaluations. | Configure access and evaluation criteria; review the results. | [02](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/02-observability-and-evals/) |
+| **Tools** | A Toolbox exposes policy knowledge, MCP and API tools, and web search through one endpoint. | Connect and authorize sources; handle approvals in the agent. | [03](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/03-tools-toolbox/) |
+| **Memory** | Stores and retrieves scoped profiles and chat summaries across conversations. | Add recall and save steps, and scope memory by signed-in user. | [04](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/04-memory/) |
+| **Security and governance** | Supports identity, access controls, and monitoring. | Learn how security practices apply and review gaps; nothing to provision. | [05](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/05-security-and-governance/) |
+| **Chat experience** | Authorizes signed-in users and streams agent responses. | Run a local web chat that forwards the caller's token. | [06](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/06-user-interface/) |
+| **Latency diagnostics** | Reports hosted-session start types and timing signals, and supports startup snapshots. | Compare sessions, prompts, and optional snapshots. | [07](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/07-latency/) |
 
 You keep your agent code; Foundry supplies managed services around it. You still
 connect services, assign access, and evaluate your application.
@@ -82,10 +82,10 @@ You'll need:
 - Node.js 22+ and npm for the Lab 06 web chat
 - An editor and a shell: Bash on macOS/Linux or PowerShell on Windows
 
-[Getting ready](https://microsoft-foundry.github.io/foundry-agent-service-workshop/getting-started/)
+[Getting ready](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/00-getting-ready/)
 walks you through the tools, the Foundry project, and the model deployment.
 See the full
-[prerequisites](https://microsoft-foundry.github.io/foundry-agent-service-workshop/getting-started/01-prerequisites/)
+[prerequisites](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/00-getting-ready/01-prerequisites/)
 for versions and roles. You can read the lessons before setting anything up.
 
 ## Two ways to take the workshop
@@ -101,7 +101,7 @@ for versions and roles. You can read the lessons before setting anything up.
   The agent explains each concept, asks you to predict results, stops at
   portal-only steps, verifies the outcome, and checks your understanding at the
   end. See
-  [Coding agent setup](https://microsoft-foundry.github.io/foundry-agent-service-workshop/getting-started/02-coding-agent/).
+  [Coding agent setup](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/00-getting-ready/02-coding-agent/).
 
 Both paths use the same labs, data, and checks.
 
@@ -113,15 +113,15 @@ agent from Lab 04. Observability and evaluations are required from Lab 02 onward
 
 | Lab | What you'll do |
 | --- | --- |
-| [00 · Getting ready](https://microsoft-foundry.github.io/foundry-agent-service-workshop/getting-started/) | Meet the scenario, set up your tools, and provision Foundry |
-| [01 · Your first hosted agent](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/01-hosted-agent/) | Build a LangGraph agent and deploy it as a Foundry hosted agent |
-| [02 · Observability and evals](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/02-observability-and-evals/) | Trace requests, establish an evaluation baseline, and compare an improved agent |
-| [03 · Tools and integrations](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/03-tools-toolbox/) | Connect Foundry IQ, an MCP server, an API, and web search through a Toolbox |
-| [04 · Memory](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/04-memory/) | Recall user-scoped context across conversations with Foundry Memory |
-| [05 · Security and governance](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/05-security-and-governance/) | Learn how security practices apply and review gaps; nothing to provision |
-| [06 · Web chat experience](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/06-user-interface/) | Run a local, signed-in web chat with streaming and traces |
-| [07 · Latency diagnostics](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/07-latency/) | Diagnose slow requests in the memory-enabled assistant |
-| [08 · Clean up](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/08-clean-up/) | Optional: remove your agent, its access, and its memories |
+| [00 · Getting ready](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/00-getting-ready/) | Meet the scenario, set up your tools, and provision Foundry |
+| [01 · Your first hosted agent](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/01-hosted-agent/) | Build a LangGraph agent and deploy it as a Foundry hosted agent |
+| [02 · Observability and evals](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/02-observability-and-evals/) | Trace requests, establish an evaluation baseline, and compare an improved agent |
+| [03 · Tools and integrations](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/03-tools-toolbox/) | Connect Foundry IQ, an MCP server, an API, and web search through a Toolbox |
+| [04 · Memory](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/04-memory/) | Recall user-scoped context across conversations with Foundry Memory |
+| [05 · Security and governance](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/05-security-and-governance/) | Learn how security practices apply and review gaps; nothing to provision |
+| [06 · Web chat experience](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/06-user-interface/) | Run a local, signed-in web chat with streaming and traces |
+| [07 · Latency diagnostics](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/07-latency/) | Diagnose slow requests in the memory-enabled assistant |
+| [08 · Clean up](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/08-clean-up/) | Optional: remove your agent, its access, and its memories |
 
 For the no-code path, start with [Prompt agent Lab 01](prompt-agent-labs/01-prompt-agent/).
 
@@ -140,7 +140,7 @@ website/            Source for the workshop's documentation site
 ## Learn more
 
 - [Architecture](docs/architecture.md): how the pieces fit together
-- [Security in this workshop](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/05-security-and-governance/01-security-in-this-workshop/)
+- [Security in this workshop](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/05-security-and-governance/01-security-in-this-workshop/)
   and the [security reference](docs/security.md) for identity flow, roles, and
   threat model
 - [Sample datasets](data/synthetic/README.md)
