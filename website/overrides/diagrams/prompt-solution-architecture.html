@@ -1,11 +1,12 @@
 {% set icons = 'assets/icons.svg' | url %}
 {% macro card(x, y, width, glyph, title, detail, tone="") -%}
+  {% set compact = width < 180 %}
   <g class="diagram-node diagram-card{% if tone %} diagram-{{ tone }}{% endif %}">
     <rect x="{{ x }}" y="{{ y }}" width="{{ width }}" height="74" rx="10"/>
     <rect class="diagram-icon-tile" x="{{ x + 12 }}" y="{{ y + 14 }}" width="32" height="32" rx="8"/>
     <svg class="ui-icon" x="{{ x + 19 }}" y="{{ y + 21 }}" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="{{ icons }}#{{ glyph }}"/></svg>
     <text x="{{ x + 56 }}" y="{{ y + 31 }}">{{ title | e }}</text>
-    <text class="diagram-subtext" x="{{ x + 56 }}" y="{{ y + 50 }}">{{ detail | e }}</text>
+    <text class="diagram-subtext" x="{{ x + (12 if compact else 56) }}" y="{{ y + (62 if compact else 50) }}">{{ detail | e }}</text>
   </g>
 {%- endmacro %}
 <figure class="architecture solution-architecture" aria-labelledby="prompt-solution-caption">

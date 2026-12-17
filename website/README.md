@@ -102,8 +102,9 @@ other `labs/.../index.md` routes read from `hosted-agent-labs/`. Prompt lessons
 under `prompt-agents/` read from `prompt-agent-labs/`; the track landing page
 lives in `content/prompt-agents/`. The end-to-end prompt topology uses
 `overrides/diagrams/prompt-solution-architecture.html`. The maps in `prompt_architecture.py`
-are shared by the landing page's lab-by-lab view and the individual lessons. Public URLs
-stay unchanged, and no website lesson copy is maintained. Keep parent pages as
+are for individual lessons. Leave room for wider system fonts when editing SVG labels;
+the browser checks measure text against its card. Public URLs stay unchanged, and no
+website lesson copy is maintained. Keep parent pages as
 useful overviews and nest their learning subtopics underneath them.
 The sidebar labels a group's parent page **Overview**. Previous/next links follow
 the lesson order, skipping track landing pages. Lab numbering does not establish

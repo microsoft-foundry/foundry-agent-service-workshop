@@ -1775,6 +1775,32 @@ class PreviewAcceptance(unittest.TestCase):
         self.page.get_by_role("link", name="All agent types").click()
         self.assertTrue(self.page.url.endswith("#choose-agent-type"))
 
+    def assert_prompt_diagram_labels_fit(self, diagram):
+        cards = diagram.locator(".diagram-node")
+        expect(cards.first).to_be_visible()
+        overflows = cards.evaluate_all(
+            """nodes => nodes.flatMap(node => {
+                const card = node.querySelector('rect').getBBox();
+                return [...node.querySelectorAll('text')].flatMap(text => {
+                    const overflows = [];
+                    const originalFont = text.style.fontFamily;
+                    // Exercise a wider system font without adding a web font.
+                    for (const font of ['', 'Verdana, system-ui, sans-serif']) {
+                        if (font) text.style.fontFamily = font;
+                        const box = text.getBBox();
+                        if (box.x < card.x || box.y < card.y ||
+                            box.x + box.width > card.x + card.width - 6 ||
+                            box.y + box.height > card.y + card.height) {
+                            overflows.push(`${font || 'default'}: ${text.textContent}`);
+                        }
+                    }
+                    text.style.fontFamily = originalFont;
+                    return overflows;
+                });
+            })"""
+        )
+        self.assertEqual(overflows, [], "Architecture labels must fit inside their cards")
+
     def test_prompt_agent_journey_and_responsive_architecture(self):
         sections = self.page.locator(".home-sections > section")
         self.visit(HOSTED)
@@ -1806,18 +1832,7 @@ class PreviewAcceptance(unittest.TestCase):
                 expect(canvas.locator(".map-stage-improve")).to_contain_text("Evaluations")
                 expect(canvas.locator(".map-stage-improve")).to_contain_text("Trace review")
                 expect(overview).to_be_visible()
-                self.assertTrue(
-                    overview.locator(".diagram-node").evaluate_all(
-                        """nodes => nodes.every(node => {
-                            const card = node.querySelector('rect').getBBox();
-                            return [...node.querySelectorAll('text')].every(text => {
-                                const box = text.getBBox();
-                                return box.x + box.width <= card.x + card.width - 6;
-                            });
-                        })"""
-                    ),
-                    "Architecture labels must fit inside their cards",
-                )
+                self.assert_prompt_diagram_labels_fit(overview)
                 self.assertLessEqual(
                     self.page.evaluate("document.documentElement.scrollWidth"), width
                 )
@@ -1833,7 +1848,10 @@ class PreviewAcceptance(unittest.TestCase):
         for index, route in enumerate(PROMPT_ROUTES):
             with self.subTest(route=route):
                 expect(self.page).to_have_url(self.base + route)
-                expect(self.page.locator("article .prompt-flow")).to_be_visible()
+                diagram = self.page.locator("article .prompt-flow")
+                expect(diagram).to_be_visible()
+                with self.subTest(check="diagram labels"):
+                    self.assert_prompt_diagram_labels_fit(diagram)
                 next_lesson = self.page.locator(".lesson-pager a[rel=next]")
                 if index + 1 == len(PROMPT_ROUTES):
                     expect(next_lesson).to_have_count(0)
@@ -1843,17 +1861,7 @@ class PreviewAcceptance(unittest.TestCase):
         self.visit("prompt-agents/02-tools-and-skills/02-foundry-iq/")
         figure = self.page.locator("article .prompt-flow")
         expect(figure).to_contain_text("Keyless Search project connection")
-        self.assertTrue(
-            figure.locator("svg .diagram-node").evaluate_all(
-                """nodes => nodes.every(node => {
-                    const card = node.querySelector('rect').getBBox();
-                    return [...node.querySelectorAll('text')].every(text => {
-                        const box = text.getBBox();
-                        return box.x + box.width < card.x + card.width;
-                    });
-                })"""
-            )
-        )
+        self.assert_prompt_diagram_labels_fit(figure)
         self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 320)
         canvas = figure.get_by_role("region")
         self.assertTrue(canvas.evaluate("el => el.scrollWidth > el.clientWidth"))

@@ -43,7 +43,8 @@ ICONS = {
 COLUMNS = ((24, 196), (244, 380), (648, 228))
 CARD_TOP = 96
 ROW_GAP = 30
-TITLE_CHAR, DETAIL_CHAR = 7.9, 6.1  # Conservative average advance widths at 14px and 11px.
+# Budget extra space for wider system fonts at 14px and 11px.
+TITLE_CHAR, DETAIL_CHAR = 9.0, 6.6
 
 
 def card(label, detail, icon, tone=None):
