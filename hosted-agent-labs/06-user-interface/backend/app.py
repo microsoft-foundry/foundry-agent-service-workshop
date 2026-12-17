@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import quote, urlsplit
 from uuid import uuid4
 
@@ -69,9 +69,9 @@ class Settings:
         agent_name = os.environ.get("FOUNDRY_AGENT_NAME", "").strip()
         webchat_origin = normalize_webchat_origin(os.environ.get("WEBCHAT_ORIGIN"))
         if not endpoint:
-            raise RuntimeError("FOUNDRY_PROJECT_ENDPOINT is missing from the Lab 06 .env file.")
+            raise RuntimeError("FOUNDRY_PROJECT_ENDPOINT is missing from the web chat .env file.")
         if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", agent_name):
-            raise RuntimeError("FOUNDRY_AGENT_NAME is missing or invalid in the Lab 06 .env file.")
+            raise RuntimeError("FOUNDRY_AGENT_NAME is missing or invalid in the web chat .env file.")
         return cls(
             project_endpoint=endpoint,
             agent_name=agent_name,
@@ -79,16 +79,22 @@ class Settings:
         )
 
 
+AgentKind = Literal["hosted", "prompt"]
+
+
 class ChatRequest(BaseModel):
     text: str = Field(min_length=1, max_length=8000)
     agent_version: str = Field(min_length=1, max_length=32)
+    agent_kind: AgentKind = "hosted"
     session_id: str | None = None
     previous_response_id: str | None = None
 
 
 class ApprovalRequest(BaseModel):
     agent_version: str = Field(min_length=1, max_length=32)
-    session_id: str = Field(min_length=1)
+    agent_kind: AgentKind = "hosted"
+    # Prompt agents have no hosted session; they continue from previous_response_id.
+    session_id: str | None = Field(default=None, min_length=1)
     previous_response_id: str = Field(min_length=1)
     approval_request_id: str = Field(min_length=1)
     approve: bool
@@ -137,8 +143,30 @@ DIRECT_TOOL_SOURCES = {
 }
 
 
-def tool_source(item: dict[str, Any]) -> str | None:
-    if item.get("type") == "mcp_call":
+# Built-in tools that a prompt agent runs on the server report their own item type.
+BUILT_IN_TOOL_SOURCES = {
+    "web_search_call": "Web search",
+    "openapi_call": "OpenAPI",
+    "file_search_call": "File search",
+}
+
+TOOL_ITEM_TYPES = {
+    "mcp_call",
+    "function_call",
+    "function_call_output",
+    "tool_call",
+    *BUILT_IN_TOOL_SOURCES,
+}
+
+
+def tool_source(item: dict[str, Any], agent_kind: AgentKind = "hosted") -> str | None:
+    item_type = item.get("type")
+    if item_type in BUILT_IN_TOOL_SOURCES:
+        return BUILT_IN_TOOL_SOURCES[item_type]
+    if agent_kind == "prompt" and item_type in {"mcp_call", "mcp_approval_request"}:
+        label = item.get("server_label")
+        return f"MCP · {label}" if label else "MCP"
+    if item_type == "mcp_call":
         return "Direct MCP"
 
     name = item.get("name")
@@ -151,17 +179,21 @@ def tool_source(item: dict[str, Any]) -> str | None:
     return DIRECT_TOOL_SOURCES.get(name, "Unknown source")
 
 
-def tool_payload(item: dict[str, Any], status: str) -> dict[str, Any]:
+def tool_payload(item: dict[str, Any], status: str, agent_kind: AgentKind = "hosted") -> dict[str, Any]:
     payload = {
         "id": item.get("call_id") or item.get("id") or item.get("name") or "tool",
         "status": status,
     }
-    source = tool_source(item)
+    source = tool_source(item, agent_kind)
     if source is not None:
         payload["source"] = source
     for field in ("name", "arguments"):
         if field in item:
             payload[field] = item[field]
+    if "name" not in payload and item.get("type") in BUILT_IN_TOOL_SOURCES:
+        payload["name"] = BUILT_IN_TOOL_SOURCES[item["type"]]
+    if "arguments" not in payload and "action" in item:
+        payload["arguments"] = item["action"]
     if "output" in item:
         payload["result"] = item["output"]
     elif "result" in item:
@@ -192,7 +224,11 @@ def approval_actions(item: dict[str, Any]) -> list[dict[str, Any]]:
         return []
     value = arguments.get("value", arguments)
     actions = value.get("action_requests", []) if isinstance(value, dict) else []
-    return [action for action in actions if isinstance(action, dict)]
+    actions = [action for action in actions if isinstance(action, dict)]
+    if not actions and item.get("name"):
+        # A prompt agent asks to approve one MCP tool call at a time.
+        actions = [{"name": item["name"], "server_label": item.get("server_label")}]
+    return actions
 
 
 async def stream_agent_response(
@@ -204,9 +240,12 @@ async def stream_agent_response(
     previous_response_id: str | None,
     user_text: str | None = None,
     approval: ApprovalRequest | None = None,
+    agent_kind: AgentKind = "hosted",
 ) -> AsyncIterator[str]:
     async with httpx.AsyncClient(transport=transport, timeout=None) as client:
-        if session_id is None:
+        # Hosted agents run in a session bound to one version. Prompt agents don't
+        # use sessions, so each request names the version with agent_reference.
+        if agent_kind == "hosted" and session_id is None:
             try:
                 session_response = await client.post(
                     agent_url(settings, "endpoint/sessions"),
@@ -253,7 +292,14 @@ async def stream_agent_response(
                     "approve": approval.approve,
                 }
             ]
-        payload["agent_session_id"] = session_id
+        if agent_kind == "hosted":
+            payload["agent_session_id"] = session_id
+        else:
+            payload["agent_reference"] = {
+                "type": "agent_reference",
+                "name": settings.agent_name,
+                "version": version,
+            }
         if previous_response_id:
             payload["previous_response_id"] = previous_response_id
 
@@ -307,9 +353,9 @@ async def stream_agent_response(
                                 pending_approvals.append((request_id, approval_actions(item)))
                                 yield event_stream(
                                     "tool",
-                                    tool_payload(item, "waiting for your approval"),
+                                    tool_payload(item, "waiting for your approval", agent_kind),
                                 )
-                        elif item_type in {"mcp_call", "function_call", "function_call_output", "tool_call"}:
+                        elif item_type in TOOL_ITEM_TYPES:
                             status = (
                                 "running"
                                 if event_type == "response.output_item.added"
@@ -318,13 +364,16 @@ async def stream_agent_response(
                             status = item.get("status") or status
                             if item_type == "function_call" and status == "completed" and "output" not in item:
                                 status = "running"
-                            yield event_stream("tool", tool_payload(item, status))
+                            yield event_stream("tool", tool_payload(item, status, agent_kind))
                     elif event_type == "response.completed":
                         result = item_event.get("response", {})
                         response_id = result.get("id")
                         for item in result.get("output", []):
                             if isinstance(item, dict) and item.get("type") in {"function_call_output", "mcp_call"}:
-                                yield event_stream("tool", tool_payload(item, item.get("status") or "completed"))
+                                yield event_stream(
+                                    "tool",
+                                    tool_payload(item, item.get("status") or "completed", agent_kind),
+                                )
                         for request_id, actions in pending_approvals:
                             yield event_stream(
                                 "approval_required",
@@ -378,9 +427,13 @@ async def annotate_trace(
         if "InstrumentationKey" not in parts or "IngestionEndpoint" not in parts:
             raise HTTPException(502, "The tracing connection has no usable Application Insights connection string.")
 
-        # Find the agent span that holds the response you reviewed.
-        query = f"""requests
-| where operation_Id == '{request.trace_id}' and name == 'invoke_agent'
+        # Find the agent span that holds the response you reviewed. A hosted agent
+        # records it as the request "invoke_agent"; a prompt agent records it as the
+        # dependency "invoke_agent <name>:<version>".
+        query = f"""union requests, dependencies
+| where operation_Id == '{request.trace_id}'
+| where name == 'invoke_agent' or name startswith 'invoke_agent '
+| order by itemType desc
 | project id, agent = tostring(customDimensions['gen_ai.agent.name'])
 | take 1"""
         response = await client.post(
@@ -499,6 +552,7 @@ def create_app(
             {
                 "version": str(item.get("version", "")),
                 "status": item.get("status", "unknown"),
+                "kind": "prompt" if (item.get("definition") or {}).get("kind") == "prompt" else "hosted",
             }
             for item in items
             if isinstance(item, dict) and item.get("version")
@@ -520,6 +574,7 @@ def create_app(
                 request.session_id,
                 request.previous_response_id,
                 user_text=request.text,
+                agent_kind=request.agent_kind,
             ),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
@@ -540,6 +595,7 @@ def create_app(
                 request.session_id,
                 request.previous_response_id,
                 approval=request,
+                agent_kind=request.agent_kind,
             ),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},

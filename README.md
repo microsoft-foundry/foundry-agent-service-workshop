@@ -123,14 +123,14 @@ agent from Lab 04. Observability and evaluations are required from Lab 02 onward
 | [07 · Latency diagnostics](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/07-latency/) | Diagnose slow requests in the memory-enabled assistant |
 | [08 · Clean up](https://microsoft-foundry.github.io/foundry-agent-service-workshop/hosted-agent-labs/08-clean-up/) | Optional: remove your agent, its access, and its memories |
 
-The [prompt agent track](prompt-agent-labs/) is coming soon.
+For the no-code path, start with [Prompt agent Lab 01](prompt-agent-labs/01-prompt-agent/).
 
 ## What's in this repo
 
 ```text
 getting-started/    Shared scenario, prerequisites, coding agent setup, and Foundry setup lesson
 hosted-agent-labs/  One folder per hosted lab: README.md is the lesson, AGENTS.md guides coding agents
-prompt-agent-labs/  Prompt agent track (coming soon)
+prompt-agent-labs/  Prompt agent track, starting with a tool-free Shopping Assistant
 setup-foundry/      One-time Foundry provisioning and the sample services the labs call
 data/synthetic/     Sample customers, orders, products, and return-policy documents
 docs/               Architecture, design decisions, and the security reference

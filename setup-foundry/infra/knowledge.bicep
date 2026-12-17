@@ -61,6 +61,30 @@ module createdSearch 'knowledge-search-create.bicep' = if (reuseSearchService !=
   }
 }
 
+var searchServiceId = reuseSearchService == 'true'
+  ? (reusedSearch.?outputs.?serviceId ?? '')
+  : (createdSearch.?outputs.?serviceId ?? '')
+var searchEndpoint = reuseSearchService == 'true'
+  ? (reusedSearch.?outputs.?endpoint ?? '')
+  : (createdSearch.?outputs.?endpoint ?? '')
+
+// Waits for the embedding deployment, because the account rejects concurrent child writes.
+module searchConnection 'knowledge-search-connection.bicep' = {
+  name: 'search-connection-${moduleSuffix}'
+  params: {
+    accountName: accountName
+    projectName: projectName
+    searchServiceId: searchServiceId
+    searchEndpoint: searchEndpoint
+    ownerToken: ownerToken
+    deploymentId: deploymentId
+  }
+  dependsOn: [
+    reusedEmbedding
+    createdEmbedding
+  ]
+}
+
 output AZURE_AI_SEARCH_SERVICE_ID string = reuseSearchService == 'true'
   ? (reusedSearch.?outputs.?serviceId ?? '')
   : (createdSearch.?outputs.?serviceId ?? '')

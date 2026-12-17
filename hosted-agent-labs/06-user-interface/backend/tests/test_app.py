@@ -63,7 +63,7 @@ class ApiTests(unittest.TestCase):
                 200,
                 json={
                     "data": [
-                        {"version": "4", "status": "active"},
+                        {"version": "4", "status": "active", "definition": {"kind": "prompt"}},
                         {"version": "3", "status": "inactive"},
                     ]
                 },
@@ -76,6 +76,7 @@ class ApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual([item["version"] for item in response.json()["versions"]], ["4", "3"])
+        self.assertEqual([item["kind"] for item in response.json()["versions"]], ["prompt", "hosted"])
         self.assertEqual(seen["authorization"], "Bearer user-foundry-token")
         self.assertIn("/agents/shopping-assistant-lab01/versions?api-version=v1", seen["url"])
         self.assertEqual(seen["order"], "desc")
@@ -168,6 +169,83 @@ class ApiTests(unittest.TestCase):
             ],
         )
         self.assertEqual(requests[0].headers["authorization"], "Bearer user-foundry-token")
+
+    def test_prompt_agent_chat_pins_version_without_a_session(self):
+        calls = []
+        items = [
+            {"type": "response.output_item.done", "item": {
+                "type": "web_search_call", "id": "ws-1", "status": "completed",
+                "action": {"type": "search", "query": "return policy"},
+            }},
+            {"type": "response.completed", "response": {"id": "resp-2"}},
+        ]
+
+        def respond(request: httpx.Request) -> httpx.Response:
+            calls.append(request)
+            return httpx.Response(
+                200, headers={"content-type": "text/event-stream"},
+                content="\n\n".join(f"data: {json.dumps(item)}" for item in items),
+            )
+
+        client = TestClient(create_app(SETTINGS, httpx.MockTransport(respond)))
+        response = client.post(
+            "/api/chat/stream",
+            headers={"Authorization": "Bearer user-foundry-token"},
+            json={
+                "text": "And for shoes?",
+                "agent_version": "2",
+                "agent_kind": "prompt",
+                "previous_response_id": "resp-1",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(calls[0].url.path.endswith("/endpoint/protocols/openai/responses"))
+        body = json.loads(calls[0].content)
+        self.assertNotIn("agent_session_id", body)
+        self.assertEqual(body["previous_response_id"], "resp-1")
+        self.assertEqual(
+            body["agent_reference"],
+            {"type": "agent_reference", "name": "shopping-assistant-lab01", "version": "2"},
+        )
+        self.assertIn('"source": "Web search"', response.text)
+        self.assertIn('"query": "return policy"', response.text)
+
+    def test_prompt_agent_approval_needs_no_session(self):
+        requests = []
+        items = [
+            {"type": "response.output_item.done", "item": {
+                "type": "mcp_approval_request", "id": "mcpr-1", "name": "get_stock",
+                "server_label": "toolbox", "arguments": '{"sku":"TENT-1"}',
+            }},
+            {"type": "response.completed", "response": {"id": "resp-3"}},
+        ]
+
+        def respond(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return httpx.Response(
+                200, headers={"content-type": "text/event-stream"},
+                content="\n\n".join(f"data: {json.dumps(item)}" for item in items),
+            )
+
+        client = TestClient(create_app(SETTINGS, httpx.MockTransport(respond)))
+        response = client.post(
+            "/api/chat/approve",
+            headers={"Authorization": "Bearer user-foundry-token"},
+            json={
+                "agent_version": "2",
+                "agent_kind": "prompt",
+                "previous_response_id": "resp-1",
+                "approval_request_id": "approval-1",
+                "approve": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        body = json.loads(requests[0].content)
+        self.assertNotIn("agent_session_id", body)
+        self.assertEqual(body["input"][0]["approve"], True)
+        self.assertIn('"source": "MCP \\u00b7 toolbox"', response.text)
+        self.assertIn('"actions": [{"name": "get_stock", "server_label": "toolbox"}]', response.text)
 
     def test_tool_event_keeps_arguments_and_result_expandable(self):
         payload = tool_payload(
@@ -286,7 +364,10 @@ class ApiTests(unittest.TestCase):
         connections, query, track = calls
         self.assertEqual(connections.headers["authorization"], "Bearer foundry-token")
         self.assertEqual(query.headers["authorization"], "Bearer logs-token")
-        self.assertIn(TRACE_ID, json.loads(query.content)["query"])
+        kql = json.loads(query.content)["query"]
+        self.assertIn(TRACE_ID, kql)
+        self.assertIn("union requests, dependencies", kql)
+        self.assertIn("name startswith 'invoke_agent '", kql)
         self.assertEqual(str(track.url), "https://ingest.example/v2.1/track")
         self.assertEqual(track.headers["authorization"], "Bearer monitor-token")
         [envelope] = json.loads(track.content)

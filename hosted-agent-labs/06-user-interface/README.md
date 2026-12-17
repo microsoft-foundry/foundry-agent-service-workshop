@@ -16,6 +16,10 @@ This lab stands on its own. It works with any deployed version of
 `shopping-assistant-<LAB_ID>`, so you can do it right after Lab 01 or at the
 end. The more labs you've done, the more tools you'll see the assistant use.
 
+The same app also works with prompt agents. The prompt track's
+[Lab 05](../../prompt-agent-labs/05-user-interface/) points it at a prompt agent
+instead.
+
 ## What you'll build
 
 The browser signs in with MSAL and requests a delegated Foundry access token.

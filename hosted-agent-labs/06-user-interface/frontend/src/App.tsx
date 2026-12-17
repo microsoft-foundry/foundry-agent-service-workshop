@@ -9,7 +9,8 @@ import { AnnotationForm, type AnnotationInput } from "./Annotation";
 import { resolveApiBaseUrl } from "./origin";
 import { agentTracesUrl, responseTracesUrl } from "./traces";
 
-type Version = { version: string; status: string };
+type AgentKind = "hosted" | "prompt";
+type Version = { version: string; status: string; kind?: AgentKind };
 type ToolActivity = {
   id: string;
   name: string;
@@ -21,7 +22,7 @@ type ToolActivity = {
 type Approval = {
   approvalRequestId: string;
   responseId: string;
-  sessionId: string;
+  sessionId?: string;
   actions: Array<Record<string, unknown>>;
   decided?: boolean;
 };
@@ -38,6 +39,7 @@ type Message = {
 type Conversation = {
   id: string;
   version: string;
+  kind: AgentKind;
   sessionId?: string;
   previousResponseId?: string;
   messages: Message[];
@@ -195,6 +197,7 @@ export default function App() {
     const conversation: Conversation = {
       id: crypto.randomUUID(),
       version,
+      kind: versions.find((item) => item.version === version)?.kind ?? "hosted",
       messages: [],
     };
     setConversations((existing) => [...existing, conversation]);
@@ -291,7 +294,7 @@ export default function App() {
           approval: {
             approvalRequestId: value.approvalRequestId ?? "",
             responseId: value.responseId ?? "",
-            sessionId: value.sessionId ?? "",
+            sessionId: value.sessionId,
             actions: value.actions ?? [],
           },
         }));
@@ -341,6 +344,7 @@ export default function App() {
         {
           text: text.trim(),
           agent_version: conversation.version,
+          agent_kind: conversation.kind,
           session_id: conversation.sessionId,
           previous_response_id: conversation.previousResponseId,
         },
@@ -354,7 +358,8 @@ export default function App() {
   }
 
   async function decideApproval(message: Message, approve: boolean) {
-    if (!active?.sessionId || !message.approval || busy) return;
+    if (!active || !message.approval || busy) return;
+    if (active.kind === "hosted" && !message.approval.sessionId) return;
     const request = message.approval;
     setBusy(true);
     setError("");
@@ -363,6 +368,7 @@ export default function App() {
         "/api/chat/approve",
         {
           agent_version: active.version,
+          agent_kind: active.kind,
           session_id: request.sessionId,
           previous_response_id: request.responseId,
           approval_request_id: request.approvalRequestId,
@@ -475,8 +481,17 @@ export default function App() {
           <>
             <section className="conversation-meta" aria-label="Conversation details">
               <span><b>Requested version</b> {active.version} <small>({statusLabel || "selected"})</small></span>
-              <span><b>Session ID</b> <code>{active.sessionId ?? "Created when you send a message"}</code></span>
-              <span className="version-note">A version change starts a new conversation. An idle Foundry session may resume on the endpoint's selected version.</span>
+              {active.kind === "prompt" ? (
+                <>
+                  <span><b>Previous response ID</b> <code>{active.previousResponseId ?? "Set after the first reply"}</code></span>
+                  <span className="version-note">Prompt agent: no session. Each turn sends the previous response ID and pins version {active.version}.</span>
+                </>
+              ) : (
+                <>
+                  <span><b>Session ID</b> <code>{active.sessionId ?? "Created when you send a message"}</code></span>
+                  <span className="version-note">A version change starts a new conversation. An idle Foundry session may resume on the endpoint's selected version.</span>
+                </>
+              )}
             </section>
             <section className="messages" aria-live="polite">
               {active.messages.length === 0 && (
