@@ -1,0 +1,59 @@
+{% set icons = 'assets/icons.svg' | url %}
+{% macro card(x, y, width, glyph, title, detail, tone="") -%}
+  <g class="diagram-node diagram-card{% if tone %} diagram-{{ tone }}{% endif %}">
+    <rect x="{{ x }}" y="{{ y }}" width="{{ width }}" height="74" rx="10"/>
+    <rect class="diagram-icon-tile" x="{{ x + 12 }}" y="{{ y + 14 }}" width="32" height="32" rx="8"/>
+    <svg class="ui-icon" x="{{ x + 19 }}" y="{{ y + 21 }}" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="{{ icons }}#{{ glyph }}"/></svg>
+    <text x="{{ x + 56 }}" y="{{ y + 31 }}">{{ title | e }}</text>
+    <text class="diagram-subtext" x="{{ x + 56 }}" y="{{ y + 50 }}">{{ detail | e }}</text>
+  </g>
+{%- endmacro %}
+<figure class="architecture solution-architecture" aria-labelledby="prompt-solution-caption">
+  <div class="architecture-toolbar"><span>WHAT YOU'LL BUILD</span></div>
+  <div class="diagram-canvas" role="region" aria-label="Shopping Assistant prompt architecture diagram; scroll horizontally on small screens" tabindex="0">
+    <svg class="solution-topology" viewBox="0 0 1040 454" role="img" aria-labelledby="prompt-solution-title prompt-solution-description">
+      <title id="prompt-solution-title">Shopping Assistant prompt agent architecture</title>
+      <desc id="prompt-solution-description">In the workshop you play the customer, signing in with Microsoft Entra ID to chat in the Foundry Playground or the workshop web chat. The local web chat forwards the user's delegated token to the Foundry Responses API. Foundry loads the saved standard prompt agent, runs its instructions on a deployed chat model, and calls tools as needed. Built-in Web Search answers public questions. The shared Toolbox calls Foundry IQ on Azure AI Search for store policy, the inventory MCP server for streetwear stock, and an OpenAPI service for outdoor products. Tool connections use the project identity or a key stored in the connection. Request and tool traces flow to Application Insights, and you use the Foundry portal to review traces and evaluate a saved agent version against synthetic return cases.</desc>
+      <defs>
+        <marker id="prompt-solution-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="diagram-arrow" d="M1 1 7 4 1 7Z"/>
+        </marker>
+      </defs>
+      <g class="diagram-cluster">
+        <rect x="24" y="28" width="180" height="398" rx="14"/>
+        <text x="40" y="56">USERS &amp; CLIENTS</text>
+        <rect x="816" y="28" width="200" height="398" rx="14"/>
+        <text x="832" y="56">YOUR AZURE RESOURCES</text>
+      </g>
+      <g class="diagram-boundary diagram-runtime">
+        <rect x="230" y="28" width="560" height="398" rx="14"/>
+        <svg class="ui-icon" x="246" y="44" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="{{ icons }}#bot"/></svg>
+        <text x="274" y="57">FOUNDRY AGENT SERVICE</text>
+        <text class="diagram-runtime-caption" x="246" y="80">Your Microsoft Foundry project</text>
+      </g>
+      <g class="diagram-connectors" fill="none" marker-end="url(#prompt-solution-arrow)">
+        <path d="M192 133 H360" marker-start="url(#prompt-solution-arrow)"/>
+        <path d="M192 247 H209 Q217 247 217 239 V161 Q217 153 225 153 H360" marker-start="url(#prompt-solution-arrow)"/>
+        <path d="M410 170 L328 210" marker-start="url(#prompt-solution-arrow)"/>
+        <path d="M510 170 V210" marker-start="url(#prompt-solution-arrow)"/>
+        <path d="M610 170 L692 210" marker-start="url(#prompt-solution-arrow)"/>
+        <path d="M774 233 H796 Q804 233 804 225 V141 Q804 133 812 133 H828" marker-start="url(#prompt-solution-arrow)"/>
+        <path d="M774 261 H828" marker-start="url(#prompt-solution-arrow)"/>
+        <path class="diagram-telemetry" d="M774 361 H828"/>
+      </g>
+      {{ card(36, 96, 156, "chat", "Playground", "Entra ID · Lab 01") }}
+      {{ card(36, 210, 156, "chat", "Web chat", "Entra ID · Lab 05") }}
+      {{ card(36, 324, 156, "compass", "Developer", "Foundry portal") }}
+      {{ card(360, 96, 300, "layers", "Shopping Assistant", "Prompt agent · Responses API · Lab 01", "agent") }}
+      {{ card(246, 210, 164, "spark", "Chat model", "Model deployment") }}
+      {{ card(428, 210, 164, "search", "Web Search", "Public web · 02.1") }}
+      {{ card(610, 210, 164, "tools", "Toolbox", "MCP · Lab 02.5") }}
+      {{ card(246, 324, 255, "shield", "Identity and access", "Entra ID and tool access · Lab 04", "positive") }}
+      {{ card(519, 324, 255, "activity", "Tracing and evaluations", "Spans and scores · Labs 01, 03", "positive") }}
+      {{ card(828, 96, 176, "search", "Foundry IQ", "On Azure AI Search") }}
+      {{ card(828, 210, 176, "cloud", "Inventory", "API and MCP server") }}
+      {{ card(828, 324, 176, "activity", "App Insights", "Trace telemetry") }}
+    </svg>
+  </div>
+  <figcaption id="prompt-solution-caption">The assistant at the end of Lab 05. Two-way arrows show calls that return a result; dashed arrows show trace telemetry. Lab 02 first attaches policy and inventory directly, then routes them through Toolbox. Web Search stays separate.</figcaption>
+</figure>

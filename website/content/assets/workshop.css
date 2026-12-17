@@ -1499,7 +1499,18 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
 .architecture > svg, .diagram-canvas > svg { width: 100%; min-width: 560px; display: block; }
 .diagram-canvas { overflow-x: auto; overscroll-behavior-inline: contain; padding: 8px 0; }
 .diagram-canvas > svg { min-width: 680px; }
-.diagram-canvas > .hosted-agent-flow { min-width: 760px; }
+.diagram-canvas > :is(.hosted-agent-flow, .solution-topology) { min-width: 760px; }
+#architecture-by-lab .lesson-step {
+  margin: 10px 0;
+  border: 1px solid var(--cp-border);
+  border-radius: 12px;
+  background: var(--cp-bg-elevated);
+  overflow: clip;
+}
+#architecture-by-lab .lesson-step > summary { cursor: pointer; padding: 14px 18px; font-weight: 600; }
+#architecture-by-lab .lesson-step > summary:hover { background: var(--cp-surface-soft); }
+#architecture-by-lab .lesson-step > p { padding: 0 18px; }
+#architecture-by-lab .prompt-flow { margin: 0; border-radius: 0; }
 .diagram-canvas:focus-visible { outline-offset: -4px; }
 .diagram-canvas .diagram-connectors { stroke: var(--cp-text-soft); }
 .diagram-cluster rect { fill: var(--cp-bg-elevated); stroke: var(--cp-border); stroke-dasharray: 4 5; }

@@ -36,7 +36,7 @@
         </div>
       </div>
     </section>
-    {% set architecture %}{% include "diagrams/solution-architecture.html" %}{% endset %}
+    {% set architecture %}{% include ("diagrams/prompt-solution-architecture.html" if meta.pillars == "prompt" else "diagrams/solution-architecture.html") %}{% endset %}
     <div class="landing-container home-sections">{{ page.content | replace("<!-- solution-architecture -->", architecture) }}</div>
   </main>
   {% include "templates/footer.html" %}

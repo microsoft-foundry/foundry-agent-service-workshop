@@ -622,9 +622,8 @@ state. Confirm when prompted, and don't add `--force`.
 
 ## Next steps
 
-Continue with the hosted agent track at
-[Your first agent](../../hosted-agent-labs/01-hosted-agent/). The
-[prompt agent track](../../prompt-agent-labs/) is coming soon.
+Continue with [Your first agent](../../hosted-agent-labs/01-hosted-agent/) in the hosted track
+or start the [prompt agent track](../../prompt-agent-labs/).
 If you want coding-agent help, complete the optional
 [Coding agent setup](../02-coding-agent/) before working through the lab.
 

@@ -17,6 +17,10 @@ SMOKE_ROUTES = (
     "labs/02-observability-and-evals/01-observability/",
     "labs/02-observability-and-evals/02-evals/",
     "labs/04-memory/",
+    "prompt-agents/",
+    "prompt-agents/01-prompt-agent/",
+    "prompt-agents/02-tools-and-skills/02-foundry-iq/",
+    "prompt-agents/03-evaluations/",
 )
 REQUIRED_ASSETS = (
     "assets/workshop.css",
@@ -26,6 +30,7 @@ REQUIRED_ASSETS = (
     "assets/icons.svg",
     "search/search_index.json",
     "references/labs/02-observability-and-evals/02-evals/data/refund-queries.jsonl",
+    "references/prompt-agents/03-evaluations/data/return-email-queries.jsonl",
 )
 
 

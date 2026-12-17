@@ -11,4 +11,5 @@ watch:
   - prompt-agent-labs
   - data/synthetic
   - website/overrides
+  - website/prompt_architecture.py
   - website/mkdocs.yml

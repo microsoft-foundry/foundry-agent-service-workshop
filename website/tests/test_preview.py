@@ -1,6 +1,7 @@
 """Outside-in acceptance of the built workshop site and its reader interactions."""
 
 import hashlib
+import json
 import os
 import re
 import sys
@@ -46,6 +47,23 @@ LESSON_ROUTES = [
     "labs/06-user-interface/",
     "labs/07-latency/",
     "labs/08-clean-up/",
+]
+PROMPT_ROUTES = [
+    "prompt-agents/" + route + "/"
+    for route in (
+        "01-prompt-agent",
+        "02-tools-and-skills",
+        "02-tools-and-skills/01-web-search",
+        "02-tools-and-skills/02-foundry-iq",
+        "02-tools-and-skills/03-mcp",
+        "02-tools-and-skills/04-web-api",
+        "02-tools-and-skills/05-toolbox",
+        "03-evaluations",
+        "04-security-and-governance",
+        "04-security-and-governance/01-security-in-this-workshop",
+        "05-user-interface",
+        "06-clean-up",
+    )
 ]
 
 
@@ -181,18 +199,20 @@ class PreviewAcceptance(unittest.TestCase):
             {path.relative_to(output).as_posix() for path in pages},
             {"index.html"}
             | {track + "index.html" for track in TRACK_ROUTES}
-            | {route + "index.html" for route in LESSON_ROUTES},
+            | {route + "index.html" for route in LESSON_ROUTES + PROMPT_ROUTES},
         )
         documents = {}
-        published_sources = {source_path(route) + "README.md" for route in LESSON_ROUTES}
-        for route in ["", *LESSON_ROUTES]:
+        published_sources = {
+            source_path(route) + "README.md" for route in LESSON_ROUTES + PROMPT_ROUTES
+        }
+        for route in ["", *TRACK_ROUTES, *LESSON_ROUTES, *PROMPT_ROUTES]:
             with urlopen(self.base + route) as response:
                 content = response.read().decode()
                 document = Document(content)
             self.assertNotIn("labs/optional/", content, route)
             self.assertNotIn("#optional-extensions", content, route)
             documents[self.base + route] = document
-            if route:
+            if route and route not in TRACK_ROUTES:
                 self.assertNotRegex(content, r'class="page-eyebrow".*?(?:Preview content|Outline)')
                 source = ROOT / source_path(route) / "README.md"
                 self.assertIn(source.read_text().splitlines()[0].removeprefix("# "), content)
@@ -556,10 +576,10 @@ class PreviewAcceptance(unittest.TestCase):
                 PREFIX + "labs/00-getting-ready/02-coding-agent/",
                 PREFIX + "labs/00-getting-ready/03-setting-up-foundry/",
                 PREFIX + ROUTES[2],
-                "/microsoft-foundry/foundry-agent-service-workshop/blob/main/prompt-agent-labs/README.md",
+                PREFIX + "prompt-agents/",
             ],
         )
-        expect(actions).to_contain_text("is coming soon")
+        expect(actions).to_contain_text("Choose an agent track")
         expect(self.page.locator("article")).not_to_contain_text("environment brief")
         expect(self.page.locator('article h2[id^="step-3"]')).not_to_be_attached()
         self.visit()
@@ -962,8 +982,9 @@ class PreviewAcceptance(unittest.TestCase):
         dialog = self.page.get_by_role("dialog", name="Workshop navigation")
         learning = dialog.get_by_role("navigation", name="Learning path")
         expect(learning.get_by_text("Optional extensions", exact=True)).to_have_count(0)
-        learning.locator("summary").filter(has_text="Security and governance").click()
-        learning.get_by_role("link", name="Security in this workshop", exact=True).click()
+        hosted = learning.locator('[data-nav-section="Hosted agent labs"]')
+        hosted.locator("summary").filter(has_text="Security and governance").click()
+        hosted.get_by_role("link", name="Security in this workshop", exact=True).click()
         expect(dialog).not_to_be_visible()
         self.assertEqual(
             self.page.url,
@@ -1432,10 +1453,22 @@ class PreviewAcceptance(unittest.TestCase):
             if not path.is_file():
                 continue
             relative = path.relative_to(output).as_posix()
-            for sample in forbidden:
-                self.assertNotIn(sample, relative)
+            prompt_assets = {
+                "references/setup-foundry/inventory-api/openapi.json",
+                "references/setup-foundry/inventory-mcp/inventory_mcp/server.py",
+            }
+            if relative not in prompt_assets:
+                for sample in forbidden:
+                    self.assertNotIn(sample, relative)
             if path.suffix in {".html", ".md", ".json"}:
                 content = path.read_text(encoding="utf-8")
+                if relative == "search/search_index.json":
+                    docs = json.loads(content)["docs"]
+                    content = json.dumps(
+                        [doc for doc in docs if not doc["location"].startswith("prompt-agents/")]
+                    )
+                elif relative.startswith("prompt-agents/"):
+                    continue
                 for sample in forbidden:
                     self.assertFalse(sample in content, f"{relative} links to {sample}")
 
@@ -1484,6 +1517,8 @@ class PreviewAcceptance(unittest.TestCase):
         ]
         for title, route in labs:
             learning = self.page.get_by_role("navigation", name="Learning path").first
+            if route != "labs/00-getting-ready/":
+                learning = learning.locator('[data-nav-section="Hosted agent labs"]')
             summary = learning.locator("summary").filter(has_text=title)
             expect(summary).to_be_visible()
             expect(summary.locator("small")).not_to_be_attached()
@@ -1722,7 +1757,7 @@ class PreviewAcceptance(unittest.TestCase):
         )
         self.assertEqual(
             cards.locator(".content-badge").all_inner_texts(),
-            ["Coming soon", "Available", "Coming soon"],
+            ["Available", "Available", "Coming soon"],
         )
         links = cards.locator("a")
         self.assertEqual(
@@ -1732,15 +1767,125 @@ class PreviewAcceptance(unittest.TestCase):
         links.nth(1).click()
         expect(self.page).to_have_url(self.base + HOSTED)
         expect(self.page.locator("#core-journey")).to_be_visible()
-        for track, name in (("prompt-agents/", "Prompt agents"), ("voice-agents/", "Voice agents")):
-            with self.subTest(track=track):
-                self.visit(track)
-                expect(self.page.get_by_role("heading", level=1)).to_have_text(
-                    re.compile(rf"^{name}\s*coming soon$")
+        self.visit("voice-agents/")
+        expect(self.page.get_by_role("heading", level=1)).to_have_text(
+            re.compile(r"^Voice agents\s*coming soon$")
+        )
+        expect(self.page.locator("#core-journey")).to_have_count(0)
+        self.page.get_by_role("link", name="All agent types").click()
+        self.assertTrue(self.page.url.endswith("#choose-agent-type"))
+
+    def test_prompt_agent_journey_and_responsive_architecture(self):
+        sections = self.page.locator(".home-sections > section")
+        self.visit(HOSTED)
+        hosted_sections = sections.evaluate_all("nodes => nodes.map(node => node.id)")
+        self.visit("prompt-agents/")
+        self.assertEqual(
+            sections.evaluate_all("nodes => nodes.map(node => node.id)"),
+            hosted_sections,
+        )
+        expect(self.page.locator("#production-gap .challenge-grid > li")).to_have_count(6)
+        expect(self.page.locator("#about-workshop .audience-note")).to_be_visible()
+        hero = self.page.locator(".home-hero")
+        canvas = hero.get_by_role("img", name="Workshop capability canvas")
+        build = self.page.locator("#what-youll-build")
+        overview = build.get_by_role("img", name="Shopping Assistant prompt agent architecture")
+        expect(overview.locator(".diagram-runtime")).to_have_count(1)
+        expect(overview.locator(".diagram-icon-tile")).to_have_count(12)
+        expect(overview.get_by_text("Foundry IQ", exact=True)).to_have_count(1)
+        expect(overview.get_by_text("Toolbox", exact=True)).to_have_count(1)
+        expect(overview.get_by_text("Web Search", exact=True)).to_have_count(1)
+        for width, scheme in ((1440, "light"), (390, "dark")):
+            with self.subTest(width=width, scheme=scheme):
+                self.page.set_viewport_size({"width": width, "height": 1000})
+                self.page.emulate_media(color_scheme=scheme, reduced_motion="reduce")
+                expect(canvas).to_be_visible()
+                expect(canvas.locator(".hub-label strong")).to_have_text("Prompt agent")
+                expect(canvas.locator(".map-stage-use")).to_contain_text("Playground & web chat")
+                expect(canvas.locator(".map-stage-run .map-node")).to_have_count(4)
+                expect(canvas.locator(".map-stage-improve")).to_contain_text("Evaluations")
+                expect(canvas.locator(".map-stage-improve")).to_contain_text("Trace review")
+                expect(overview).to_be_visible()
+                self.assertTrue(
+                    overview.locator(".diagram-node").evaluate_all(
+                        """nodes => nodes.every(node => {
+                            const card = node.querySelector('rect').getBBox();
+                            return [...node.querySelectorAll('text')].every(text => {
+                                const box = text.getBBox();
+                                return box.x + box.width <= card.x + card.width - 6;
+                            });
+                        })"""
+                    ),
+                    "Architecture labels must fit inside their cards",
                 )
-                expect(self.page.locator("#core-journey")).to_have_count(0)
-                self.page.get_by_role("link", name="All agent types").click()
-                self.assertTrue(self.page.url.endswith("#choose-agent-type"))
+                self.assertLessEqual(
+                    self.page.evaluate("document.documentElement.scrollWidth"), width
+                )
+                hero.screenshot(path=self.screenshots / f"prompt-hero-{scheme}-{width}.png")
+                build.screenshot(path=self.screenshots / f"prompt-build-{scheme}-{width}.png")
+        self.page.emulate_media(color_scheme="light", reduced_motion="no-preference")
+        self.page.set_viewport_size({"width": 1440, "height": 1000})
+        starts = self.page.locator("#core-journey .journey-rail a")
+        expect(starts).to_have_count(7)
+        expect(starts.locator(".journey-icon .ui-icon")).to_have_count(7)
+        expect(starts.locator(".journey-arrow")).to_have_count(7)
+        starts.get_by_role("heading", name="Your first prompt agent").click()
+        for index, route in enumerate(PROMPT_ROUTES):
+            with self.subTest(route=route):
+                expect(self.page).to_have_url(self.base + route)
+                expect(self.page.locator("article .prompt-flow")).to_be_visible()
+                next_lesson = self.page.locator(".lesson-pager a[rel=next]")
+                if index + 1 == len(PROMPT_ROUTES):
+                    expect(next_lesson).to_have_count(0)
+                else:
+                    next_lesson.click()
+        self.page.set_viewport_size({"width": 320, "height": 800})
+        self.visit("prompt-agents/02-tools-and-skills/02-foundry-iq/")
+        figure = self.page.locator("article .prompt-flow")
+        expect(figure).to_contain_text("Keyless Search project connection")
+        self.assertTrue(
+            figure.locator("svg .diagram-node").evaluate_all(
+                """nodes => nodes.every(node => {
+                    const card = node.querySelector('rect').getBBox();
+                    return [...node.querySelectorAll('text')].every(text => {
+                        const box = text.getBBox();
+                        return box.x + box.width < card.x + card.width;
+                    });
+                })"""
+            )
+        )
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 320)
+        canvas = figure.get_by_role("region")
+        self.assertTrue(canvas.evaluate("el => el.scrollWidth > el.clientWidth"))
+        expect(self.page.locator("article img[src$='knowledge-add.png']")).to_be_visible()
+
+    def test_setup_next_follows_the_chosen_track(self):
+        setup = "labs/00-getting-ready/03-setting-up-foundry/"
+        next_lesson = self.page.locator(".lesson-pager a[rel=next]")
+        for landing, lab, title, section in [
+            (
+                "prompt-agents/",
+                "prompt-agents/01-prompt-agent/",
+                "Your first prompt agent",
+                "Prompt agent labs",
+            ),
+            (
+                "hosted-agents/",
+                "labs/01-hosted-agent/",
+                "Your first hosted agent",
+                "Hosted agent labs",
+            ),
+        ]:
+            with self.subTest(track=landing):
+                self.visit(landing)
+                self.visit(setup)
+                expect(next_lesson).to_contain_text(title)
+                sidebar = self.page.get_by_role("navigation", name="Learning path")
+                expect(sidebar.locator(f'details[data-nav-section="{section}"]')).to_have_attribute(
+                    "open", ""
+                )
+                next_lesson.click()
+                expect(self.page).to_have_url(self.base + lab)
 
     def test_landing_explains_workshop_purpose_and_audience(self):
         self.visit(HOSTED)

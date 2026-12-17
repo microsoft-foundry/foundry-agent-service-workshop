@@ -58,10 +58,9 @@ the same; the assistant gets better at helping.
    and work through the instructions yourself.
 3. **Set up Foundry.** Follow [Setting up Foundry](./03-setting-up-foundry/) to
    prepare the project and model you'll use in the labs.
-4. **Start the hosted agent track.** Continue to
-   [Your first agent](../hosted-agent-labs/01-hosted-agent/). Its linked pages
-   show you how to create the agent, try it on your computer, and run it in
-   Microsoft Foundry. The [prompt agent track](../prompt-agent-labs/) is coming soon.
+4. **Choose an agent track.** Start the hosted track at [Your first agent](../hosted-agent-labs/01-hosted-agent/)
+   to build and deploy agent code, or take the [prompt agent track](../prompt-agent-labs/)
+   to configure your assistant in Foundry without hosting agent code.
 
 </div>
 

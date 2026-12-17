@@ -1,17 +1,22 @@
+{% set prompt_track = meta.pillars == "prompt" %}
 <figure class="hero-illustration">
+  {% if prompt_track %}
+  <p id="overview-description" class="visually-hidden">The prompt agent workshop follows three stages. Use: try the Shopping Assistant in the Foundry Playground or a signed-in web chat. Run: Foundry Agent Service runs a standard prompt agent using saved instructions and a deployed model, with knowledge and tools, traces, and identity and access controls. Improve: review evaluations and request traces before saving the next version. The map summarizes the labs rather than showing a deployment topology.</p>
+  {% else %}
   <p id="overview-description" class="visually-hidden">The workshop follows three stages. Use: a web chat for the Shopping Assistant. Foundry Agent Service provides managed hosting and evaluations. Run: the Shopping Assistant runs as a hosted agent on managed infrastructure, with knowledge and tools, memory, observability, and identity and access. Improve: evaluations and latency improvements help refine the agent, with findings fed back into the next version. The map summarizes the labs rather than showing a deployment topology.</p>
+  {% endif %}
   <div class="capability-canvas" role="img" aria-label="Workshop capability canvas" aria-describedby="overview-description">
     <div class="agent-map">
       <div class="map-stage map-stage-use">
         <div class="map-stage-heading"><span class="map-stage-label">Use</span><span class="map-stage-caption">Customer experience</span></div>
-        <div class="map-node map-chat" data-tone="info">{{ icon("chat") }}<div><strong>Web chat</strong><span>Shopping Assistant</span></div></div>
+        <div class="map-node map-chat" data-tone="info">{{ icon("chat") }}<div><strong>{{ "Playground & web chat" if prompt_track else "Web chat" }}</strong><span>Shopping Assistant</span></div></div>
         <span class="map-downlink" aria-hidden="true"></span>
       </div>
 
       <div class="map-service">
         <strong class="map-service-title">Foundry Agent Service</strong>
         <div class="map-stage map-stage-run">
-          <div class="map-stage-heading"><span class="map-stage-label">Run</span><span class="map-stage-caption">Hosted agent and capabilities</span></div>
+          <div class="map-stage-heading"><span class="map-stage-label">Run</span><span class="map-stage-caption">{{ "Prompt agent and capabilities" if prompt_track else "Hosted agent and capabilities" }}</span></div>
           <svg class="map-wiring map-rings" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
             <g class="map-rings">
               <path class="map-ring" d="M500 105a145 145 0 1 1 0 290a145 145 0 1 1 0-290"/>
@@ -22,10 +27,14 @@
             <div class="map-hub">
               <span class="hub-pulse" aria-hidden="true"></span>
               <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ 'assets/foundry.svg#foundry-mark' | url }}"></use></svg>
-              <div class="hub-label"><strong>Hosted agent</strong><span>Managed hosting for the Shopping Assistant</span></div>
+              <div class="hub-label"><strong>{{ "Prompt agent" if prompt_track else "Hosted agent" }}</strong><span>{{ "Managed runtime for the Shopping Assistant" if prompt_track else "Managed hosting for the Shopping Assistant" }}</span></div>
             </div>
-            <div class="map-node" data-slot="left-top" data-tone="info">{{ icon("tools") }}<div><strong>Knowledge &amp; tools</strong><span>Foundry IQ, MCP, APIs &amp; Toolbox</span></div></div>
+            <div class="map-node" data-slot="left-top" data-tone="info">{{ icon("tools") }}<div><strong>Knowledge &amp; tools</strong><span>{{ ("Foundry IQ, Web Search, MCP, OpenAPI & Toolbox" if prompt_track else "Foundry IQ, MCP, APIs & Toolbox") | e }}</span></div></div>
+            {% if prompt_track %}
+            <div class="map-node" data-slot="left-bottom" data-tone="positive">{{ icon("spark") }}<div><strong>Agent definition</strong><span>Instructions &amp; deployed model</span></div></div>
+            {% else %}
             <div class="map-node" data-slot="left-bottom" data-tone="positive">{{ icon("memory") }}<div><strong>Memory</strong><span>Foundry Memory</span></div></div>
+            {% endif %}
             <div class="map-node" data-slot="right-top" data-tone="caution">{{ icon("activity") }}<div><strong>Observability</strong><span>Traces &amp; monitoring</span></div></div>
             <div class="map-node" data-slot="right-bottom" data-tone="caution">{{ icon("shield") }}<div><strong>Identity &amp; access</strong><span>Entra ID &amp; roles</span></div></div>
           </div>
@@ -40,7 +49,11 @@
           <div class="map-stage-heading"><span class="map-stage-label">Improve</span><span class="map-stage-caption">Use evidence to refine the next version</span></div>
           <div class="improve-grid">
             <div class="map-node" data-tone="caution">{{ icon("layers") }}<div><strong>Evaluations</strong><span>Check quality &amp; behavior</span></div></div>
+            {% if prompt_track %}
+            <div class="map-node" data-tone="accent">{{ icon("activity") }}<div><strong>Trace review</strong><span>Verify tool routing and citations</span></div></div>
+            {% else %}
             <div class="map-node" data-tone="accent">{{ icon("tune") }}<div><strong>Latency improvements</strong><span>Diagnose and reduce delays</span></div></div>
+            {% endif %}
           </div>
         </div>
       </div>

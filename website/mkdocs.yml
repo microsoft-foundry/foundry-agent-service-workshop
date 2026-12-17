@@ -44,7 +44,6 @@ extra:
     getting-started/README.md: Preview content
     hosted-agent-labs/01-hosted-agent/README.md: Preview content
 not_in_nav: |
-  /prompt-agents/index.md
   /voice-agents/index.md
 nav:
   - Home: index.md
@@ -80,3 +79,23 @@ nav:
           - Hosted Agent latency deep dive: labs/07-latency/index.md
       - Clean up:
           - Clean up: labs/08-clean-up/index.md
+  - Prompt agent labs:
+      - Prompt agent labs: prompt-agents/index.md
+      - Your first prompt agent:
+          - Your first prompt agent: prompt-agents/01-prompt-agent/index.md
+      - Tools and Toolbox:
+          - Tools and Toolbox: prompt-agents/02-tools-and-skills/index.md
+          - Web Search: prompt-agents/02-tools-and-skills/01-web-search/index.md
+          - Foundry IQ: prompt-agents/02-tools-and-skills/02-foundry-iq/index.md
+          - MCP: prompt-agents/02-tools-and-skills/03-mcp/index.md
+          - Web API: prompt-agents/02-tools-and-skills/04-web-api/index.md
+          - Toolbox: prompt-agents/02-tools-and-skills/05-toolbox/index.md
+      - Evaluations:
+          - Evaluations: prompt-agents/03-evaluations/index.md
+      - Security and governance:
+          - Security and governance: prompt-agents/04-security-and-governance/index.md
+          - Security in this workshop: prompt-agents/04-security-and-governance/01-security-in-this-workshop/index.md
+      - Web chat experience:
+          - Web chat experience: prompt-agents/05-user-interface/index.md
+      - Clean up:
+          - Clean up: prompt-agents/06-clean-up/index.md
