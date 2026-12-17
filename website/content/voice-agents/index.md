@@ -1,13 +1,13 @@
 ---
-title: Voice agents
+title: Voice experiences
 template: home.html
 icon: mic
-eyebrow: Voice agent labs
-heading: Voice agents<br><span>coming soon</span>
-intro: "Let customers talk with the Shopping Assistant instead of typing. Foundry handles real-time speech in and out of the conversation."
-primary_label: Try hosted agents
+eyebrow: Voice experience labs
+heading: Voice experiences<br><span>coming soon</span>
+intro: "Explore when customers need to speak with the Shopping Assistant rather than type. The same policies, permissions, and human-review boundaries still matter."
+primary_label: Try configured agents
 primary_icon: cloud
-primary_href: hosted-agents/
+primary_href: prompt-agents/
 secondary_label: Get ready
 secondary_href: labs/00-getting-ready/
 ---
@@ -16,10 +16,12 @@ secondary_href: labs/00-getting-ready/
 
 ## We're building this track
 
-The voice agent architecture and labs aren't published yet. They'll build the
-same Shopping Assistant as the hosted agent track, so the setup in Getting ready
-applies to both.
+The voice architecture and labs aren't published yet. Speaking rather than typing
+is a user-experience decision; it doesn't remove the need to choose how the agent
+works or to test its answers. Foundry's product documentation calls its managed
+voice option a voice-based prompt agent.
 
-Until then, you can [start with hosted agents](../hosted-agents/index.md) or
+Until then, you can [start with configured agents](../prompt-agents/index.md),
+[explore custom-code agents](../hosted-agents/index.md), or
 [get your environment ready](../labs/00-getting-ready/index.md).
 </section>

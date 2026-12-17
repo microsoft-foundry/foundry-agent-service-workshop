@@ -1,22 +1,27 @@
 ---
-title: Prompt agents
+title: Configured agents
 template: home.html
 icon: spark
 pillars: prompt
-eyebrow: Prompt agent labs
-heading: Build your assistant<br><span>with a prompt agent</span>
-intro: "Configure a model, instructions, and tools in Microsoft Foundry. Foundry runs the agent without a container or the Copilot harness."
+eyebrow: Configured agent labs
+heading: Build an assistant<br><span>with configuration</span>
+intro: "With Foundry Agent Service, define what an agent should do, connect approved information and tools, and test its answers without writing custom agent logic. Practice with a Shopping Assistant you can adapt to other work."
 secondary_label: See what you'll build
 secondary_href: "#what-youll-build"
 ---
 
 <section class="landing-section production-gap" id="production-gap" markdown="1">
 
-## From a first prompt to a tested assistant
+## From a draft reply to a useful assistant
 
-A prompt can draft a good return email, but it doesn't know your store's rules
-or what's in stock. Foundry runs the agent for you. The work is deciding what
-it can read, what it should do with the answer, and how you'll verify it.
+**In Microsoft Foundry, this path uses prompt agents.** We call it the
+configured-agent path because you build the agent by defining its instructions,
+model, and connections rather than writing the code that directs its steps.
+
+A first draft can sound helpful without knowing your store's rules or what's
+in stock. Your job is to connect the right information, decide what the assistant
+is allowed to do, and check its answers. The labs introduce the technical names
+as you use each capability.
 
 <ul class="challenge-grid">
 <li data-tone="info"><span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#bot"/></svg></span><h3>Agent definition</h3><p>Save a model and instructions as a version. Foundry runs it without a container or custom agent code.</p><p class="challenge-answer">Draft a return email and inspect the first trace. <a href="01-prompt-agent/">Lab 01</a></p></li>
@@ -43,19 +48,21 @@ grounded policy answers, read-only stock checks, evaluation, and web chat.
 Each lab gives you a way to verify what changed, whether that's a citation,
 a tool span, or an evaluation result.
 
-Choose this track if your agent can be expressed as a model, instructions,
-and supported integrations. If you need to bring your own framework and
-runtime logic, start with the [hosted agent track](../hosted-agents/index.md).
+Choose this track when you don't need to own the orchestration loop and the
+standard controls, such as a yes-or-no approval before a tool runs, fit your
+process. If you already have an agent application in a framework, or need to
+control the loop yourself, explore the [custom-code agent track](../hosted-agents/index.md).
 
 </div>
 
 <aside class="audience-note" id="who-its-for" markdown="1">
 
-## For developers
+## For business and application teams
 
-You don't need an existing agent or a container. You can build the agent in the
-Foundry portal, and several labs also offer an `azd` path. The local web chat
-shows how to call the same agent from an app.
+Business experts define policies and good answers; application builders configure
+and test the assistant. You don't need existing agent code. You start in the
+Foundry portal, with a technical partner for Azure setup and integrations.
+The optional local web chat involves application code.
 
 </aside>
 
@@ -84,7 +91,7 @@ to another system.
 
 You'll need an Azure subscription and the shared workshop setup, which prepares
 the Foundry project, model deployment, and services. You don't need to complete
-the hosted track first.
+the custom-code track first.
 
 [Check the prerequisites →](../labs/00-getting-ready/01-prerequisites/index.md)
 

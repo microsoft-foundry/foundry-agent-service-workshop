@@ -25,6 +25,7 @@ PREFIX = "/foundry-agent-service-workshop/"
 ROUTES = ["", "labs/00-getting-ready/", "labs/01-hosted-agent/"]
 HOSTED = "hosted-agents/"
 TRACK_ROUTES = ["prompt-agents/", HOSTED, "voice-agents/"]
+AGENT_GUIDE = "choose-an-agent/"
 LESSON_ROUTES = [
     "labs/00-getting-ready/",
     "labs/00-getting-ready/01-prerequisites/",
@@ -197,7 +198,7 @@ class PreviewAcceptance(unittest.TestCase):
         pages = [path for path in output.rglob("*.html") if path.name != "404.html"]
         self.assertEqual(
             {path.relative_to(output).as_posix() for path in pages},
-            {"index.html"}
+            {"index.html", AGENT_GUIDE + "index.html"}
             | {track + "index.html" for track in TRACK_ROUTES}
             | {route + "index.html" for route in LESSON_ROUTES + PROMPT_ROUTES},
         )
@@ -205,14 +206,14 @@ class PreviewAcceptance(unittest.TestCase):
         published_sources = {
             source_path(route) + "README.md" for route in LESSON_ROUTES + PROMPT_ROUTES
         }
-        for route in ["", *TRACK_ROUTES, *LESSON_ROUTES, *PROMPT_ROUTES]:
+        for route in ["", AGENT_GUIDE, *TRACK_ROUTES, *LESSON_ROUTES, *PROMPT_ROUTES]:
             with urlopen(self.base + route) as response:
                 content = response.read().decode()
                 document = Document(content)
             self.assertNotIn("labs/optional/", content, route)
             self.assertNotIn("#optional-extensions", content, route)
             documents[self.base + route] = document
-            if route and route not in TRACK_ROUTES:
+            if route and route != AGENT_GUIDE and route not in TRACK_ROUTES:
                 self.assertNotRegex(content, r'class="page-eyebrow".*?(?:Preview content|Outline)')
                 source = ROOT / source_path(route) / "README.md"
                 self.assertIn(source.read_text().splitlines()[0].removeprefix("# "), content)
@@ -982,7 +983,7 @@ class PreviewAcceptance(unittest.TestCase):
         dialog = self.page.get_by_role("dialog", name="Workshop navigation")
         learning = dialog.get_by_role("navigation", name="Learning path")
         expect(learning.get_by_text("Optional extensions", exact=True)).to_have_count(0)
-        hosted = learning.locator('[data-nav-section="Hosted agent labs"]')
+        hosted = learning.locator('[data-nav-section="Custom-code agent labs"]')
         hosted.locator("summary").filter(has_text="Security and governance").click()
         hosted.get_by_role("link", name="Security in this workshop", exact=True).click()
         expect(dialog).not_to_be_visible()
@@ -1518,7 +1519,7 @@ class PreviewAcceptance(unittest.TestCase):
         for title, route in labs:
             learning = self.page.get_by_role("navigation", name="Learning path").first
             if route != "labs/00-getting-ready/":
-                learning = learning.locator('[data-nav-section="Hosted agent labs"]')
+                learning = learning.locator('[data-nav-section="Custom-code agent labs"]')
             summary = learning.locator("summary").filter(has_text=title)
             expect(summary).to_be_visible()
             expect(summary.locator("small")).not_to_be_attached()
@@ -1538,9 +1539,9 @@ class PreviewAcceptance(unittest.TestCase):
         expect(current.locator('a[aria-current="page"]')).to_have_attribute(
             "aria-label", "Getting ready overview"
         )
-        current.get_by_text("Hosted agent labs", exact=True).click()
+        current.get_by_text("Custom-code agent labs", exact=True).click()
         expect(current.get_by_role("link", name="Your first hosted agent")).not_to_be_visible()
-        current.get_by_text("Hosted agent labs", exact=True).click()
+        current.get_by_text("Custom-code agent labs", exact=True).click()
         outline = self.page.locator("#toc")
         self.page.locator("#meet-your-shopping-assistant").evaluate(
             "(heading) => heading.scrollIntoView({block: 'start'})"
@@ -1753,7 +1754,7 @@ class PreviewAcceptance(unittest.TestCase):
         cards = self.page.locator("#choose-agent-type .agent-type-grid > li")
         self.assertEqual(
             cards.locator("h3").all_inner_texts(),
-            ["Prompt agents", "Hosted agents", "Voice agents"],
+            ["Configured agents", "Custom-code agents", "Voice experiences"],
         )
         self.assertEqual(
             cards.locator(".content-badge").all_inner_texts(),
@@ -1769,11 +1770,74 @@ class PreviewAcceptance(unittest.TestCase):
         expect(self.page.locator("#core-journey")).to_be_visible()
         self.visit("voice-agents/")
         expect(self.page.get_by_role("heading", level=1)).to_have_text(
-            re.compile(r"^Voice agents\s*coming soon$")
+            re.compile(r"^Voice experiences\s*coming soon$")
         )
         expect(self.page.locator("#core-journey")).to_have_count(0)
-        self.page.get_by_role("link", name="All agent types").click()
-        self.assertTrue(self.page.url.endswith("#choose-agent-type"))
+        self.page.get_by_role("link", name="Compare learning paths").click()
+        expect(self.page).to_have_url(self.base + AGENT_GUIDE)
+
+    def test_home_links_to_agent_selection_guide(self):
+        self.visit()
+        expect(self.page.get_by_role("heading", level=1)).to_contain_text("Foundry Agent Service")
+        expect(self.page.locator("#who-builds-agents")).to_have_count(0)
+        self.page.get_by_role("link", name="Explore the labs", exact=True).click()
+        expect(self.page).to_have_url(self.base + "#choose-agent-type")
+        cards = self.page.locator("#choose-agent-type .agent-type-grid > li")
+        expect(cards.nth(0)).to_contain_text("Foundry Agent Service: prompt agents")
+        expect(cards.nth(1)).to_contain_text("Foundry Agent Service: hosted agents")
+        for width, scheme in ((1440, "light"), (768, "light"), (320, "dark")):
+            with self.subTest(width=width, scheme=scheme):
+                self.page.set_viewport_size({"width": width, "height": 1000})
+                self.page.emulate_media(color_scheme=scheme, reduced_motion="reduce")
+                self.assertLessEqual(
+                    self.page.evaluate("document.documentElement.scrollWidth"), width
+                )
+                self.assertTrue(
+                    cards.evaluate_all(
+                        """cards => cards.every(card => {
+                            const rect = card.getBoundingClientRect();
+                            return [...card.querySelectorAll('h3, p, .content-badge')].every(el => {
+                                const box = el.getBoundingClientRect();
+                                return box.left >= rect.left && box.right <= rect.right;
+                            });
+                        })"""
+                    ),
+                    "Path labels and descriptions must fit their cards",
+                )
+                self.page.screenshot(
+                    path=self.screenshots / f"home-business-{scheme}-{width}.png", full_page=True
+                )
+
+        self.page.emulate_media(reduced_motion="no-preference")
+        self.page.get_by_role("link", name="Compare agent types", exact=True).click()
+        expect(self.page).to_have_url(self.base + AGENT_GUIDE)
+        compare = self.page.locator("#compare-options")
+        for example in ("employee onboarding", "procurement", "field operations"):
+            expect(compare).to_contain_text(example)
+        roles = self.page.locator("#who-builds-agents")
+        for role in ("Business experts", "Application and AI developers", "Platform, security"):
+            expect(roles).to_contain_text(role)
+        comparison = compare.get_by_role("article")
+        expect(comparison.nth(0)).to_contain_text("Foundry portal")
+        expect(comparison.nth(1)).to_contain_text("LangGraph")
+        for width, same_row in ((1440, True), (320, False)):
+            with self.subTest(guide_width=width):
+                self.page.set_viewport_size({"width": width, "height": 1000})
+                self.assertEqual(
+                    comparison.evaluate_all("cards => cards[0].offsetTop === cards[1].offsetTop"),
+                    same_row,
+                )
+                self.assertLessEqual(
+                    self.page.evaluate("document.documentElement.scrollWidth"), width
+                )
+        expect(compare.get_by_role("link", name="Explore voice experiences")).to_have_attribute(
+            "href", "../voice-agents/"
+        )
+        expect(
+            self.page.get_by_role("link", name="Explore the configured-agent labs")
+        ).to_have_attribute("href", "../prompt-agents/")
+        self.page.get_by_role("link", name="Explore the custom-code agent labs").click()
+        expect(self.page).to_have_url(self.base + HOSTED)
 
     def assert_prompt_diagram_labels_fit(self, diagram):
         cards = diagram.locator(".diagram-node")
@@ -1875,13 +1939,13 @@ class PreviewAcceptance(unittest.TestCase):
                 "prompt-agents/",
                 "prompt-agents/01-prompt-agent/",
                 "Your first prompt agent",
-                "Prompt agent labs",
+                "Configured agent labs",
             ),
             (
                 "hosted-agents/",
                 "labs/01-hosted-agent/",
                 "Your first hosted agent",
-                "Hosted agent labs",
+                "Custom-code agent labs",
             ),
         ]:
             with self.subTest(track=landing):
@@ -1898,7 +1962,7 @@ class PreviewAcceptance(unittest.TestCase):
     def test_landing_explains_workshop_purpose_and_audience(self):
         self.visit(HOSTED)
         expect(self.page.get_by_role("heading", level=1)).to_have_text(
-            re.compile(r"^Bringing your agent\s*to production$")
+            re.compile(r"^Build an assistant\s*with your own code$")
         )
 
         sections = self.page.locator(".home-sections > section")
@@ -1928,7 +1992,9 @@ class PreviewAcceptance(unittest.TestCase):
         expect(about).to_contain_text("LangGraph or another agentic framework")
         expect(about).to_contain_text("hosted agents")
         expect(about).to_contain_text("without switching frameworks")
-        expect(about).to_contain_text("scale your application")
+        expect(about.get_by_role("link", name="configured-agent track")).to_have_attribute(
+            "href", "../prompt-agents/"
+        )
 
         audience = self.page.locator("#who-its-for")
         expect(audience).to_contain_text("developer responsible for one agent application")
@@ -1981,7 +2047,7 @@ class PreviewAcceptance(unittest.TestCase):
         expect(self.page.locator(".wordmark")).to_have_text(workshop_name)
         expect(self.page.locator(".footer-brand")).to_have_text(workshop_name)
         expect(self.page.locator(".footer-note")).to_have_text(
-            "Build a shopping assistant with synthetic data."
+            "Learn to build AI agents with a hands-on retail example."
         )
         expect(self.page.get_by_role("heading", level=1)).to_have_count(1)
         expect(self.page.get_by_role("term")).to_have_count(0)
@@ -2022,11 +2088,12 @@ class PreviewAcceptance(unittest.TestCase):
             expect(link).to_have_attribute("target", "_blank")
             expect(link).to_have_attribute("rel", "noopener noreferrer")
         expect(self.page.get_by_role("link", name="Optional labs", exact=True)).to_have_count(0)
-        primary.get_by_role("link", name="Agent types", exact=True).click()
-        self.assertTrue(self.page.url.endswith("#choose-agent-type"))
+        primary.get_by_role("link", name="Choose your path", exact=True).click()
+        expect(self.page).to_have_url(self.base + AGENT_GUIDE)
         expect(
-            self.page.get_by_role("heading", name="Choose your agent type", exact=True)
+            self.page.get_by_role("heading", name="Choose an agent type", exact=True)
         ).to_be_visible()
+        self.visit()
         self.page.set_viewport_size({"width": 390, "height": 844})
         expect(primary).not_to_be_visible()
         self.page.get_by_role("button", name="Menu", exact=True).click()
@@ -2041,9 +2108,9 @@ class PreviewAcceptance(unittest.TestCase):
             "rel", "noopener noreferrer"
         )
         expect(dialog.get_by_role("link", name="Optional labs", exact=True)).to_have_count(0)
-        dialog.get_by_role("link", name="Agent types", exact=True).click()
+        dialog.get_by_role("link", name="Choose your path", exact=True).click()
         expect(dialog).not_to_be_visible()
-        self.assertTrue(self.page.url.endswith("#choose-agent-type"))
+        expect(self.page).to_have_url(self.base + AGENT_GUIDE)
         expect(self.page.get_by_role("img", name="Workshop capability canvas")).to_have_count(0)
         self.visit(HOSTED)
         diagram = self.page.get_by_role("img", name="Workshop capability canvas")

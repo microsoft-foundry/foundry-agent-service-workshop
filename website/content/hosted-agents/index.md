@@ -1,20 +1,26 @@
 ---
-title: Hosted agents
+title: Custom-code agents
 template: home.html
 icon: cloud
 pillars: true
-eyebrow: Hosted agent labs
-heading: Bringing your agent<br><span>to production</span>
-intro: "Get started with Microsoft Foundry Agent Service by taking a LangGraph application from your laptop to a hosted endpoint, then building out the tools, checks, and user experience around it."
+eyebrow: Custom-code agent labs
+heading: Build an assistant<br><span>with your own code</span>
+intro: "Write the code that controls an agent's steps and run it with Foundry Agent Service. Practice with a Shopping Assistant while learning to connect business systems and check the agent's behavior."
 ---
 
 <section class="landing-section production-gap" id="production-gap" markdown="1">
 
 ## From prototype to production, without the plumbing
 
-Getting an agent working on your laptop is the fun part. Running it for customers
-usually means building a lot around it. Foundry Agent Service gives you those
-pieces, so you can keep the framework you already use and focus on the agent:
+**In Microsoft Foundry, this path uses hosted agents.** We call it the
+custom-code path because you write the logic that directs the assistant's steps,
+and Foundry runs your application.
+
+Choose this path when your team already chose an agent framework and has a
+working application, or when you need control over the loop, such as letting a
+reviewer change a tool's inputs before it runs. Here you'll build the example in Python
+with LangGraph, a library for defining the agent's steps. The labs cover the
+services you'll connect around that code:
 
 <ul class="challenge-grid">
 <li data-tone="info"><span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#cloud"/></svg></span><h3>Hosting</h3><p>Deploy your container and Foundry runs it, scales it, and keeps it available.</p><p class="challenge-answer">No cluster to provision or manage. <a href="../labs/01-hosted-agent/">Lab 01</a></p></li>
@@ -36,24 +42,26 @@ connect services, assign access, and evaluate your application.
 
 ## What this workshop is for
 
-This is a hands-on introduction to Foundry Agent Service. You'll take one agent
-from your laptop to a hosted endpoint and add each of the pieces above, seeing
-what Foundry handles and what's still up to you.
+Follow one Shopping Assistant from a draft return email to policy answers,
+stock checks, and a web chat. You'll decide how it uses those capabilities
+and investigate what happens when an answer is wrong.
 
-We use hosted agents because that's where many developers start: the agent
-already exists in LangGraph or another agentic framework, and the hard part is
-running it, not writing it. Hosted agents run that code without switching
-frameworks, so what you learn here carries over to your own agent and helps you
-scale your application later.
+Foundry hosted agents let you bring LangGraph or another agentic framework
+without switching frameworks. Foundry runs the application; you still own its
+logic, connected services, and checks before anyone relies on its answers.
+If you don't need to own the orchestration loop, start with the
+[configured-agent track](../prompt-agents/index.md) instead.
 
 </div>
 
 <aside class="audience-note" id="who-its-for" markdown="1">
 
-## For developers
+## For application and AI developers
 
 The core labs follow a developer responsible for one agent application.
-You don't need an existing agent to join; we'll build the example together.
+Expect to write Python and deploy code. You don't need an existing agent to
+join; we'll build the example together. A business expert supplies the policies,
+examples, and limits the assistant needs to respect.
 
 Platform teams also use Foundry to standardize and scale multiple use cases
 across an organization. That's outside this workshop's scope. Here, we stay

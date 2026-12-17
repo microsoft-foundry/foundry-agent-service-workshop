@@ -23,7 +23,8 @@
         {% set secondary = meta.secondary_href or '#what-youll-build' %}
         <div class="hero-grid{% if not meta.pillars %} hero-grid-single{% endif %}">
           <div class="hero-copy">
-            {% if not page.is_homepage %}<a class="hero-back" href="{{ nav.homepage.url | url }}#choose-agent-type"><span aria-hidden="true">&larr;</span> All agent types</a>{% endif %}
+            {% if page.url == "choose-an-agent/" %}<a class="hero-back" href="{{ nav.homepage.url | url }}"><span aria-hidden="true">&larr;</span> Workshop home</a>
+            {% elif not page.is_homepage %}<a class="hero-back" href="{{ 'choose-an-agent/' | url }}"><span aria-hidden="true">&larr;</span> Compare learning paths</a>{% endif %}
             <p class="hero-eyebrow">{{ meta.eyebrow or config.site_name }}</p>
             <h1 id="hero-heading">{{ meta.heading }}</h1>
             <p class="hero-summary">{{ meta.intro }}</p>

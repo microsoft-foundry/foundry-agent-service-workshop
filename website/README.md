@@ -96,6 +96,13 @@ from polish.
 
 ### Adding pages and maintaining status
 
+The homepage links directly to the labs. The guide at `choose-an-agent/` explains
+business use cases, team roles, and the choice of
+**Configured agents** (Foundry prompt agents) or **Custom-code agents** (Foundry
+hosted agents). Use those reader-facing names for track navigation and retain the
+official terms where learners need to recognize a product feature. These labels
+don't rename the public URLs or the canonical technical lessons.
+
 The `nav` entries in `mkdocs.yml` are the lesson allowlist. A selected
 `labs/00-getting-ready/.../index.md` route reads from `getting-started/`;
 other `labs/.../index.md` routes read from `hosted-agent-labs/`. Prompt lessons

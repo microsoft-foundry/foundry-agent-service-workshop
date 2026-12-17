@@ -1,36 +1,28 @@
 ---
 title: Home
 template: home.html
-heading: Build your agent<br><span>on Microsoft Foundry</span>
-intro: "Build a Shopping Assistant on Foundry Agent Service, from first conversation to production."
-primary_label: Choose your agent type
-primary_href: "#choose-agent-type"
-secondary_label: Get ready
-secondary_href: labs/00-getting-ready/
+heading: Build agents for real work<br><span>with Foundry Agent Service</span>
+intro: "Learn to build and run agents that use your business knowledge and tools. Practice on a Shopping Assistant, then apply what you learn to your own work."
+primary_label: Compare agent types
+primary_href: choose-an-agent/
+secondary_label: Explore the labs
+secondary_href: "#choose-agent-type"
 ---
 
 <section class="landing-section agent-types" id="choose-agent-type" markdown="1">
 
-## Choose your agent type
+## Choose how you'll build
 
-Each track builds the same Shopping Assistant. Pick the one that fits how you
-want to build.
+Both lab paths use the same retail example: check return policy and stock, then
+draft a reply for someone to review. The agent doesn't send email or issue refunds.
 
 <ul class="agent-type-grid">
-<li data-state="available" data-tone="accent"><a href="prompt-agents/"><div class="agent-type-top"><span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons.svg#spark"/></svg></span><h3>Prompt agents</h3><span class="content-badge">Available</span></div><p>You define the agent in Foundry with a model, instructions, and tools. Foundry runs the agent for you, so there's no code to host.</p><p class="agent-type-fit">Best when you want to start quickly with configuration instead of code.</p><span class="agent-type-link">Explore prompt agents <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons.svg#arrow-right"/></svg></span></a></li>
-<li data-state="available" data-tone="info"><a href="hosted-agents/"><div class="agent-type-top"><span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons.svg#cloud"/></svg></span><h3>Hosted agents</h3><span class="content-badge">Available</span></div><p>You bring agent code built with LangGraph or another framework, packaged as a container. Foundry hosts and scales it.</p><p class="agent-type-fit">Best when you already have agent code or need full control over its logic.</p><span class="agent-type-link">Explore hosted agents <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons.svg#arrow-right"/></svg></span></a></li>
-<li data-state="coming-soon"><a href="voice-agents/"><div class="agent-type-top"><span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons.svg#mic"/></svg></span><h3>Voice agents</h3><span class="content-badge">Coming soon</span></div><p>Customers talk with the agent instead of typing. Foundry handles real-time speech in and out of the conversation.</p><p class="agent-type-fit">Best when customers need hands-free or phone-style conversations.</p><span class="agent-type-link">Explore voice agents <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons.svg#arrow-right"/></svg></span></a></li>
+<li data-state="available" data-tone="accent"><a href="prompt-agents/"><div class="agent-type-top"><span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons.svg#spark"/></svg></span><h3>Configured agents</h3><span class="content-badge">Available</span></div><p class="agent-type-product">Foundry Agent Service: prompt agents</p><p>Foundry runs the orchestration, with tools, approvals, versions, and traces built in. You configure the agent.</p><span class="agent-type-link">Explore configured agents</span></a></li>
+<li data-state="available" data-tone="info"><a href="hosted-agents/"><div class="agent-type-top"><span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons.svg#cloud"/></svg></span><h3>Custom-code agents</h3><span class="content-badge">Available</span></div><p class="agent-type-product">Foundry Agent Service: hosted agents</p><p>Bring the framework and app you already have, or own the orchestration loop when the standard controls aren't enough.</p><span class="agent-type-link">Explore custom-code agents</span></a></li>
+<li data-state="coming-soon"><a href="voice-agents/"><div class="agent-type-top"><span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons.svg#mic"/></svg></span><h3>Voice experiences</h3><span class="content-badge">Coming soon</span></div><p class="agent-type-product">Foundry Agent Service: voice-based prompt agents</p><p>Explore when people need to speak with an agent instead of typing.</p><span class="agent-type-link">About the voice track</span></a></li>
 </ul>
 
-</section>
+You can read the labs without setting up Azure. To follow along,
+[check the prerequisites](labs/00-getting-ready/01-prerequisites/index.md).
 
-<section class="landing-section getting-ready" id="before-you-begin" markdown="1">
-
-## Before you start
-
-Every track starts with the same setup. You'll need an Azure subscription and
-Python to run the exercises. Getting ready walks you through the tools, Foundry
-project, and model deployment. You can read the lessons before setting anything up.
-
-[Check the prerequisites →](labs/00-getting-ready/01-prerequisites/index.md)
 </section>
