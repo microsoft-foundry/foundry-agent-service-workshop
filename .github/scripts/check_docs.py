@@ -33,6 +33,8 @@ DEFAULT_FILES = [
     ROOT / "docs" / "supply-chain.md",
     ROOT
     / "hosted-agent-labs/05-security-and-governance/01-security-in-this-workshop/README.md",
+    ROOT
+    / "prompt-agent-labs/04-security-and-governance/01-security-in-this-workshop/README.md",
 ]
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 

@@ -114,7 +114,7 @@ Command output enters this conversation and can be logged. Treat it as visible.
 ```text
 getting-started/        Shared prerequisites, coding agent setup, and Foundry setup
 hosted-agent-labs/     Hosted labs: README.md is the lesson, AGENTS.md guides coding agents
-prompt-agent-labs/     Prompt agent track (coming soon)
+prompt-agent-labs/     Prompt labs: README.md is the lesson, AGENTS.md guides coding agents
 data/synthetic/          Synthetic datasets used by the labs
 docs/architecture.md     Intended solution boundaries
 docs/security.md         Security reference: identity flow, roles, and threat model
