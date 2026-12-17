@@ -4,6 +4,7 @@ import unittest
 import httpx
 from app import (
     Settings,
+    approval_actions,
     cors_origins_for,
     create_app,
     event_stream,
@@ -441,6 +442,20 @@ class ApiTests(unittest.TestCase):
             "/api/health", headers={"Origin": "http://localhost:5173"}
         )
         self.assertIsNone(blocked_http.headers.get("access-control-allow-origin"))
+
+    def test_approval_actions_falls_back_to_item_name_without_dict_arguments(self):
+        for item in (
+            {"name": "list_catalog", "server_label": "inventory"},
+            {"name": "list_catalog", "server_label": "inventory", "arguments": None},
+            {"name": "list_catalog", "server_label": "inventory", "arguments": ""},
+            {"name": "list_catalog", "server_label": "inventory", "arguments": "not-json"},
+        ):
+            with self.subTest(item=item):
+                self.assertEqual(
+                    approval_actions(item),
+                    [{"name": "list_catalog", "server_label": "inventory"}],
+                )
+        self.assertEqual(approval_actions({"arguments": ""}), [])
 
     def test_normalize_webchat_origin_rejects_non_local_origins(self):
         for bad in (

@@ -219,12 +219,12 @@ def approval_actions(item: dict[str, Any]) -> list[dict[str, Any]]:
         try:
             arguments = json.loads(arguments)
         except json.JSONDecodeError:
-            return []
-    if not isinstance(arguments, dict):
-        return []
-    value = arguments.get("value", arguments)
-    actions = value.get("action_requests", []) if isinstance(value, dict) else []
-    actions = [action for action in actions if isinstance(action, dict)]
+            arguments = None
+    actions: list[dict[str, Any]] = []
+    if isinstance(arguments, dict):
+        value = arguments.get("value", arguments)
+        raw_actions = value.get("action_requests", []) if isinstance(value, dict) else []
+        actions = [action for action in raw_actions if isinstance(action, dict)]
     if not actions and item.get("name"):
         # A prompt agent asks to approve one MCP tool call at a time.
         actions = [{"name": item["name"], "server_label": item.get("server_label")}]
