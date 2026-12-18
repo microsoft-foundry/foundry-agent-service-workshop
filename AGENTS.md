@@ -68,7 +68,7 @@ Use the `run-lab` skill if it's available (in Codex, read
   Python environment.
 - If an install fails with a network, `401`/`403`, certificate, or hash/integrity
   error, stop and point the learner to
-  `labs/00-getting-ready/01-prerequisites/README.md#package-installation-troubleshooting`.
+  `getting-started/01-prerequisites/README.md#package-installation-troubleshooting`.
   Don't add an index, registry, trusted host, or certificate setting to repository
   files; don't disable verification or ask for a mirror URL containing credentials.
 - Install only what the lab's files list, with the lab's commands. Don't add a
@@ -112,8 +112,9 @@ Command output enters this conversation and can be logged. Treat it as visible.
 ## Repo map
 
 ```text
-labs/NN-name/README.md   The lesson for each lab
-labs/NN-name/AGENTS.md   How to run the lab (where one exists)
+getting-started/        Shared prerequisites, coding agent setup, and Foundry setup
+hosted-agent-labs/     Hosted labs: README.md is the lesson, AGENTS.md guides coding agents
+prompt-agent-labs/     Prompt labs: README.md is the lesson, AGENTS.md guides coding agents
 data/synthetic/          Synthetic datasets used by the labs
 docs/architecture.md     Intended solution boundaries
 docs/security.md         Security reference: identity flow, roles, and threat model

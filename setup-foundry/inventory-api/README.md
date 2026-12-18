@@ -249,7 +249,7 @@ stored as a Container Apps secret. Setup hooks drain the previous revision
 before deployment and check `/openapi.json`.
 
 Follow the [setup README](../README.md) and
-[Setting up Foundry lesson](../../labs/00-getting-ready/03-setting-up-foundry/README.md)
+[Setting up Foundry lesson](../../getting-started/03-setting-up-foundry/README.md)
 for deployment, cost, opt-out, and cleanup. The setup environment records the
 non-secret `INVENTORY_API_URL`. Existing deployments retain the old endpoints
 until the API is redeployed.

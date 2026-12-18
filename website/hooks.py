@@ -1,5 +1,6 @@
 """Adapt canonical GitHub lessons at build time; never write into source records."""
 
+import importlib
 import json
 import os
 import posixpath
@@ -10,10 +11,30 @@ from urllib.parse import quote, unquote, urlsplit
 from mkdocs.exceptions import PluginError
 from mkdocs.structure.files import File
 
+import prompt_architecture
+
+# mkdocs serve re-runs this hook file on each rebuild; reload so watched map edits appear.
+render_prompt_architecture = importlib.reload(prompt_architecture).render
+
 ROOT = Path(__file__).resolve().parent.parent
 LESSONS = {}
 REPOSITORY = "https://github.com/microsoft-foundry/foundry-agent-service-workshop"
 LINK = re.compile(r"(!?\[[^\]]*\]\()([^\s)]+)([^)]*\))")
+HTML_IMAGE = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")')
+# Keep published links stable when the canonical lesson sources move.
+LESSON_ROOTS = (
+    ("labs/00-getting-ready/", "getting-started/"),
+    ("prompt-agents/", "prompt-agent-labs/"),
+    ("labs/", "hosted-agent-labs/"),
+)
+TRACK_LANDINGS = {"prompt-agent-labs/README.md": "prompt-agents/index.md"}
+
+
+def source_path(route):
+    for public, source in LESSON_ROOTS:
+        if route.startswith(public):
+            return source + route.removeprefix(public)
+    return route
 
 
 def on_config(config):
@@ -45,13 +66,15 @@ def on_config(config):
             for destination in item.values():
                 if isinstance(destination, list):
                     yield from selected_pages(destination)
-                elif destination.startswith("labs/"):
+                elif destination not in TRACK_LANDINGS.values() and any(
+                    destination.startswith(public) for public, _source in LESSON_ROOTS
+                ):
                     yield destination
 
     # Navigation is the lesson allowlist, not a recursive repository copy.
     LESSONS.clear()
     LESSONS.update(
-        (Path(destination).with_name("README.md").as_posix(), destination)
+        (Path(source_path(destination)).with_name("README.md").as_posix(), destination)
         for destination in selected_pages(config.nav)
     )
     return config
@@ -79,8 +102,8 @@ def on_files(files, config):
             suffix = ("?" + target.query if target.query else "") + (
                 "#" + target.fragment if target.fragment else ""
             )
-            if relative in LESSONS:
-                url = posixpath.relpath(LESSONS[relative], posixpath.dirname(destination))
+            if lesson := LESSONS.get(relative) or TRACK_LANDINGS.get(relative):
+                url = posixpath.relpath(lesson, posixpath.dirname(destination))
             elif relative == "README.md":
                 url = posixpath.relpath("index.md", posixpath.dirname(destination))
             elif path.is_dir():
@@ -89,14 +112,19 @@ def on_files(files, config):
                 url = f"{REPOSITORY}/blob/main/{quote(relative)}"
             elif path.suffix.lower() != ".md":
                 # Only referenced assets are included, never the entire repository.
-                asset = "references/" + relative
+                public_path = relative
+                for prefix, source_prefix in LESSON_ROOTS:
+                    if relative.startswith(source_prefix):
+                        public_path = prefix + relative.removeprefix(source_prefix)
+                        break
+                asset = "references/" + public_path
                 assets[asset] = path
                 url = "/foundry-agent-service-workshop/" + quote(asset)
             else:
                 url = f"{REPOSITORY}/blob/main/{quote(relative)}"
             return match[1] + url + suffix + match[3]
 
-        text = LINK.sub(reference, text)
+        text = HTML_IMAGE.sub(reference, LINK.sub(reference, text))
         text = text.replace("<details", '<details markdown="1"')
         # GitHub alerts keep their canonical form in the README, not in staging.
         text = re.sub(
@@ -115,13 +143,15 @@ def on_files(files, config):
         staging = ROOT / "website/.build/staging"
         staged = staging / destination
         staged.parent.mkdir(parents=True, exist_ok=True)
-        parts = Path(source).parts
+        parts = Path(destination).parts
         optional = parts[1] == "optional"
         subtopic = len(parts) > (4 if optional else 3)
         kind = ("Optional" if optional else "Core") + (
             " subtopic" if subtopic else " extension" if optional else " lab"
         )
         icons = ["compass", "bot", "activity", "tools", "memory", "shield", "chat", "spark", "flag"]
+        if parts[0] == "prompt-agents":
+            icons = ["compass", "bot", "tools", "activity", "shield", "chat", "flag"]
         metadata = {
             "status": config.extra["lesson_status"].get(source, "Outline"),
             "heading": heading,
@@ -235,7 +265,7 @@ def on_page_content(html, page, **kwargs):
         html,
         flags=re.DOTALL,
     )
-    if page.file.src_uri == LESSONS["labs/00-getting-ready/README.md"]:
+    if page.file.src_uri == LESSONS["getting-started/README.md"]:
         html, journey_count = re.subn(
             r'<div class="lesson-journey">\s*<div class="table-wrapper">\s*'
             r"(<table>.*?</table>)\s*</div>\s*</div>",
@@ -263,15 +293,15 @@ def on_page_content(html, page, **kwargs):
         html,
     )
     sections = ()
-    if page.file.src_uri == LESSONS["labs/00-getting-ready/README.md"]:
+    if page.file.src_uri == LESSONS["getting-started/README.md"]:
         sections = ("map-your-learning-journey",)
-    elif page.file.src_uri == LESSONS["labs/00-getting-ready/01-prerequisites/README.md"]:
+    elif page.file.src_uri == LESSONS["getting-started/01-prerequisites/README.md"]:
         sections = (
             "check-your-azure-access",
             "check-your-permissions",
             "check-your-local-tools",
         )
-    elif page.file.src_uri == LESSONS["labs/00-getting-ready/02-coding-agent/README.md"]:
+    elif page.file.src_uri == LESSONS["getting-started/02-coding-agent/README.md"]:
         sections = ("prepare-your-workspace",)
     if sections:
         icons = posixpath.relpath("assets/icons.svg", posixpath.dirname(page.file.src_uri))
@@ -319,10 +349,23 @@ def on_page_content(html, page, **kwargs):
                 f"Expected {len(sections)} collapsible sections in {page.file.src_uri}; "
                 f"found {count}."
             )
+    if page.file.src_uri.startswith("prompt-agents/"):
+        route = page.file.src_uri.removeprefix("prompt-agents/")
+        if route != "index.md":
+            figure = render_prompt_architecture(route)
+            if route in {"04-security-and-governance/index.md", "05-user-interface/index.md"}:
+                html = re.sub(
+                    r'<p>\s*<img\b[^>]*\bsrc="[^"]*/(?:security-overview|web-chat-flow)\.svg"[^>]*>\s*</p>',
+                    lambda _: figure,
+                    html,
+                    count=1,
+                )
+            else:
+                html = re.sub(r"<h2\b", lambda _: figure + "\n<h2", html, count=1)
+            if figure not in html:
+                raise PluginError(f"{page.file.src_uri} must contain an architecture diagram.")
     # Replace the GitHub-friendly diagram with the site's theme-aware figure.
-    diagram = {LESSONS[source]: entry for source, entry in LESSON_DIAGRAMS.items()}.get(
-        page.file.src_uri
-    )
+    diagram = LESSON_DIAGRAMS.get(Path(page.file.src_uri).with_name("README.md").as_posix())
     if diagram:
         fragment, image_name = diagram
         pattern = rf'<p>\s*<img\b(?=[^>]*\bsrc="[^"]*/{re.escape(image_name)}")[^>]*>\s*</p>'

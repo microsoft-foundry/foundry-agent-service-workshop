@@ -3472,7 +3472,7 @@ class ChatModelSyncLifecycleTests(unittest.TestCase):
         repo = Path(temp.name)
         root = repo / "setup-foundry"
         root.mkdir()
-        self.lab_env = repo / "labs" / "example" / ".env"
+        self.lab_env = repo / "hosted-agent-labs" / "example" / ".env"
         self.lab_env.parent.mkdir(parents=True)
         self.lab_env.write_text("FOUNDRY_MODEL=gpt-4o\n")
         self.settings = {

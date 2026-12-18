@@ -1,5 +1,5 @@
 ---
-applyTo: "labs/**"
+applyTo: "getting-started/**,hosted-agent-labs/**,prompt-agent-labs/**"
 description: "Rules for writing and editing workshop labs so they work for both step-by-step learners and learners using coding agents."
 ---
 
@@ -13,7 +13,7 @@ Codex.
   it), and a `CLAUDE.md` containing only `@AGENTS.md`.
 - `AGENTS.md` uses these headings, in order: Goal, Prerequisites and state, Settings,
   Steps, Human steps, Verify, Teach-back, Cost, Cleanup, Known issues, Don't. Keep it
-  under about 80 lines. Copy the structure from `labs/04-memory/AGENTS.md`.
+  under about 80 lines. Copy the structure from `hosted-agent-labs/04-memory/AGENTS.md`.
 - In the README, state portal-only actions as direct instructions to the learner;
   don't use internal labels such as `**HUMAN STEP:**`. Mark outcomes the learner
   checks with `**Check:**`.

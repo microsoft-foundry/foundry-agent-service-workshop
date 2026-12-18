@@ -1,7 +1,7 @@
 # Inventory MCP server
 
 The prerequisite inventory service provisioned by [Foundry setup](../).
-[Lab 03.2 - MCP](../../labs/03-tools-toolbox/02-mcp/) keeps the lesson
+[Lab 03.2 - MCP](../../hosted-agent-labs/03-tools-toolbox/02-mcp/) keeps the lesson
 material separate from this setup-owned Python implementation.
 It uses the official [MCP Python SDK v2](https://py.sdk.modelcontextprotocol.io/),
 starting with **mcp 2.3.0**, the latest stable release when this server was added.

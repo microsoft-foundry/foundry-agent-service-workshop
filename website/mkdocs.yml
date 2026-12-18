@@ -1,5 +1,5 @@
 site_name: Microsoft Foundry Agent Service Workshop
-site_description: A progressive, hands-on workshop for building agents on Microsoft Foundry - knowledge and tools, memory, observability, governance, and web chat.
+site_description: Learn how to build and run agents for business work with Microsoft Foundry Agent Service. Choose a configured or custom-code path using a hands-on retail example.
 site_url: http://127.0.0.1:8000/foundry-agent-service-workshop/
 repo_url: https://github.com/microsoft-foundry/foundry-agent-service-workshop
 docs_dir: content
@@ -41,16 +41,20 @@ extra:
   documentation_url: https://learn.microsoft.com/en-us/azure/foundry/agents/overview
   samples_url: https://github.com/microsoft-foundry/foundry-samples
   lesson_status:
-    labs/00-getting-ready/README.md: Preview content
-    labs/01-hosted-agent/README.md: Preview content
+    getting-started/README.md: Preview content
+    hosted-agent-labs/01-hosted-agent/README.md: Preview content
+not_in_nav: |
+  /choose-an-agent/index.md
+  /voice-agents/index.md
 nav:
   - Home: index.md
-  - Core labs:
-      - Getting ready:
-          - Getting ready: labs/00-getting-ready/index.md
-          - Prerequisites: labs/00-getting-ready/01-prerequisites/index.md
-          - Set up your coding agent: labs/00-getting-ready/02-coding-agent/index.md
-          - Setting up Foundry: labs/00-getting-ready/03-setting-up-foundry/index.md
+  - Getting ready:
+      - Getting ready: labs/00-getting-ready/index.md
+      - Prerequisites: labs/00-getting-ready/01-prerequisites/index.md
+      - Set up your coding agent: labs/00-getting-ready/02-coding-agent/index.md
+      - Setting up Foundry: labs/00-getting-ready/03-setting-up-foundry/index.md
+  - Custom-code agent labs:
+      - Custom-code agent labs: hosted-agents/index.md
       - Your first hosted agent:
           - Your first hosted agent: labs/01-hosted-agent/index.md
           - Create a LangGraph agent: labs/01-hosted-agent/01-create-langgraph-agent/index.md
@@ -76,3 +80,23 @@ nav:
           - Hosted Agent latency deep dive: labs/07-latency/index.md
       - Clean up:
           - Clean up: labs/08-clean-up/index.md
+  - Configured agent labs:
+      - Configured agent labs: prompt-agents/index.md
+      - Your first prompt agent:
+          - Your first prompt agent: prompt-agents/01-prompt-agent/index.md
+      - Tools and Toolbox:
+          - Tools and Toolbox: prompt-agents/02-tools-and-skills/index.md
+          - Web Search: prompt-agents/02-tools-and-skills/01-web-search/index.md
+          - Foundry IQ: prompt-agents/02-tools-and-skills/02-foundry-iq/index.md
+          - MCP: prompt-agents/02-tools-and-skills/03-mcp/index.md
+          - Web API: prompt-agents/02-tools-and-skills/04-web-api/index.md
+          - Toolbox: prompt-agents/02-tools-and-skills/05-toolbox/index.md
+      - Evaluations:
+          - Evaluations: prompt-agents/03-evaluations/index.md
+      - Security and governance:
+          - Security and governance: prompt-agents/04-security-and-governance/index.md
+          - Security in this workshop: prompt-agents/04-security-and-governance/01-security-in-this-workshop/index.md
+      - Web chat experience:
+          - Web chat experience: prompt-agents/05-user-interface/index.md
+      - Clean up:
+          - Clean up: prompt-agents/06-clean-up/index.md

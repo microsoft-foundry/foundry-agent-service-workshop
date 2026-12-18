@@ -4,7 +4,7 @@
   {% include "templates/dark.html" %}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ config.site_name }}</title>
+  <title>{% if not page.is_homepage %}{{ page.title }} · {% endif %}{{ config.site_name }}</title>
   <meta name="description" content="{{ config.site_description }}">
   <link rel="canonical" href="{{ page.canonical_url }}">
   <link rel="icon" href="{{ config.theme.favicon | url }}">
@@ -15,24 +15,29 @@
   {% from "templates/icons.html" import icon with context %}
   {% include "templates/header.html" %}
   <main id="content" class="landing-content" tabindex="-1">
-    <section class="home-hero" aria-labelledby="hero-heading">
+    <section class="home-hero{% if page.is_homepage %} home-hero-picker{% endif %}" aria-labelledby="hero-heading">
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="landing-container">
-        <div class="hero-grid">
+        {% set meta = page.meta %}
+        {% set primary = meta.primary_href or 'labs/00-getting-ready/' %}
+        {% set secondary = meta.secondary_href or '#what-youll-build' %}
+        <div class="hero-grid{% if not meta.pillars %} hero-grid-single{% endif %}">
           <div class="hero-copy">
-            <p class="hero-eyebrow">{{ config.site_name }}</p>
-            <h1 id="hero-heading">{{ page.meta.heading }}</h1>
-            <p class="hero-summary">{{ page.meta.intro }}</p>
+            {% if page.url == "choose-an-agent/" %}<a class="hero-back" href="{{ nav.homepage.url | url }}"><span aria-hidden="true">&larr;</span> Workshop home</a>
+            {% elif not page.is_homepage %}<a class="hero-back" href="{{ 'choose-an-agent/' | url }}"><span aria-hidden="true">&larr;</span> Compare learning paths</a>{% endif %}
+            <p class="hero-eyebrow">{{ meta.eyebrow or config.site_name }}</p>
+            <h1 id="hero-heading">{{ meta.heading }}</h1>
+            <p class="hero-summary">{{ meta.intro }}</p>
             <div class="home-actions">
-              <a class="primary-action" href="{{ 'labs/00-getting-ready/' | url }}"><span class="action-label">{{ icon("compass") }}Start the workshop</span><span aria-hidden="true">&rarr;</span></a>
-              <a class="secondary-action" href="#what-youll-build">See what you'll build <span aria-hidden="true">&darr;</span></a>
+              <a class="primary-action" href="{{ primary if primary.startswith('#') else primary | url }}"><span class="action-label">{{ icon(meta.primary_icon or "compass") }}{{ meta.primary_label or "Start the workshop" }}</span><span aria-hidden="true">{{ "&darr;" if primary.startswith('#') else "&rarr;" }}</span></a>
+              <a class="secondary-action" href="{{ secondary if secondary.startswith('#') else secondary | url }}">{{ meta.secondary_label or "See what you'll build" }} <span aria-hidden="true">{{ "&darr;" if secondary.startswith('#') else "&rarr;" }}</span></a>
             </div>
           </div>
-          {% include "diagrams/workshop-pillars.html" %}
+          {% if meta.pillars %}{% include "diagrams/workshop-pillars.html" %}{% endif %}
         </div>
       </div>
     </section>
-    {% set architecture %}{% include "diagrams/solution-architecture.html" %}{% endset %}
+    {% set architecture %}{% include ("diagrams/prompt-solution-architecture.html" if meta.pillars == "prompt" else "diagrams/solution-architecture.html") %}{% endset %}
     <div class="landing-container home-sections">{{ page.content | replace("<!-- solution-architecture -->", architecture) }}</div>
   </main>
   {% include "templates/footer.html" %}

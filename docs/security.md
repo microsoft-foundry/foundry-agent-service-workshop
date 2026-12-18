@@ -3,7 +3,7 @@
 This is the detailed security reference for the refund shopping assistant. It's
 written for reviewers, administrators, and lab owners. If you're working through the
 labs, start with
-[Security in this workshop](../labs/05-security-and-governance/01-security-in-this-workshop/)
+[Security in this workshop](../hosted-agent-labs/05-security-and-governance/01-security-in-this-workshop/)
 instead.
 
 This page shows how each identity moves through the solution and which role each one
@@ -535,7 +535,7 @@ These read-only checks print no secrets. Run them from the repository root, wher
 Lab 01.2 set up the azd environment. `AZURE_AI_PROJECT_ID` is the project's resource
 ID. The setup-foundry azd environment stores it, so the commands read it with
 `--cwd setup-foundry`, the same way
-[Lab 01.2](../labs/01-hosted-agent/02-deploy-to-foundry-agents/README.md#2-create-the-project-configuration-with-azd)
+[Lab 01.2](../hosted-agent-labs/01-hosted-agent/02-deploy-to-foundry-agents/README.md#2-create-the-project-configuration-with-azd)
 does.
 
 Check whether the Foundry account rejects keys. Setup turns key access off on an
@@ -605,7 +605,7 @@ azd ai connection list --kind app-insights
 The same command works in PowerShell.
 
 To check the toolbox and its targets, run `azd ai toolbox show` as described in
-[Inspect the Toolbox](../labs/03-tools-toolbox/04-toolbox/README.md#2-inspect-the-toolbox).
+[Inspect the Toolbox](../hosted-agent-labs/03-tools-toolbox/04-toolbox/README.md#2-inspect-the-toolbox).
 
 ## Clean up safely
 
@@ -615,7 +615,7 @@ own environment, and never against a shared project. It doesn't delete the
 Entra app registrations for the inventory MCP server and the web chat. The setup
 lesson shows how to delete them first.
 
-[Lab 08](../labs/08-clean-up/) covers the rest, and asks before you delete anything
+[Lab 08](../hosted-agent-labs/08-clean-up/) covers the rest, and asks before you delete anything
 shared. In a shared project, that means the roles you gave the agent identity in
 Labs 02.1, 03.1, and 04, its `Inventory.Read` assignment from Lab 03.2, your own
 memory scope, and your agent with all its versions. Lab 08 leaves the agent's

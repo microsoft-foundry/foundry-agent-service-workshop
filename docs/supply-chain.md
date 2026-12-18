@@ -40,7 +40,7 @@ the Python folders that run on the learner's machine. See
 - For Python, make sure it has wheels for Linux, macOS, and Windows. We install
   wheels only. Right now `cryptography` has no Intel Mac wheel without known
   vulnerabilities. See
-  [macOS on Intel](../labs/00-getting-ready/01-prerequisites/README.md#macos-on-intel).
+  [macOS on Intel](../getting-started/01-prerequisites/README.md#macos-on-intel).
 
 ## Lock Python packages
 
@@ -112,7 +112,7 @@ inventory MCP server, once a release is seven days old.
 
 Use Node.js 24 or later when you change a lockfile. It ships npm 11, and
 `--min-release-age` needs npm 11.10 or later. Run these in
-`labs/06-user-interface/frontend`:
+`hosted-agent-labs/06-user-interface/frontend`:
 
 ```bash
 npm install <package>@<version> --min-release-age=7 --ignore-scripts --registry=https://registry.npmjs.org/

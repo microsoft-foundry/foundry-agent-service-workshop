@@ -1,4 +1,22 @@
+{% set previous = page.previous_page %}
+{% set next = page.next_page %}
+{% if previous and previous.url == "prompt-agents/" %}
+  {% set previous = nav.pages | selectattr("url", "equalto", "labs/00-getting-ready/03-setting-up-foundry/") | first %}
+{% endif %}
+{% if next and next.url == "prompt-agents/" %}
+  {% set next = none %}
+{% endif %}
+{% if previous and not previous.is_homepage and previous.meta.template == "home.html" %}
+  {% set previous = previous.previous_page %}
+{% endif %}
+{% if next and next.meta.template == "home.html" %}
+  {% set next = next.next_page %}
+{% endif %}
+{% set prompt_next = none %}
+{% if page.url == "labs/00-getting-ready/03-setting-up-foundry/" %}
+  {% set prompt_next = nav.pages | selectattr("url", "equalto", "prompt-agents/01-prompt-agent/") | first %}
+{% endif %}
 <nav class="lesson-pager" aria-label="Previous and next lessons">
-  {% if page.previous_page %}<a rel="prev" href="{{ page.previous_page.url | url }}"><small>← Previous</small>{{ page.previous_page.title }}</a>{% endif %}
-  {% if page.next_page %}<a rel="next" href="{{ page.next_page.url | url }}"><small>Next →</small>{{ page.next_page.title }}</a>{% endif %}
+  {% if previous %}<a rel="prev" href="{{ previous.url | url }}"><small>← Previous</small>{{ previous.title }}</a>{% endif %}
+  {% if next %}<a rel="next" href="{{ next.url | url }}"{% if prompt_next %} data-track-next data-hosted-href="{{ next.url | url }}" data-hosted-title="{{ next.title }}" data-prompt-href="{{ prompt_next.url | url }}" data-prompt-title="{{ prompt_next.title }}"{% endif %}><small>Next →</small><span data-track-title>{{ next.title }}</span></a>{% endif %}
 </nav>

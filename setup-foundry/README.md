@@ -18,7 +18,7 @@ The REST API source, catalog, tests, and container build live in
 lesson material.
 
 Follow the learner-facing
-[Setting up Foundry lesson](../labs/00-getting-ready/03-setting-up-foundry/README.md)
+[Setting up Foundry lesson](../getting-started/03-setting-up-foundry/README.md)
 for prerequisites, Bash and PowerShell commands, approval checkpoints,
 administrator handoff, readiness checks, and cleanup. This README records the
 azd path used by that lesson.
@@ -173,6 +173,14 @@ failed deployment can leave either service stopped. The hook reports the failed
 service, `azd` exit code, and recognized Azure error codes without dumping CLI
 output. If no Azure code is reported, check the Container Registry task runs and
 the Container App activity log before rerunning `azd up` in the same environment.
+
+## Foundry IQ project connection
+
+[`infra/knowledge-search-connection.bicep`](infra/knowledge-search-connection.bicep)
+connects the project to the Search service as `workshop-search`
+(`CognitiveSearch`, keyless `AAD` auth through the project's managed identity).
+The agent editor's **Knowledge** > **Connect to Foundry IQ** picker lists this
+connection. Setup doesn't overwrite a connection that already has this name.
 
 ## Shopping assistant Toolbox
 

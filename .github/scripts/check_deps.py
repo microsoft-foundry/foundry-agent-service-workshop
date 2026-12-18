@@ -418,7 +418,9 @@ def kind_of(rel, name):
     in_workflows = rel.startswith(".github/workflows/") and name.endswith((".yml", ".yaml"))
     if in_workflows or name in ("action.yml", "action.yaml"):
         return "workflow"
-    if rel.startswith("labs/") and name.endswith(".md"):
+    if name.endswith(".md") and rel.startswith(
+        ("getting-started/", "hosted-agent-labs/", "prompt-agent-labs/")
+    ):
         return "lesson"
     return None
 

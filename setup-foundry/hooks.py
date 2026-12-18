@@ -175,7 +175,7 @@ def update_root_model_setting(old: str, new: str, repo: Path) -> bool:
 def sync_chat_model(old: str | None, new: str) -> None:
     if not old or old == new:
         return
-    for path in update_lab_env_files(old, new, REPO / "labs"):
+    for path in update_lab_env_files(old, new, REPO / "hosted-agent-labs"):
         print(f"Updated the chat model in {path.relative_to(REPO).as_posix()}.")
     if update_root_model_setting(old, new, REPO):
         print(

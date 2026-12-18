@@ -40,27 +40,27 @@ jobs:
         working-directory: setup-foundry/inventory-mcp
         run: .venv/bin/python -m pytest
       - name: Test Lab 04's lab checks
-        run: python -m unittest discover -s labs/04-memory -p test_lab.py
+        run: python -m unittest discover -s hosted-agent-labs/04-memory -p test_lab.py
       - name: Test Lab 01.1
-        working-directory: labs/01-hosted-agent/01-create-langgraph-agent/shopping-assistant
+        working-directory: hosted-agent-labs/01-hosted-agent/01-create-langgraph-agent/shopping-assistant
         run: |
           uv venv --quiet --python 3.14
           uv pip install --quiet -r requirements.txt
           .venv/bin/python -m unittest discover -p "test_*.py"
       - name: Test Lab 06's backend
-        working-directory: labs/06-user-interface/backend
+        working-directory: hosted-agent-labs/06-user-interface/backend
         run: |
           uv venv --quiet --python 3.14
           uv pip install --quiet -r requirements.txt
           .venv/bin/python -m unittest discover -s tests
       - name: Test Lab 07
-        working-directory: labs/07-latency
+        working-directory: hosted-agent-labs/07-latency
         run: |
           uv venv --quiet --python 3.14
           uv pip install --quiet -r requirements.txt
           .venv/bin/python -m unittest discover -s tests
       - name: Test Lab 08
-        working-directory: labs/08-clean-up
+        working-directory: hosted-agent-labs/08-clean-up
         run: |
           uv venv --quiet --python 3.14
           uv pip install --quiet -r requirements.txt
@@ -77,21 +77,21 @@ jobs:
         with:
           node-version: "22"
       - name: Install the web chat's locked packages
-        working-directory: labs/06-user-interface/frontend
+        working-directory: hosted-agent-labs/06-user-interface/frontend
         run: npm ci --ignore-scripts
       - name: Verify registry signatures for the web chat's packages
         # On a fresh runner, npm's parallel checks can read a half-written file and flag a
         # random package as tampered (sigstore/sigstore-js#1752). The first run leaves that
         # file up to date, so the check runs once more before it fails. A tampered package
         # fails both runs.
-        working-directory: labs/06-user-interface/frontend
+        working-directory: hosted-agent-labs/06-user-interface/frontend
         run: |
           if ! npm audit signatures; then
             echo "::warning title=npm audit signatures::The first run failed. Running it again. See sigstore/sigstore-js#1752."
             npm audit signatures
           fi
       - name: Typecheck, test, and build the web chat
-        working-directory: labs/06-user-interface/frontend
+        working-directory: hosted-agent-labs/06-user-interface/frontend
         run: |
           npm run typecheck
           npm test

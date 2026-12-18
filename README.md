@@ -105,7 +105,7 @@ for versions and roles. You can read the lessons before setting anything up.
 
 Both paths use the same labs, data, and checks.
 
-## The labs
+## Hosted agent labs
 
 Start with setup and deployment. Labs 02–05 build on the same assistant. Run the
 web chat after Lab 01 or later; latency diagnostics requires the memory-enabled
@@ -123,14 +123,18 @@ agent from Lab 04. Observability and evaluations are required from Lab 02 onward
 | [07 · Latency diagnostics](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/07-latency/) | Diagnose slow requests in the memory-enabled assistant |
 | [08 · Clean up](https://microsoft-foundry.github.io/foundry-agent-service-workshop/labs/08-clean-up/) | Optional: remove your agent, its access, and its memories |
 
+For the no-code path, start with [Prompt agent Lab 01](prompt-agent-labs/01-prompt-agent/).
+
 ## What's in this repo
 
 ```text
-labs/            One folder per lab: README.md is the lesson, AGENTS.md guides coding agents
-setup-foundry/   One-time Foundry provisioning and the sample services the labs call
-data/synthetic/  Sample customers, orders, products, and return-policy documents
-docs/            Architecture, design decisions, and the security reference
-website/         Source for the workshop's documentation site
+getting-started/    Shared scenario, prerequisites, coding agent setup, and Foundry setup lesson
+hosted-agent-labs/  One folder per hosted lab: README.md is the lesson, AGENTS.md guides coding agents
+prompt-agent-labs/  Prompt agent track, starting with a tool-free Shopping Assistant
+setup-foundry/      One-time Foundry provisioning and the sample services the labs call
+data/synthetic/     Sample customers, orders, products, and return-policy documents
+docs/               Architecture, design decisions, and the security reference
+website/            Source for the workshop's documentation site
 ```
 
 ## Learn more

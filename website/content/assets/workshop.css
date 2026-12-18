@@ -1274,6 +1274,54 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
 .audience-note { border-left: 2px solid var(--cp-border-strong); padding-left: 28px; }
 .audience-note h2 { font-size: 22px; }
 
+/* Agent selection guide -------------------------------------------------- */
+.agent-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.agent-guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--tone-ring);
+  border-top: 3px solid var(--tone-ink);
+  border-radius: var(--r-xl);
+  background: linear-gradient(165deg, var(--tone-bg), var(--cp-surface) 38%);
+  box-shadow: var(--shadow);
+}
+.agent-guide-card-header, .agent-guide-voice { display: flex; align-items: flex-start; gap: 14px; }
+.agent-guide .challenge-icon { flex: 0 0 auto; }
+.agent-guide-card h3, .agent-guide-voice h3 { margin: 0; color: var(--cp-text); font-size: 21px; font-weight: 650; line-height: 1.25; }
+.agent-guide-card-header h3 { margin: 3px 0; }
+.agent-guide-card p, .agent-guide-card li, .agent-guide-voice p { margin: 0; color: var(--cp-text-muted); font-size: 15px; line-height: 1.6; }
+.agent-guide-card .agent-guide-label { color: var(--tone-ink); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.agent-guide-review, .agent-guide-example { padding: 14px; border-radius: var(--r); }
+.agent-guide-review { border: 1px solid var(--tone-ring); background: var(--tone-bg); }
+.agent-guide-review .agent-guide-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.agent-guide-flow strong { padding: 3px 8px; border-radius: 6px; background: var(--cp-surface); color: var(--cp-text); font-size: 14px; }
+.agent-guide-review .agent-guide-flow + p { margin-top: 10px; font-size: 14px; }
+.agent-guide-card h4 { margin: 0; color: var(--cp-text); font-size: 15px; font-weight: 650; }
+.agent-guide-card ul { display: grid; gap: 6px; list-style: disc; margin: -8px 0 0; padding-left: 19px; }
+.agent-guide-card li::marker { color: var(--tone-ink); }
+.agent-guide-example { margin-top: auto; background: var(--cp-surface-soft); }
+.agent-guide-example p + p { margin-top: 4px; }
+.agent-guide-voice {
+  align-items: center;
+  margin-top: 20px;
+  padding: 18px clamp(16px, 3vw, 26px);
+  border: 1px solid var(--tone-ring);
+  border-radius: var(--r-l);
+  background: var(--tone-bg);
+}
+.agent-guide-voice h3 { font-size: 17px; }
+.agent-guide-voice a { flex-shrink: 0; margin-left: auto; font-size: 14px; font-weight: 650; }
+.agent-guide-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.agent-guide-actions .primary-action { color: var(--cp-accent-fg); }
+
+@media (max-width: 720px) {
+  .agent-guide-grid { grid-template-columns: minmax(0, 1fr); }
+  .agent-guide-voice { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .agent-guide-voice a { grid-column: 2; margin-left: 0; }
+}
+
 /* Core journey rail ------------------------------------------------------ */
 .journey-section { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 0 56px; }
 .journey-intro { min-width: 0; position: sticky; align-self: start; top: calc(var(--header-h) + 40px); }
@@ -1356,6 +1404,67 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
   border-color: var(--cp-positive-ring);
   background: var(--cp-positive-soft);
 }
+
+/* Agent type picker ------------------------------------------------------- */
+.hero-grid-single { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+.hero-grid-single .hero-copy { max-width: 860px; }
+.hero-grid-single .hero-copy h1 { font-size: clamp(40px, 4.6vw, 68px); }
+.hero-grid-single .hero-summary { margin-left: auto; margin-right: auto; font-size: 18px; }
+.hero-grid-single .home-actions { justify-content: center; }
+.home-hero:has(.hero-grid-single) { padding: 52px 0 48px; }
+.home-hero.home-hero-picker { padding: 28px 0 28px; }
+.home-hero-picker .hero-eyebrow { margin-bottom: 16px; }
+.home-hero-picker .hero-copy h1 { font-size: clamp(36px, 3.4vw, 54px); margin-bottom: 14px; }
+.home-hero-picker .hero-summary { font-size: 16.5px; line-height: 1.6; }
+.home-hero-picker .home-actions { margin-top: 22px; }
+.hero-back { display: flex; width: fit-content; gap: 6px; margin: 0 auto 18px; font-size: 13.5px; font-weight: 600; color: var(--cp-text-muted); text-decoration: none; }
+.hero-back:hover { color: var(--cp-accent); }
+.agent-types { padding-top: 28px; text-align: center; }
+.agent-types h2 { margin: 0 0 6px; }
+.agent-types > p { margin: 0 auto 18px; max-width: 92ch; }
+.agent-type-grid { list-style: none; padding: 0; margin: 16px 0 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; text-align: left; }
+.agent-type-grid li { min-width: 0; }
+.agent-type-grid a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px 20px;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--r-l);
+  background: var(--cp-surface-soft);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .15s var(--ease), box-shadow .2s var(--ease);
+}
+.agent-type-grid [data-state="available"] a {
+  border-color: color-mix(in srgb, var(--tone-ink) 55%, var(--tone-ring));
+  background: var(--tone-bg);
+  box-shadow: var(--shadow);
+}
+.agent-type-grid [data-state="available"] .content-badge {
+  color: var(--tone-ink);
+  border-color: var(--tone-ring);
+  background: var(--cp-surface);
+}
+.agent-type-grid [data-state="coming-soon"] {
+  --tone-ink: var(--cp-text-muted);
+  --tone-bg: var(--cp-surface-strong);
+  --tone-ring: var(--cp-border-strong);
+}
+.agent-type-grid a:hover { border-color: var(--tone-ink); box-shadow: var(--shadow); }
+.agent-type-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.agent-type-top h3 { flex: 1 1 130px; }
+.agent-type-top .content-badge { margin-left: auto; }
+.agent-type-grid h3 { margin: 0; font-size: 17px; font-weight: 620; color: var(--cp-text); }
+.agent-type-grid p { margin: 0 0 10px; font-size: 14px; line-height: 1.65; color: var(--cp-text-muted); }
+.agent-type-grid .agent-type-product { font-size: 12px; font-weight: 600; }
+.agent-type-grid .agent-type-fit { color: var(--cp-text); }
+.agent-type-grid [data-state="coming-soon"] :is(h3, .agent-type-fit, .content-badge) {
+  color: var(--tone-ink);
+}
+.agent-type-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--cp-border); font-size: 14px; font-weight: 600; color: var(--tone-ink); }
+.agent-type-link .ui-icon { width: 16px; height: 16px; transition: transform .2s var(--ease); }
+.agent-type-grid a:hover .agent-type-link .ui-icon { transform: translateX(3px); }
 
 /* Prerequisites band ----------------------------------------------------- */
 .getting-ready {
@@ -1440,7 +1549,18 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
 .architecture > svg, .diagram-canvas > svg { width: 100%; min-width: 560px; display: block; }
 .diagram-canvas { overflow-x: auto; overscroll-behavior-inline: contain; padding: 8px 0; }
 .diagram-canvas > svg { min-width: 680px; }
-.diagram-canvas > .hosted-agent-flow { min-width: 760px; }
+.diagram-canvas > :is(.hosted-agent-flow, .solution-topology) { min-width: 760px; }
+#architecture-by-lab .lesson-step {
+  margin: 10px 0;
+  border: 1px solid var(--cp-border);
+  border-radius: 12px;
+  background: var(--cp-bg-elevated);
+  overflow: clip;
+}
+#architecture-by-lab .lesson-step > summary { cursor: pointer; padding: 14px 18px; font-weight: 600; }
+#architecture-by-lab .lesson-step > summary:hover { background: var(--cp-surface-soft); }
+#architecture-by-lab .lesson-step > p { padding: 0 18px; }
+#architecture-by-lab .prompt-flow { margin: 0; border-radius: 0; }
 .diagram-canvas:focus-visible { outline-offset: -4px; }
 .diagram-canvas .diagram-connectors { stroke: var(--cp-text-soft); }
 .diagram-cluster rect { fill: var(--cp-bg-elevated); stroke: var(--cp-border); stroke-dasharray: 4 5; }
@@ -1591,6 +1711,7 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
   .journey-intro { position: static; }
   .workshop-context { grid-template-columns: 1fr; gap: 20px; }
   .challenge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agent-type-grid { grid-template-columns: 1fr; }
   .hero-grid { grid-template-columns: 1fr; gap: 36px; }
   .hero-copy { max-width: 680px; }
   .hero-illustration { max-width: 760px; margin: 0 auto; }
