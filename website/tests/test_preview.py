@@ -192,7 +192,21 @@ class PreviewAcceptance(unittest.TestCase):
     def test_contributors_show_local_avatars_and_link_to_github_profiles(self):
         self.visit()
         primary = self.page.get_by_role("navigation", name="Primary navigation")
-        primary.get_by_role("link", name="Contributors", exact=True).click()
+        contributors = primary.get_by_role("link", name="Contributors", exact=True)
+        for width in (1366, 1440):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": 850})
+                self.assertLessEqual(
+                    self.page.evaluate("document.documentElement.scrollWidth"), width
+                )
+                expect(contributors).to_be_in_viewport(ratio=1)
+                expect(
+                    self.page.get_by_role("button", name="Search", exact=True)
+                ).to_be_in_viewport(ratio=1)
+                expect(
+                    self.page.get_by_role("button", name="Switch to dark theme")
+                ).to_be_in_viewport(ratio=1)
+        contributors.click()
         expect(self.page).to_have_url(self.base + CONTRIBUTORS)
         expect(self.page.get_by_role("heading", name="Contributors", level=1)).to_be_visible()
         profiles = self.page.locator("#content").get_by_role("link")

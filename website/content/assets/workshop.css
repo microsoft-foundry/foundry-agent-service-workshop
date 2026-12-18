@@ -1734,6 +1734,11 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
 /* --------------------------------------------------------------------------
    8. Responsive
    -------------------------------------------------------------------------- */
+@media (max-width: 1535px) {
+  #search-open { width: auto; }
+  #search-open kbd { display: none; }
+}
+
 @media (max-width: 1365px) {
   .workshop-article { max-width: 820px; }
   .top-navigation { display: none; }
@@ -1763,8 +1768,7 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
   .header-actions button { padding: 6px 8px; }
   #search-open .header-label, #theme-toggle [data-theme-label] { display: none; }
   #theme-toggle { min-width: 0; }
-  #search-open { width: auto; }
-  .header-actions kbd, .repository-label { display: none; }
+  .repository-label { display: none; }
   .repository-link { padding: 6px; }
 }
 
