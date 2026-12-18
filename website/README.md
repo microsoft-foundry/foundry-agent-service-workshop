@@ -77,7 +77,7 @@ The unrelated MCP-server test suite is not part of this command.
 
 ## Source boundaries and review
 
-- `content/`: home page and site-owned assets only.
+- `content/`: site-owned pages and assets.
 - `mkdocs.yml`: deliberately selects learning pages and their nested navigation.
 - `../mkdocs.yml`: root entry point for `mkdocs serve`, inheriting the site configuration.
 - `hooks.py`: reads the selected canonical READMEs; maps lesson links, preserves
@@ -95,6 +95,22 @@ depth; `<details open>` remains open. Lesson maturity is explicit, not inferred
 from polish.
 
 ### Adding pages and maintaining status
+
+To add people to the public Contributors page, run this from the repository root
+with one or more public GitHub handles (with or without `@`):
+
+```sh
+python website/manage.py add-contributors HANDLE1 HANDLE2
+```
+
+The command downloads the avatars into `content/assets/contributors/` and
+updates [`content/contributors/index.md`](content/contributors/index.md).
+Re-run it with an existing handle to repair an entry or refresh its avatar.
+To show a contributor's preferred public display name, replace the `@HANDLE`
+label in their Markdown entry with `<span>**Display Name** @HANDLE</span>`.
+Avatar refreshes keep that name.
+Include the Markdown and avatar changes together. The roster is curated; site
+builds and readers don't need to contact GitHub for avatars.
 
 The homepage links directly to the labs. The guide at `choose-an-agent/` explains
 business use cases, team roles, and the choice of

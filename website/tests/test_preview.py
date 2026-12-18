@@ -26,6 +26,7 @@ ROUTES = ["", "labs/00-getting-ready/", "labs/01-hosted-agent/"]
 HOSTED = "hosted-agents/"
 TRACK_ROUTES = ["prompt-agents/", HOSTED, "voice-agents/"]
 AGENT_GUIDE = "choose-an-agent/"
+CONTRIBUTORS = "contributors/"
 LESSON_ROUTES = [
     "labs/00-getting-ready/",
     "labs/00-getting-ready/01-prerequisites/",
@@ -188,6 +189,29 @@ class PreviewAcceptance(unittest.TestCase):
             expect(self.page.locator(".publication-notice, .hero-status")).not_to_be_attached()
             self.page.get_by_role("button", name="Switch to light theme").click()
 
+    def test_contributors_show_local_avatars_and_link_to_github_profiles(self):
+        self.visit()
+        primary = self.page.get_by_role("navigation", name="Primary navigation")
+        primary.get_by_role("link", name="Contributors", exact=True).click()
+        expect(self.page).to_have_url(self.base + CONTRIBUTORS)
+        expect(self.page.get_by_role("heading", name="Contributors", level=1)).to_be_visible()
+        profiles = self.page.locator("#content").get_by_role("link")
+        self.assertGreater(profiles.count(), 0)
+        expect(profiles.locator("strong").first).to_be_visible()
+        for profile in profiles.all():
+            handle = profile.inner_text().split()[-1]
+            self.assertRegex(handle, r"^@[\w-]+$")
+            expect(profile).to_have_attribute("href", f"https://github.com/{handle[1:]}")
+            avatar = profile.locator("img")
+            expect(avatar).to_have_attribute("alt", "")
+            self.assertTrue(avatar.evaluate("image => image.complete && image.naturalWidth > 0"))
+
+        self.page.set_viewport_size({"width": 375, "height": 850})
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 375)
+        self.page.get_by_role("button", name="Menu", exact=True).click()
+        menu = self.page.get_by_role("dialog", name="Workshop navigation")
+        expect(menu.get_by_role("link", name="Contributors", exact=True)).to_be_visible()
+
     def test_build_routes_references_assets_and_source_preservation(self):
         self.assertEqual(self.before, sources())
         output = HERE / ".build/foundry-agent-service-workshop"
@@ -198,7 +222,7 @@ class PreviewAcceptance(unittest.TestCase):
         pages = [path for path in output.rglob("*.html") if path.name != "404.html"]
         self.assertEqual(
             {path.relative_to(output).as_posix() for path in pages},
-            {"index.html", AGENT_GUIDE + "index.html"}
+            {"index.html", AGENT_GUIDE + "index.html", CONTRIBUTORS + "index.html"}
             | {track + "index.html" for track in TRACK_ROUTES}
             | {route + "index.html" for route in LESSON_ROUTES + PROMPT_ROUTES},
         )
@@ -206,14 +230,14 @@ class PreviewAcceptance(unittest.TestCase):
         published_sources = {
             source_path(route) + "README.md" for route in LESSON_ROUTES + PROMPT_ROUTES
         }
-        for route in ["", AGENT_GUIDE, *TRACK_ROUTES, *LESSON_ROUTES, *PROMPT_ROUTES]:
+        for route in ["", AGENT_GUIDE, CONTRIBUTORS, *TRACK_ROUTES, *LESSON_ROUTES, *PROMPT_ROUTES]:
             with urlopen(self.base + route) as response:
                 content = response.read().decode()
                 document = Document(content)
             self.assertNotIn("labs/optional/", content, route)
             self.assertNotIn("#optional-extensions", content, route)
             documents[self.base + route] = document
-            if route and route != AGENT_GUIDE and route not in TRACK_ROUTES:
+            if route and route not in (AGENT_GUIDE, CONTRIBUTORS, *TRACK_ROUTES):
                 self.assertNotRegex(content, r'class="page-eyebrow".*?(?:Preview content|Outline)')
                 source = ROOT / source_path(route) / "README.md"
                 self.assertIn(source.read_text().splitlines()[0].removeprefix("# "), content)

@@ -705,6 +705,40 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
   text-underline-offset: 3px;
 }
 .typography a:hover { text-decoration-color: var(--cp-link); }
+.contributors ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  padding: 0;
+}
+.contributors li { margin: 0; }
+.contributors li::marker { content: ""; }
+.contributors a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 12px;
+  border: 1px solid var(--cp-border);
+  border-radius: 12px;
+  background: var(--cp-surface);
+  overflow-wrap: anywhere;
+}
+.contributors img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.contributors a > span {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.contributors strong {
+  display: block;
+  font-size: 1rem;
+}
 .typography hr { border: 0; border-top: 1px solid var(--cp-border); margin: 40px 0; }
 .typography .headerlink { margin-left: 8px; opacity: 0; color: var(--cp-text-soft); text-decoration: none; }
 .typography h2:hover .headerlink, .typography h3:hover .headerlink, .typography .headerlink:focus { opacity: 1; }

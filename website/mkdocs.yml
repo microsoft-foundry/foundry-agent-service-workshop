@@ -45,6 +45,7 @@ extra:
     hosted-agent-labs/01-hosted-agent/README.md: Preview content
 not_in_nav: |
   /choose-an-agent/index.md
+  /contributors/index.md
   /voice-agents/index.md
 nav:
   - Home: index.md
