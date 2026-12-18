@@ -97,6 +97,33 @@ run or stop their charges; cleanup remains a separate decision.
 
 </details>
 
+<details>
+<summary>Optional: Turn off azd usage data</summary>
+
+The setup `azure.yaml` names this workshop as its template. If azd telemetry
+is on, which is the default, azd includes that template name and your
+subscription ID in the usage data it sends to Microsoft. The Foundry team
+uses it to see how workshop subscriptions go on to use.
+
+To turn it off, set `AZURE_DEV_COLLECT_TELEMETRY` to `no` in the terminal
+before you run `azd up`:
+
+=== "Bash"
+
+    ```bash
+    export AZURE_DEV_COLLECT_TELEMETRY=no
+    ```
+
+=== "PowerShell"
+
+    ```powershell
+    $env:AZURE_DEV_COLLECT_TELEMETRY = "no"
+    ```
+
+See [azd data collection](https://github.com/Azure/azure-dev#data-collection).
+
+</details>
+
 === "Bash"
 
     ```bash
