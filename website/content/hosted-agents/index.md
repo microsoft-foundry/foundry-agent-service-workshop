@@ -1,9 +1,9 @@
 ---
-title: Custom-code agents
+title: Hosted agents
 template: home.html
-icon: cloud
+icon: code
 pillars: true
-eyebrow: Custom-code agent labs
+eyebrow: Hosted agent labs
 heading: Build an assistant<br><span>with your own code</span>
 intro: "Write the code that controls an agent's steps and run it with Foundry Agent Service. Practice with a Shopping Assistant while learning to connect business systems and check the agent's behavior."
 ---
@@ -12,9 +12,8 @@ intro: "Write the code that controls an agent's steps and run it with Foundry Ag
 
 ## From prototype to production, without the plumbing
 
-**In Microsoft Foundry, this path uses hosted agents.** We call it the
-custom-code path because you write the logic that directs the assistant's steps,
-and Foundry runs your application.
+**This path uses Foundry hosted agents.** You write the logic that directs the
+assistant's steps, and Foundry runs your application.
 
 Choose this path when your team already chose an agent framework and has a
 working application, or when you need control over the loop, such as letting a
@@ -50,7 +49,7 @@ Foundry hosted agents let you bring LangGraph or another agentic framework
 without switching frameworks. Foundry runs the application; you still own its
 logic, connected services, and checks before anyone relies on its answers.
 If you don't need to own the orchestration loop, start with the
-[configured-agent track](../prompt-agents/index.md) instead.
+[prompt agent track](../prompt-agents/index.md) instead.
 
 </div>
 

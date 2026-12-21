@@ -69,8 +69,8 @@ const TRACK_KEY = "workshop-track";
       if (title) title.textContent = link.dataset.promptTitle;
     });
     if (!/\/(prompt-agents|hosted-agents|labs\/0[1-9][^/]*)\//.test(path)) {
-      document.querySelectorAll('details[data-nav-section="Custom-code agent labs"]').forEach((hosted) => {
-        const prompt = hosted.parentElement.querySelector('details[data-nav-section="Configured agent labs"]');
+      document.querySelectorAll('details[data-nav-section="Hosted agent labs"]').forEach((hosted) => {
+        const prompt = hosted.parentElement.querySelector('details[data-nav-section="Prompt agent labs"]');
         if (prompt && !hosted.querySelector('[aria-current="page"]')) {
           hosted.open = false;
           prompt.open = true;

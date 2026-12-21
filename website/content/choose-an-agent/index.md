@@ -6,6 +6,7 @@ heading: Choose an agent type
 intro: "Decide what the agent needs to do, who should control its steps, and how people will interact with it."
 primary_label: Compare the options
 primary_href: "#compare-options"
+primary_icon: compare
 secondary_label: See the workshop labs
 secondary_href: "#workshop-paths"
 ---
@@ -21,8 +22,8 @@ tools it calls, what inputs it sends, and when a person needs to step in.</p>
 <div class="agent-guide-grid">
 <article class="agent-guide-card" data-tone="accent">
   <div class="agent-guide-card-header">
-    <span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#spark"/></svg></span>
-    <div><p class="agent-guide-label">Foundry manages the loop</p><h3>Configured agents</h3><p>In Foundry: prompt agents</p></div>
+    <span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#configure"/></svg></span>
+    <div><p class="agent-guide-label">Foundry manages the loop</p><h3>Prompt agents</h3><p>You configure the agent</p></div>
   </div>
   <p>Choose this when you don't need to own the orchestration and the built-in controls fit your process. Nobody on the team has to pick, learn, or maintain an agent framework.</p>
   <div class="agent-guide-review">
@@ -42,8 +43,8 @@ tools it calls, what inputs it sends, and when a person needs to step in.</p>
 
 <article class="agent-guide-card" data-tone="info">
   <div class="agent-guide-card-header">
-    <span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#cloud"/></svg></span>
-    <div><p class="agent-guide-label">Your code manages the loop</p><h3>Custom-code agents</h3><p>In Foundry: hosted agents</p></div>
+    <span class="challenge-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#code"/></svg></span>
+    <div><p class="agent-guide-label">Your code manages the loop</p><h3>Hosted agents</h3><p>You write the agent code</p></div>
   </div>
   <p>Choose this when your team already picked an agent framework and has a working application, or when you need more control over the orchestration and what runs around it.</p>
   <div class="agent-guide-review">
@@ -91,8 +92,8 @@ The labs use a Shopping Assistant for a fictional retailer so you can compare
 the build paths without changing the business problem.
 
 <div class="agent-guide-actions" markdown="0">
-  <a class="primary-action" href="../prompt-agents/">Explore the configured-agent labs <span aria-hidden="true">&rarr;</span></a>
-  <a class="secondary-action" href="../hosted-agents/">Explore the custom-code agent labs <span aria-hidden="true">&rarr;</span></a>
+  <a class="primary-action" data-tone="accent" href="../prompt-agents/">Explore the prompt agent labs <span aria-hidden="true">&rarr;</span></a>
+  <a class="primary-action" data-tone="info" href="../hosted-agents/">Explore the hosted agent labs <span aria-hidden="true">&rarr;</span></a>
 </div>
 
 [Read the Foundry Agent Service product guide](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)

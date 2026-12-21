@@ -51,6 +51,7 @@
 
   /* Semantic accents */
   --cp-info: #0f6cbd;
+  --cp-info-hover: #0c5a9e;
   --cp-info-soft: #edf4fc;
   --cp-info-ring: #cde1f7;
   --cp-positive: #0f7a57;
@@ -101,6 +102,7 @@ html[data-theme="dark"] {
   --cp-highlight: #3e2d56;
 
   --cp-info: #7cb8f0;
+  --cp-info-hover: #a3cdf5;
   --cp-info-soft: #15202c;
   --cp-info-ring: #2a4661;
   --cp-positive: #6fd0a8;
@@ -1349,6 +1351,8 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
 .agent-guide-voice a { flex-shrink: 0; margin-left: auto; font-size: 14px; font-weight: 650; }
 .agent-guide-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .agent-guide-actions .primary-action { color: var(--cp-accent-fg); }
+.agent-guide-actions .primary-action[data-tone="info"] { background: var(--cp-info); }
+.agent-guide-actions .primary-action[data-tone="info"]:hover { background: var(--cp-info-hover); }
 
 @media (max-width: 720px) {
   .agent-guide-grid { grid-template-columns: minmax(0, 1fr); }
