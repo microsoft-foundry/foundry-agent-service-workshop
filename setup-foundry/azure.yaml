@@ -1,4 +1,6 @@
 name: foundry-workshop-foundation
+metadata:
+  template: foundry-agent-service-workshop@1.0
 infra:
   provider: bicep
 services:
