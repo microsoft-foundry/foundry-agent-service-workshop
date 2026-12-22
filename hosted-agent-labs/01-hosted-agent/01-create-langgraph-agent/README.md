@@ -51,7 +51,9 @@ portal? See
 ## Step 1: Set up the app
 
 The supplied app is in [`shopping-assistant/`](shopping-assistant/) (`main.py`
-and `store_tools.py`). From the repository root, create the Python environment,
+and `store_tools.py`). For a condensed runbook and troubleshooting reference,
+see [Run and troubleshoot `main.py`](shopping-assistant/RUNNING-MAIN.md).
+From the repository root, create the Python environment,
 install its dependencies, and create `.env`. If we already created this `.venv`
 or a configured `.env`, skip the matching creation step. Choose the commands
 for our shell:
