@@ -1036,10 +1036,14 @@ class PreviewAcceptance(unittest.TestCase):
                     if track.get_attribute("open") is not None:
                         summary.click()
                     expect(chevron).to_be_visible()
-                    self.assertTrue(
-                        summary.evaluate("el => el.scrollWidth <= el.clientWidth"),
-                        f"{section} header must fit on one line",
-                    )
+                    label = summary.locator(":scope > span")
+                    for font in ("", "Verdana, sans-serif"):
+                        label.evaluate("(el, font) => { el.style.fontFamily = font; }", font)
+                        self.assertTrue(
+                            label.evaluate("el => el.scrollWidth <= el.clientWidth"),
+                            f"{section} header must fit on one line ({font or 'default'})",
+                        )
+                    label.evaluate("el => { el.style.fontFamily = ''; }")
                     expect(chevron).not_to_have_css("transform", "none")
                     expect(overview).not_to_be_visible()
                     summary.press("Enter")

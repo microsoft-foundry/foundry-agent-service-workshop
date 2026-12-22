@@ -534,18 +534,19 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
   cursor: pointer;
   padding: 6px 10px;
   border-radius: var(--r-s);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: .05em;
   white-space: nowrap;
   text-transform: uppercase;
   color: var(--cp-text-muted);
   list-style: none;
 }
+.learning-path > details > summary > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .learning-path > details > summary::-webkit-details-marker { display: none; }
 .learning-path > details > summary:hover {
   background: var(--cp-surface-soft);
