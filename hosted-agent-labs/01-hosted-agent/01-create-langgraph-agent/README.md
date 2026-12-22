@@ -173,6 +173,25 @@ created or stored.
 `use_responses_api=True` tells `ChatOpenAI` to call the model through OpenAI's
 Responses API, which supports tool calls for this model.
 
+To test only the Foundry model connection without LangGraph, tools, or a chat
+loop, run [`call_model.py`](shopping-assistant/call_model.py). It loads the same
+`.env` settings and sends one question: "What is the capital of France?"
+In the same terminal used for step 1:
+
+=== "macOS / Linux (bash)"
+
+    ```bash
+    uv run python "$app/call_model.py"
+    ```
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    uv run python "$app\call_model.py"
+    ```
+
+**Check:** The output ends with an answer such as `answer: Paris`.
+
 ## Step 3: Give the agent tools
 
 The model can offer general shopping advice, but it doesn't know this store's
