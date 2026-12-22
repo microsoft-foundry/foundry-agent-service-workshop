@@ -2,12 +2,12 @@
 {% macro learning_items(items, depth=0, parent_title="") %}
   {% for item in items %}
     {% if item.children %}
-    <details class="nav-group{% if depth > 0 %} nav-lesson{% endif %}" {% if depth == 0 %}data-nav-section="{{ item.title }}"{% endif %} {% if item.active or (depth == 0 and item.title == "Hosted agent labs" and not (page and page.url.startswith("prompt-agents/"))) %}open{% endif %}>
+    <details class="nav-group{% if depth > 0 %} nav-lesson{% endif %}" {% if depth == 0 %}data-nav-section="{{ item.title }}"{% endif %} {% if item.active or (depth == 0 and item.title == "Custom-code agent labs" and not (page and page.url.startswith("prompt-agents/"))) %}open{% endif %}>
       {% if depth > 0 %}
       {% set overview = item.children[0] %}
-      <summary {% if item.active %}class="is-active"{% endif %}><span class="nav-link">{{ icon(overview.meta.icon) }}<span>{{ item.title }}</span></span>{{ icon("chevron") }}</summary>
+      <summary {% if item.active %}class="is-active"{% endif %}><span class="nav-link">{{ icon(overview.meta.icon) }}<span>{{ item.title }}</span></span></summary>
       {% else %}
-      <summary>{{ item.title }}</summary>
+      <summary><span>{{ item.title }}</span>{{ icon("chevron") }}</summary>
       {% endif %}
       <div class="nav-children">{{ learning_items(item.children, depth + 1, item.title) }}</div>
     </details>

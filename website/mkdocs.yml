@@ -1,5 +1,5 @@
 site_name: Microsoft Foundry Agent Service Workshop
-site_description: Learn how to build and run agents for business work with Microsoft Foundry Agent Service. Choose a prompt agent or hosted agent path using a hands-on retail example.
+site_description: Learn how to build and run agents for business work with Microsoft Foundry Agent Service. Choose a configured or custom-code path using a hands-on retail example.
 site_url: http://127.0.0.1:8000/foundry-agent-service-workshop/
 repo_url: https://github.com/microsoft-foundry/foundry-agent-service-workshop
 docs_dir: content
@@ -54,8 +54,8 @@ nav:
       - Prerequisites: labs/00-getting-ready/01-prerequisites/index.md
       - Set up your coding agent: labs/00-getting-ready/02-coding-agent/index.md
       - Setting up Foundry: labs/00-getting-ready/03-setting-up-foundry/index.md
-  - Hosted agent labs:
-      - Hosted agent labs: hosted-agents/index.md
+  - Custom-code agent labs:
+      - Custom-code agent labs: hosted-agents/index.md
       - Your first hosted agent:
           - Your first hosted agent: labs/01-hosted-agent/index.md
           - Create a LangGraph agent: labs/01-hosted-agent/01-create-langgraph-agent/index.md
@@ -81,8 +81,8 @@ nav:
           - Hosted Agent latency deep dive: labs/07-latency/index.md
       - Clean up:
           - Clean up: labs/08-clean-up/index.md
-  - Prompt agent labs:
-      - Prompt agent labs: prompt-agents/index.md
+  - Configured agent labs:
+      - Configured agent labs: prompt-agents/index.md
       - Your first prompt agent:
           - Your first prompt agent: prompt-agents/01-prompt-agent/index.md
       - Tools and Toolbox:

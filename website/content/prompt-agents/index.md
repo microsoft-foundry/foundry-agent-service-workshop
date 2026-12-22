@@ -1,9 +1,9 @@
 ---
-title: Prompt agents
+title: Configured agents
 template: home.html
 icon: configure
 pillars: prompt
-eyebrow: Prompt agent labs
+eyebrow: Configured agent labs
 heading: Build an assistant<br><span>with configuration</span>
 intro: "With Foundry Agent Service, define what an agent should do, connect approved information and tools, and test its answers without writing custom agent logic. Practice with a Shopping Assistant you can adapt to other work."
 secondary_label: See what you'll build
@@ -14,9 +14,9 @@ secondary_href: "#what-youll-build"
 
 ## From a draft reply to a useful assistant
 
-**This path uses Foundry prompt agents.** You build the agent by defining its
-instructions, model, and connections rather than writing the code that directs
-its steps.
+**In Microsoft Foundry, this path uses prompt agents.** We call it the
+configured-agent path because you build the agent by defining its instructions,
+model, and connections rather than writing the code that directs its steps.
 
 A first draft can sound helpful without knowing your store's rules or what's
 in stock. Your job is to connect the right information, decide what the assistant
@@ -51,7 +51,7 @@ a tool span, or an evaluation result.
 Choose this track when you don't need to own the orchestration loop and the
 standard controls, such as a yes-or-no approval before a tool runs, fit your
 process. If you already have an agent application in a framework, or need to
-control the loop yourself, explore the [hosted agent track](../hosted-agents/index.md).
+control the loop yourself, explore the [custom-code agent track](../hosted-agents/index.md).
 
 </div>
 
@@ -91,7 +91,7 @@ to another system.
 
 You'll need an Azure subscription and the shared workshop setup, which prepares
 the Foundry project, model deployment, and services. You don't need to complete
-the hosted agent track first.
+the custom-code track first.
 
 [Check the prerequisites →](../labs/00-getting-ready/01-prerequisites/index.md)
 

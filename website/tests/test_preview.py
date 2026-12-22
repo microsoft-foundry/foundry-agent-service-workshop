@@ -997,6 +997,9 @@ class PreviewAcceptance(unittest.TestCase):
                 summary = learning.locator("summary").filter(has_text="Your first hosted agent")
                 expect(summary).to_be_visible()
                 expect(summary.locator(".nav-link > .ui-icon")).to_have_count(1)
+                expect(
+                    learning.locator('.nav-lesson > summary [data-icon="chevron"]')
+                ).to_have_count(0)
                 expect(learning.get_by_role("link", name="Home", exact=True)).to_contain_text(
                     "Home"
                 )
@@ -1013,6 +1016,36 @@ class PreviewAcceptance(unittest.TestCase):
                     "Create a LangGraph agent"
                 )
 
+    def test_track_menus_show_their_expand_state(self):
+        self.page.emulate_media(reduced_motion="reduce")
+        for width in (1440, 320):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": 1000})
+                self.visit("labs/01-hosted-agent/01-create-langgraph-agent/")
+                learning = self.page.get_by_role("navigation", name="Learning path").first
+                if width == 320:
+                    self.page.get_by_role("button", name="Menu", exact=True).click()
+                    learning = self.page.get_by_role(
+                        "dialog", name="Workshop navigation"
+                    ).get_by_role("navigation", name="Learning path")
+                for section in ("Getting ready", "Custom-code agent labs", "Configured agent labs"):
+                    track = learning.locator(f'details[data-nav-section="{section}"]')
+                    summary = track.locator(":scope > summary")
+                    chevron = summary.locator('[data-icon="chevron"]')
+                    overview = track.get_by_role("link", name=f"{section} overview", exact=True)
+                    if track.get_attribute("open") is not None:
+                        summary.click()
+                    expect(chevron).to_be_visible()
+                    self.assertTrue(
+                        summary.evaluate("el => el.scrollWidth <= el.clientWidth"),
+                        f"{section} header must fit on one line",
+                    )
+                    expect(chevron).not_to_have_css("transform", "none")
+                    expect(overview).not_to_be_visible()
+                    summary.press("Enter")
+                    expect(chevron).to_have_css("transform", "none")
+                    expect(overview).to_be_visible()
+
     def test_mobile_navigation_and_search_reach_nested_learning(self):
         self.visit()
         self.page.get_by_role("button", name="Switch to dark theme").click()
@@ -1021,7 +1054,7 @@ class PreviewAcceptance(unittest.TestCase):
         dialog = self.page.get_by_role("dialog", name="Workshop navigation")
         learning = dialog.get_by_role("navigation", name="Learning path")
         expect(learning.get_by_text("Optional extensions", exact=True)).to_have_count(0)
-        hosted = learning.locator('[data-nav-section="Hosted agent labs"]')
+        hosted = learning.locator('[data-nav-section="Custom-code agent labs"]')
         hosted.locator("summary").filter(has_text="Security and governance").click()
         hosted.get_by_role("link", name="Security in this workshop", exact=True).click()
         expect(dialog).not_to_be_visible()
@@ -1557,7 +1590,7 @@ class PreviewAcceptance(unittest.TestCase):
         for title, route in labs:
             learning = self.page.get_by_role("navigation", name="Learning path").first
             if route != "labs/00-getting-ready/":
-                learning = learning.locator('[data-nav-section="Hosted agent labs"]')
+                learning = learning.locator('[data-nav-section="Custom-code agent labs"]')
             summary = learning.locator("summary").filter(has_text=title)
             expect(summary).to_be_visible()
             expect(summary.locator("small")).not_to_be_attached()
@@ -1577,9 +1610,9 @@ class PreviewAcceptance(unittest.TestCase):
         expect(current.locator('a[aria-current="page"]')).to_have_attribute(
             "aria-label", "Getting ready overview"
         )
-        current.get_by_text("Hosted agent labs", exact=True).click()
+        current.get_by_text("Custom-code agent labs", exact=True).click()
         expect(current.get_by_role("link", name="Your first hosted agent")).not_to_be_visible()
-        current.get_by_text("Hosted agent labs", exact=True).click()
+        current.get_by_text("Custom-code agent labs", exact=True).click()
         outline = self.page.locator("#toc")
         self.page.locator("#meet-your-shopping-assistant").evaluate(
             "(heading) => heading.scrollIntoView({block: 'start'})"
@@ -1792,7 +1825,7 @@ class PreviewAcceptance(unittest.TestCase):
         cards = self.page.locator("#choose-agent-type .agent-type-grid > li")
         self.assertEqual(
             cards.locator("h3").all_inner_texts(),
-            ["Prompt agents", "Hosted agents", "Voice experiences"],
+            ["Configured agents", "Custom-code agents", "Voice experiences"],
         )
         self.assertEqual(
             cards.locator(".content-badge").all_inner_texts(),
@@ -1806,6 +1839,13 @@ class PreviewAcceptance(unittest.TestCase):
         links.nth(1).click()
         expect(self.page).to_have_url(self.base + HOSTED)
         expect(self.page.locator("#core-journey")).to_be_visible()
+        for track in (HOSTED, "prompt-agents/"):
+            self.visit(track)
+            self.assertEqual(
+                self.page.locator(".hero-back").bounding_box()["x"],
+                self.page.locator(".hero-eyebrow").bounding_box()["x"],
+                "Back link must align with the left-aligned track hero",
+            )
         self.visit("voice-agents/")
         expect(self.page.get_by_role("heading", level=1)).to_have_text(
             re.compile(r"^Voice experiences\s*coming soon$")
@@ -1855,6 +1895,10 @@ class PreviewAcceptance(unittest.TestCase):
         for role in ("Business experts", "Application and AI developers", "Platform, security"):
             expect(roles).to_contain_text(role)
         comparison = compare.get_by_role("article")
+        self.assertEqual(
+            comparison.get_by_role("heading", level=3).all_inner_texts(),
+            ["Configured agents", "Custom-code agents"],
+        )
         expect(comparison.nth(0)).to_contain_text("Foundry portal")
         expect(comparison.nth(1)).to_contain_text("LangGraph")
         for width, same_row in ((1440, True), (320, False)):
@@ -1871,9 +1915,9 @@ class PreviewAcceptance(unittest.TestCase):
             "href", "../voice-agents/"
         )
         expect(
-            self.page.get_by_role("link", name="Explore the prompt agent labs")
+            self.page.get_by_role("link", name="Explore the configured-agent labs")
         ).to_have_attribute("href", "../prompt-agents/")
-        self.page.get_by_role("link", name="Explore the hosted agent labs").click()
+        self.page.get_by_role("link", name="Explore the custom-code agent labs").click()
         expect(self.page).to_have_url(self.base + HOSTED)
 
     def assert_prompt_diagram_labels_fit(self, diagram):
@@ -1976,13 +2020,13 @@ class PreviewAcceptance(unittest.TestCase):
                 "prompt-agents/",
                 "prompt-agents/01-prompt-agent/",
                 "Your first prompt agent",
-                "Prompt agent labs",
+                "Configured agent labs",
             ),
             (
                 "hosted-agents/",
                 "labs/01-hosted-agent/",
                 "Your first hosted agent",
-                "Hosted agent labs",
+                "Custom-code agent labs",
             ),
         ]:
             with self.subTest(track=landing):
@@ -2029,7 +2073,7 @@ class PreviewAcceptance(unittest.TestCase):
         expect(about).to_contain_text("LangGraph or another agentic framework")
         expect(about).to_contain_text("hosted agents")
         expect(about).to_contain_text("without switching frameworks")
-        expect(about.get_by_role("link", name="prompt agent track")).to_have_attribute(
+        expect(about.get_by_role("link", name="configured-agent track")).to_have_attribute(
             "href", "../prompt-agents/"
         )
 

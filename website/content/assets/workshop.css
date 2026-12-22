@@ -212,6 +212,9 @@ button:disabled { cursor: default; opacity: .72; }
   stroke-linejoin: round;
 }
 .ui-icon[data-icon="compass"], .ui-icon[data-icon="tools"] { color: var(--cp-info); }
+.nav-link > .ui-icon[data-icon="cloud"] { color: var(--cp-info); }
+.nav-link > .ui-icon[data-icon="check"] { color: var(--cp-positive); }
+.nav-link > .ui-icon[data-icon="terminal"] { color: var(--cp-accent); }
 .ui-icon[data-icon="bot"], .ui-icon[data-icon="memory"], .ui-icon[data-icon="chat"],
 .ui-icon[data-icon="layers"] { color: var(--cp-positive); }
 .ui-icon[data-icon="activity"], .ui-icon[data-icon="shield"] { color: var(--cp-caution); }
@@ -528,17 +531,36 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
 
 .learning-path > details { margin: 14px 0; }
 .learning-path > details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   cursor: pointer;
   padding: 6px 10px;
+  border-radius: var(--r-s);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: .08em;
+  white-space: nowrap;
   text-transform: uppercase;
-  color: var(--cp-text-soft);
+  color: var(--cp-text-muted);
   list-style: none;
 }
 .learning-path > details > summary::-webkit-details-marker { display: none; }
-.learning-path > details > summary:hover { color: var(--cp-text); }
+.learning-path > details > summary:hover {
+  background: var(--cp-surface-soft);
+  color: var(--cp-text);
+}
+.learning-path > details > summary > .ui-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--cp-text-soft);
+  opacity: .6;
+  stroke-width: 1.5;
+  transform: rotate(-90deg);
+  transition: transform .18s var(--ease);
+}
+.learning-path > details[open] > summary > .ui-icon { transform: none; }
 .learning-path .nav-children .nav-group { margin: 3px 0; }
 .learning-path .nav-children .nav-children {
   margin: 2px 0 8px 11px;
@@ -547,10 +569,7 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
 }
 
 .nav-lesson > summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+  display: block;
   padding: 7px 10px;
   border-radius: var(--r-s);
   list-style: none;
@@ -561,15 +580,6 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
 .nav-lesson > summary:hover { background: var(--cp-surface-soft); color: var(--cp-text); }
 .nav-lesson > summary.is-active { color: var(--cp-accent); background: var(--cp-accent-soft); font-weight: 600; }
 .nav-lesson > summary.is-active small { color: inherit; opacity: .8; }
-.nav-lesson > summary > .ui-icon {
-  width: 14px;
-  height: 14px;
-  margin-top: 3px;
-  color: var(--cp-text-soft);
-  transform: rotate(-90deg);
-  transition: transform .18s var(--ease);
-}
-.nav-lesson[open] > summary > .ui-icon { transform: none; }
 
 .nav-note {
   font-size: 11px;
@@ -1455,7 +1465,8 @@ dialog input:focus-visible { border-color: var(--cp-accent); }
 .home-hero-picker .hero-copy h1 { font-size: clamp(36px, 3.4vw, 54px); margin-bottom: 14px; }
 .home-hero-picker .hero-summary { font-size: 16.5px; line-height: 1.6; }
 .home-hero-picker .home-actions { margin-top: 22px; }
-.hero-back { display: flex; width: fit-content; gap: 6px; margin: 0 auto 18px; font-size: 13.5px; font-weight: 600; color: var(--cp-text-muted); text-decoration: none; }
+.hero-back { display: flex; width: fit-content; gap: 6px; margin: 0 0 18px; font-size: 13.5px; font-weight: 600; color: var(--cp-text-muted); text-decoration: none; }
+.hero-grid-single .hero-back { margin-inline: auto; }
 .hero-back:hover { color: var(--cp-accent); }
 .agent-types { padding-top: 28px; text-align: center; }
 .agent-types h2 { margin: 0 0 6px; }
@@ -1895,7 +1906,8 @@ html[data-motion="paused"] .hub-pulse { animation-play-state: paused; }
   .map-ring { animation: none; }
   .hub-pulse { animation: none; opacity: .3; }
   .primary-action, .extension-links a, .lesson-pager a, .journey-rail a,
-  .journey-arrow, .lesson-step > summary > .ui-icon, .nav-lesson > summary > .ui-icon {
+  .journey-arrow, .lesson-step > summary > .ui-icon,
+  .learning-path > details > summary > .ui-icon {
     transition: none;
   }
   .primary-action:hover, .extension-links a:hover, .lesson-pager a:hover {

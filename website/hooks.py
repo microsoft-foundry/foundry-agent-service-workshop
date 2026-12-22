@@ -152,11 +152,14 @@ def on_files(files, config):
         icons = ["compass", "bot", "activity", "tools", "memory", "shield", "chat", "spark", "flag"]
         if parts[0] == "prompt-agents":
             icons = ["compass", "bot", "tools", "activity", "shield", "chat", "flag"]
+        icon = "layers" if optional else icons[int(parts[1][:2])]
+        if parts[1] == "00-getting-ready" and subtopic:
+            icon = ["check", "terminal", "cloud"][int(parts[2][:2]) - 1]
         metadata = {
             "status": config.extra["lesson_status"].get(source, "Outline"),
             "heading": heading,
             "kind": kind,
-            "icon": "layers" if optional else icons[int(parts[1][:2])],
+            "icon": icon,
         }
         staged.write_text(
             "---\n"
