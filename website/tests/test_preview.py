@@ -997,6 +997,9 @@ class PreviewAcceptance(unittest.TestCase):
                 summary = learning.locator("summary").filter(has_text="Your first hosted agent")
                 expect(summary).to_be_visible()
                 expect(summary.locator(".nav-link > .ui-icon")).to_have_count(1)
+                expect(
+                    learning.locator('.nav-lesson > summary [data-icon="chevron"]')
+                ).to_have_count(0)
                 expect(learning.get_by_role("link", name="Home", exact=True)).to_contain_text(
                     "Home"
                 )
@@ -1012,6 +1015,40 @@ class PreviewAcceptance(unittest.TestCase):
                 expect(learning.locator('a[aria-current="page"]')).to_have_text(
                     "Create a LangGraph agent"
                 )
+
+    def test_track_menus_show_their_expand_state(self):
+        self.page.emulate_media(reduced_motion="reduce")
+        for width in (1440, 320):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": 1000})
+                self.visit("labs/01-hosted-agent/01-create-langgraph-agent/")
+                learning = self.page.get_by_role("navigation", name="Learning path").first
+                if width == 320:
+                    self.page.get_by_role("button", name="Menu", exact=True).click()
+                    learning = self.page.get_by_role(
+                        "dialog", name="Workshop navigation"
+                    ).get_by_role("navigation", name="Learning path")
+                for section in ("Getting ready", "Custom-code agent labs", "Configured agent labs"):
+                    track = learning.locator(f'details[data-nav-section="{section}"]')
+                    summary = track.locator(":scope > summary")
+                    chevron = summary.locator('[data-icon="chevron"]')
+                    overview = track.get_by_role("link", name=f"{section} overview", exact=True)
+                    if track.get_attribute("open") is not None:
+                        summary.click()
+                    expect(chevron).to_be_visible()
+                    label = summary.locator(":scope > span")
+                    for font in ("", "Verdana, sans-serif"):
+                        label.evaluate("(el, font) => { el.style.fontFamily = font; }", font)
+                        self.assertTrue(
+                            label.evaluate("el => el.scrollWidth <= el.clientWidth"),
+                            f"{section} header must fit on one line ({font or 'default'})",
+                        )
+                    label.evaluate("el => { el.style.fontFamily = ''; }")
+                    expect(chevron).not_to_have_css("transform", "none")
+                    expect(overview).not_to_be_visible()
+                    summary.press("Enter")
+                    expect(chevron).to_have_css("transform", "none")
+                    expect(overview).to_be_visible()
 
     def test_mobile_navigation_and_search_reach_nested_learning(self):
         self.visit()
@@ -1806,6 +1843,13 @@ class PreviewAcceptance(unittest.TestCase):
         links.nth(1).click()
         expect(self.page).to_have_url(self.base + HOSTED)
         expect(self.page.locator("#core-journey")).to_be_visible()
+        for track in (HOSTED, "prompt-agents/"):
+            self.visit(track)
+            self.assertEqual(
+                self.page.locator(".hero-back").bounding_box()["x"],
+                self.page.locator(".hero-eyebrow").bounding_box()["x"],
+                "Back link must align with the left-aligned track hero",
+            )
         self.visit("voice-agents/")
         expect(self.page.get_by_role("heading", level=1)).to_have_text(
             re.compile(r"^Voice experiences\s*coming soon$")
@@ -1818,11 +1862,10 @@ class PreviewAcceptance(unittest.TestCase):
         self.visit()
         expect(self.page.get_by_role("heading", level=1)).to_contain_text("Foundry Agent Service")
         expect(self.page.locator("#who-builds-agents")).to_have_count(0)
-        self.page.get_by_role("link", name="Explore the labs", exact=True).click()
-        expect(self.page).to_have_url(self.base + "#choose-agent-type")
+        expect(self.page.locator(".home-actions .secondary-action")).to_have_count(0)
         cards = self.page.locator("#choose-agent-type .agent-type-grid > li")
-        expect(cards.nth(0)).to_contain_text("Foundry Agent Service: prompt agents")
-        expect(cards.nth(1)).to_contain_text("Foundry Agent Service: hosted agents")
+        expect(cards.nth(0)).to_contain_text("Configure the agent; Foundry runs the loop")
+        expect(cards.nth(1)).to_contain_text("Your code runs the loop; Foundry hosts it")
         for width, scheme in ((1440, "light"), (768, "light"), (320, "dark")):
             with self.subTest(width=width, scheme=scheme):
                 self.page.set_viewport_size({"width": width, "height": 1000})
@@ -1856,6 +1899,10 @@ class PreviewAcceptance(unittest.TestCase):
         for role in ("Business experts", "Application and AI developers", "Platform, security"):
             expect(roles).to_contain_text(role)
         comparison = compare.get_by_role("article")
+        self.assertEqual(
+            comparison.get_by_role("heading", level=3).all_inner_texts(),
+            ["Configured agents", "Custom-code agents"],
+        )
         expect(comparison.nth(0)).to_contain_text("Foundry portal")
         expect(comparison.nth(1)).to_contain_text("LangGraph")
         for width, same_row in ((1440, True), (320, False)):

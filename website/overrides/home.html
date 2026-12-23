@@ -30,7 +30,7 @@
             <p class="hero-summary">{{ meta.intro }}</p>
             <div class="home-actions">
               <a class="primary-action" href="{{ primary if primary.startswith('#') else primary | url }}"><span class="action-label">{{ icon(meta.primary_icon or "compass") }}{{ meta.primary_label or "Start the workshop" }}</span><span aria-hidden="true">{{ "&darr;" if primary.startswith('#') else "&rarr;" }}</span></a>
-              <a class="secondary-action" href="{{ secondary if secondary.startswith('#') else secondary | url }}">{{ meta.secondary_label or "See what you'll build" }} <span aria-hidden="true">{{ "&darr;" if secondary.startswith('#') else "&rarr;" }}</span></a>
+              {% if meta.secondary_label is not sameas false %}<a class="secondary-action" href="{{ secondary if secondary.startswith('#') else secondary | url }}">{{ meta.secondary_label or "See what you'll build" }} <span aria-hidden="true">{{ "&darr;" if secondary.startswith('#') else "&rarr;" }}</span></a>{% endif %}
             </div>
           </div>
           {% if meta.pillars %}{% include "diagrams/workshop-pillars.html" %}{% endif %}

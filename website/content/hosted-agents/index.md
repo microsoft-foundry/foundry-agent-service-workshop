@@ -1,7 +1,7 @@
 ---
 title: Custom-code agents
 template: home.html
-icon: cloud
+icon: code
 pillars: true
 eyebrow: Custom-code agent labs
 heading: Build an assistant<br><span>with your own code</span>

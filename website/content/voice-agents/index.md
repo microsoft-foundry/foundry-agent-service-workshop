@@ -6,7 +6,7 @@ eyebrow: Voice experience labs
 heading: Voice experiences<br><span>coming soon</span>
 intro: "Explore when customers need to speak with the Shopping Assistant rather than type. The same policies, permissions, and human-review boundaries still matter."
 primary_label: Try configured agents
-primary_icon: cloud
+primary_icon: configure
 primary_href: prompt-agents/
 secondary_label: Get ready
 secondary_href: labs/00-getting-ready/

@@ -1,7 +1,7 @@
 ---
 title: Configured agents
 template: home.html
-icon: spark
+icon: configure
 pillars: prompt
 eyebrow: Configured agent labs
 heading: Build an assistant<br><span>with configuration</span>

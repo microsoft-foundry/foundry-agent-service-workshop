@@ -91,8 +91,8 @@ The labs use a Shopping Assistant for a fictional retailer so you can compare
 the build paths without changing the business problem.
 
 <div class="agent-guide-actions" markdown="0">
-  <a class="primary-action" href="../prompt-agents/">Explore the configured-agent labs <span aria-hidden="true">&rarr;</span></a>
-  <a class="secondary-action" href="../hosted-agents/">Explore the custom-code agent labs <span aria-hidden="true">&rarr;</span></a>
+  <a class="primary-action" data-tone="accent" href="../prompt-agents/">Explore the configured-agent labs <span aria-hidden="true">&rarr;</span></a>
+  <a class="primary-action" data-tone="info" href="../hosted-agents/">Explore the custom-code agent labs <span aria-hidden="true">&rarr;</span></a>
 </div>
 
 [Read the Foundry Agent Service product guide](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
