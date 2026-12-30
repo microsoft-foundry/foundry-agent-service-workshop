@@ -51,7 +51,9 @@ portal? See
 ## Step 1: Set up the app
 
 The supplied app is in [`shopping-assistant/`](shopping-assistant/) (`main.py`
-and `store_tools.py`). From the repository root, create the Python environment,
+and `store_tools.py`). For a condensed runbook and troubleshooting reference,
+see [Run and troubleshoot `main.py`](shopping-assistant/RUNNING-MAIN.md).
+From the repository root, create the Python environment,
 install its dependencies, and create `.env`. If we already created this `.venv`
 or a configured `.env`, skip the matching creation step. Choose the commands
 for our shell:
@@ -170,6 +172,25 @@ created or stored.
 
 `use_responses_api=True` tells `ChatOpenAI` to call the model through OpenAI's
 Responses API, which supports tool calls for this model.
+
+To test only the Foundry model connection without LangGraph, tools, or a chat
+loop, run [`call_model.py`](shopping-assistant/call_model.py). It loads the same
+`.env` settings and sends one question: "What is the capital of France?"
+In the same terminal used for step 1:
+
+=== "macOS / Linux (bash)"
+
+    ```bash
+    uv run python "$app/call_model.py"
+    ```
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    uv run python "$app\call_model.py"
+    ```
+
+**Check:** The output ends with an answer such as `answer: Paris`.
 
 ## Step 3: Give the agent tools
 
