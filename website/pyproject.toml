@@ -6,11 +6,11 @@ dependencies = [
     "mkdocs==1.6.1",
     "mkdocs-shadcn==0.13.0",
     "pymdown-extensions==11.0.1",
-    "pygments==2.21.0",
+    "pygments==2.21.1",
 ]
 
 [dependency-groups]
-dev = ["playwright==1.65.3", "ruff==0.17.6"]
+dev = ["playwright==1.66.1", "ruff==0.17.8"]
 
 [tool.ruff]
 line-length = 100
